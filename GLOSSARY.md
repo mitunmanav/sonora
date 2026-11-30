@@ -13,7 +13,8 @@ synonyms.
 - **Shelf** — the top area above the grid: clock capsule, and the
   search/quick-settings pills that appear only while the clock has focus.
 - **Hero** — the full-bleed wallpaper behind the home screen
-  (`HeroBackgroundView`), with the focused app's colour wash.
+  (`HeroBackgroundView`), with a top shade for shelf readability. App-derived
+  colour currently lives in the tiles, not a Hero-wide colour wash.
 - **Glass / lens** — the translucent material (`GlassDrawable`,
   `GlassLens`): dark lens at rest, near-white when focused. "Baking" a
   lens renders it once to a bitmap instead of blending every draw.
@@ -24,8 +25,11 @@ synonyms.
   (`ScreenStack`); screens slide in from the right.
 - **Picker** — a `ChoiceOverlay` list for choosing one value; pickers
   restore focus to the row that opened them.
+- **Inputs** — the physical Sony TV's HDMI ports, controlled on demand over
+  the LAN after pairing. Switching away hides the stick's Sonora picture.
 - **Row** — one `SettingRow` in a list: header, value, action, toggle,
-  push, danger, choice, note or check.
+  push, danger, choice, note or check. An adjustable row uses Left/Right
+  to change a value and shows the actual result.
 
 ## Apps and data
 

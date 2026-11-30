@@ -1,0 +1,5 @@
+*.apk
+*.apk.idsig
+*.mp4
+*.png
+*.perfetto-trace

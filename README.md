@@ -105,12 +105,50 @@ half-size wallpaper, frosted rather than live glass, and no card shadows.
 ./gradlew :app:testDebugUnitTest :files-core:testDebugUnitTest   # unit tests
 ./gradlew :app:assembleRelease :files:assembleRelease            # release builds
 ./gradlew :app:assemblePerf                                      # installable build for devices
+python3 -m unittest discover -s scripts -p 'test_*.py'             # benchmark/deploy checks
 ```
 
 The `perf` build is the release build signed with the debug key. It installs
 without a keystore and is the build to use for on-device measurements.
 See the [paired benchmark protocol](scripts/perf-ab.md) for device setup,
 trial order and evidence capture.
+
+For bounded computer-side startup recording, use `scripts/startup.py`.
+The [startup capture notes](docs/research/startup-capture.md) distinguish
+process-cold launches, resumes and actual device boot, and explain video overhead.
+
+The platform-only device checks exercise real Canvas, timers, input routing,
+media volume, app loading and pairing storage. They interrupt Sonora, so run
+them in a dedicated TV test window:
+
+```bash
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -e check screensaver com.mitun.sonora.test/com.mitun.sonora.DeviceChecks
+```
+
+Choose `screensaver`, `sound`, `inputs`, `apps` or `screens` with `-e check`. Unknown names
+fail. Inputs is offline unless `-e tv <private-tv-ip>` explicitly enables its
+live discovery and saved-pairing UI checks. Require PASS results and no FAIL
+or process-crash result. Sound restores the starting volume; Inputs checks do
+not switch ports. Reinstall the `perf` build before
+measuring performance. Deployment stops immediately if its build fails.
+
+`screens` is the opt-in screenshot inventory. It opens tool, setup, Home and
+bundled Files states in both appearances; confirmations are cancelled and
+Files uses its own cache fixtures. Appearance, mode and Files view choice are
+restored. It can run against the installed `perf` APK because it uses platform
+views/intents. Use `-e capture tools`, `files`, `home` or `wallpaper` for one group.
+`-e capture transition` checks row-background alignment in both appearances and
+motion modes; `-e capture cache` checks corrupt wallpaper-cache recovery. Use
+`-e capture export` to export existing captures again. Pull
+`/sdcard/Pictures/SonoraScreens/` to review images. Remove those generated
+images after review with `-e capture cleanup` (API 29+) so they do not become
+device-photo screensaver content. Cleanup only removes this app's exports in
+that folder. On older devices remove the generated exports manually.
+This is a visual inventory and focused regression check, not proof of every
+device capability or destructive operation.
 
 ### Install
 
@@ -144,6 +182,8 @@ See the [setup guide](docs/SETUP-GUIDE.md) for permissions and device-specific n
 - **Platform APIs only.** Animation springs are solved by hand in `ui/Spring.java`.
 - **No background work.** The screensaver's dream service is the only service.
 - **No network by default.** The only listener is the LAN share, and only while its screen is open.
+  Inputs can discover, pair with and switch a Sony TV over the LAN when requested;
+  it stops requests when closed. Returning may need the TV remote's Input button.
 - **Testable logic.** Logic lives outside the Activity and is covered by unit tests.
 - **No fake features.** When a device does not allow something, the UI says so.
 - **Original artwork.** Behaviour is modelled on tvOS; every icon and mark is drawn for this project.

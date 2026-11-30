@@ -1,0 +1,294 @@
+[in#0 @ 0x63b87a0fcbc0] All samples in data stream index:id [1:2] have zero duration, stream set to be discarded by default. Override using AVStream->discard or -discard for ffmpeg command.
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/mnt/c/Users/mitun/AppData/Local/Temp/opencode/sonora-row/recording.mp4':
+  Metadata:
+    major_brand     : mp42
+    minor_version   : 0
+    compatible_brands: isommp42
+    creation_time   : 2026-11-28T15:52:54.000000Z
+    com.android.version: 11
+  Duration: 00:02:58.41, start: 0.000000, bitrate: 2183 kb/s
+  Stream #0:0[0x1](eng): Video: h264 (Constrained Baseline) (avc1 / 0x31637661), yuv420p(tv, gbr/unknown/unknown, progressive), 1920x1080, 2182 kb/s, SAR 1:1 DAR 16:9, 5.66 fps, 90k tbr, 90k tbn (default)
+    Metadata:
+      creation_time   : 2026-11-28T15:52:54.000000Z
+      handler_name    : VideoHandle
+  Stream #0:1[0x2](eng): Data: none (mett / 0x7474656D) (default)
+    Metadata:
+      creation_time   : 2026-11-28T15:52:54.000000Z
+      handler_name    : MetadHandle
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : mp42
+    minor_version   : 0
+    compatible_brands: isommp42
+    com.android.version: 11
+    encoder         : Lavf63.1.102
+  Stream #0:0(eng): Video: wrapped_avframe, yuv420p(tv, gbr/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 5.66 fps, 5.66 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      creation_time   : 2026-11-28T15:52:54.000000Z
+      handler_name    : VideoHandle
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 52 >= 52
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 53 >= 53
+    Last message repeated 6 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 54 >= 54
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 55 >= 55
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 64 >= 64
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 65 >= 65
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 68 >= 68
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 71 >= 71
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 75 >= 75
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 78 >= 78
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 80 >= 80
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 82 >= 82
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 86 >= 86
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 91 >= 91
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 95 >= 95
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 98 >= 98
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+    Last message repeated 8 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 153 >= 153
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 157 >= 157
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 158 >= 158
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 166 >= 166
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 169 >= 169
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 174 >= 174
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 181 >= 181
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 190 >= 190
+    Last message repeated 6 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 191 >= 191
+    Last message repeated 7 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 192 >= 192
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 198 >= 198
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 199 >= 199
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 204 >= 204
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 224 >= 224
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 225 >= 225
+frame=  249 fps=0.0 q=-0.0 size=N/A time=00:00:40.45 bitrate=N/A speed=80.9x elapsed=0:00:00.50    [null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 236 >= 236
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 240 >= 240
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 246 >= 246
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 253 >= 253
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 259 >= 259
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 261 >= 261
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 274 >= 274
+    Last message repeated 9 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 275 >= 275
+    Last message repeated 5 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 288 >= 288
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 299 >= 299
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 309 >= 309
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 310 >= 310
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 318 >= 318
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 319 >= 319
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 323 >= 323
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 324 >= 324
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 327 >= 327
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 330 >= 330
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 332 >= 332
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 334 >= 334
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 346 >= 346
+    Last message repeated 7 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 347 >= 347
+    Last message repeated 6 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 356 >= 356
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 359 >= 359
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 366 >= 366
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 377 >= 377
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 378 >= 378
+    Last message repeated 9 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 379 >= 379
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 381 >= 381
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 384 >= 384
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 388 >= 388
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 390 >= 390
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 392 >= 392
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 396 >= 396
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 398 >= 398
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 399 >= 399
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 402 >= 402
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 407 >= 407
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 411 >= 411
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 412 >= 412
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 416 >= 416
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 418 >= 418
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 420 >= 420
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 423 >= 423
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 430 >= 430
+    Last message repeated 8 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 431 >= 431
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 433 >= 433
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 434 >= 434
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 438 >= 438
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 442 >= 442
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 446 >= 446
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 447 >= 447
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 450 >= 450
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 451 >= 451
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 452 >= 452
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 456 >= 456
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 462 >= 462
+    Last message repeated 6 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 463 >= 463
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 465 >= 465
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 468 >= 468
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 473 >= 473
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 476 >= 476
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 479 >= 479
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 483 >= 483
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 484 >= 484
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 487 >= 487
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 488 >= 488
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 490 >= 490
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 493 >= 493
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 495 >= 495
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 497 >= 497
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 499 >= 499
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 502 >= 502
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 504 >= 504
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 506 >= 506
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 509 >= 509
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 510 >= 510
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 514 >= 514
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 516 >= 516
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 519 >= 519
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 536 >= 536
+    Last message repeated 5 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 537 >= 537
+    Last message repeated 8 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 538 >= 538
+frame=  654 fps=653 q=-0.0 size=N/A time=00:01:35.56 bitrate=N/A speed=95.5x elapsed=0:00:01.00    [null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 541 >= 541
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 545 >= 545
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 546 >= 546
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 547 >= 547
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 558 >= 558
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 578 >= 578
+    Last message repeated 7 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 579 >= 579
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 607 >= 607
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 608 >= 608
+    Last message repeated 8 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 609 >= 609
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 611 >= 611
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 618 >= 618
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 622 >= 622
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 623 >= 623
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 639 >= 639
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 645 >= 645
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 646 >= 646
+    Last message repeated 6 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 650 >= 650
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 653 >= 653
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 658 >= 658
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 660 >= 660
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 671 >= 671
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 673 >= 673
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 679 >= 679
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 690 >= 690
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 691 >= 691
+    Last message repeated 7 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 692 >= 692
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 704 >= 704
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 705 >= 705
+    Last message repeated 8 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 708 >= 708
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 712 >= 712
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 864 >= 864
+    Last message repeated 4 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 865 >= 865
+    Last message repeated 7 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 866 >= 866
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 874 >= 874
+    Last message repeated 6 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 876 >= 876
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 878 >= 878
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 879 >= 879
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 886 >= 886
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 887 >= 887
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 888 >= 888
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 916 >= 916
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 917 >= 917
+    Last message repeated 9 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 918 >= 918
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 922 >= 922
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 931 >= 931
+    Last message repeated 5 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 932 >= 932
+    Last message repeated 5 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 933 >= 933
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 935 >= 935
+frame=  956 fps=637 q=-0.0 size=N/A time=00:02:47.10 bitrate=N/A speed= 111x elapsed=0:00:01.50    [null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 946 >= 946
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 951 >= 951
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 956 >= 956
+    Last message repeated 1 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 958 >= 958
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 961 >= 961
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 996 >= 996
+    Last message repeated 2 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 997 >= 997
+    Last message repeated 7 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 998 >= 998
+    Last message repeated 3 times
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1003 >= 1003
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1007 >= 1007
+[null @ 0x63b87a100e00] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1010 >= 1010
+    Last message repeated 1 times
+[out#0/null @ 0x63b87a100d00] video:418KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame= 1010 fps=638 q=-0.0 Lsize=N/A time=00:02:58.41 bitrate=N/A speed= 113x elapsed=0:00:01.58    

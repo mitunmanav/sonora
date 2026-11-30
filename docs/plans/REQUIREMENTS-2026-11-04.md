@@ -10,7 +10,7 @@ Written down as asked ("please note all of these requirements").
 | 2 | Search | Done — own one-line keyboard (`SearchKeys`, `SearchKeyboard`), layout matches the UI. Seen on the TV. |
 | 3 | Focus animation | Done — lean, parallax and sheen removed; every card behaves the same. This is also the biggest perf win. |
 | 4 | Dark and light mode | Done — `ui/Theme`, Appearance page with Dark/Light. The rest of the look is unchanged. |
-| 5 | Edge cases | Done — seventh pass (2026-11-06): two parallel audits over `HomeActivity`, `ui/` and `tools/`; fixed the dead "On tap" saver clock, ghost tiles after system-side uninstall, a blind unhide, HOME-isn't-interaction, pending-switcher cancel, `suppressIdle` ordering, retail-dead Hide toggle, ~15 items; 156 tests green; PLAN.md session 32. TV walk still owed. |
+| 5 | Edge cases | Ongoing — earlier passes are recorded in sessions 32 and 36. The 2026-11-28 TV pass reproduced screensaver fitting and reduced-motion scheduling defects; the current spec and individual tickets live in `.scratch/efficiency-2026-11-28/`. Full device coverage remains open. |
 | 6 | Performance | `DeviceTier` and tier-gated effects are in place. The [updated benchmark](../perf/2026-11-28.md#follow-up-on-the-mi-tv) supports paired runs and loaded workloads. Wallpaper thumbnail blur is pixel-identical and 5.4× faster in the Mi TV kernel test. The dock transition, full loaded profile and physical 1 GB coverage remain open. |
 | 7 | Apple-styled file manager | Done — `files-core`, Finder-style grid/list, sheets, quick look. Rename/New Folder, USB drives and real thumbnails are built but not all seen on the TV. |
 | 8 | Separate app, also bundled | Done — `com.mitun.files` ships standalone and inside Sonora's Tools. |

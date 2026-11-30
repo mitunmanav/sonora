@@ -1,0 +1,60 @@
+Trace loaded: 16.70 MB in 0.42s (39.3 MB/s)
+Query executed in 5 ms
+"pid","name","tid","thread","cpu_ms"
+11720,"com.mitun.sonora",11720,"om.mitun.sonora",104.830000
+11720,"com.mitun.sonora",11743,"sonora-apps-1",5.610000
+11720,"com.mitun.sonora",11737,"Binder:11720_2",5.360000
+11720,"com.mitun.sonora",11744,"sonora-wallpape",3.470000
+11720,"com.mitun.sonora",11739,"RenderThread",2.540000
+11720,"com.mitun.sonora",11742,"SharedPreferenc",1.630000
+11720,"com.mitun.sonora",11736,"Binder:11720_1",0.990000
+11720,"com.mitun.sonora",11740,"om.mitun.sonora",0.710000
+11720,"com.mitun.sonora",11741,"RenderThread",0.530000
+11720,"com.mitun.sonora",11729,"Runtime worker ",0.400000
+11720,"com.mitun.sonora",11730,"Signal Catcher",0.390000
+11720,"com.mitun.sonora",11726,"Runtime worker ",0.360000
+11720,"com.mitun.sonora",11738,"Profile Saver",0.350000
+11720,"com.mitun.sonora",11727,"Runtime worker ",0.330000
+11720,"com.mitun.sonora",11728,"Runtime worker ",0.310000
+11720,"com.mitun.sonora",11732,"HeapTaskDaemon",0.240000
+11720,"com.mitun.sonora",11731,"Jit thread pool",0.230000
+11720,"com.mitun.sonora",11733,"ReferenceQueueD",0.140000
+11720,"com.mitun.sonora",11734,"FinalizerDaemon",0.120000
+11720,"com.mitun.sonora",11735,"FinalizerWatchd",0.110000
+
+"thread","name","ms"
+"om.mitun.sonora","activityStart",58.440000
+"om.mitun.sonora","bindApplication",31.100000
+"om.mitun.sonora","ActivityThreadMain",13.070000
+
+"name","state","io_wait","ms"
+"om.mitun.sonora","Running","[NULL]",104.830000
+"RenderThread","S","[NULL]",67.490000
+"om.mitun.sonora","S","[NULL]",27.970000
+"Binder:11720_1","S","[NULL]",16.280000
+"HeapTaskDaemon","S","[NULL]",15.840000
+"om.mitun.sonora","R+","[NULL]",10.360000
+"Binder:11720_2","S","[NULL]",7.370000
+"sonora-apps-1","D",1,5.780000
+"sonora-apps-1","Running","[NULL]",5.610000
+"Binder:11720_2","Running","[NULL]",5.360000
+"om.mitun.sonora","R","[NULL]",5.070000
+"sonora-wallpape","Running","[NULL]",3.470000
+"sonora-apps-1","S","[NULL]",3.440000
+"RenderThread","R","[NULL]",3.070000
+"RenderThread","Running","[NULL]",2.540000
+"Runtime worker ","D",0,1.630000
+"SharedPreferenc","Running","[NULL]",1.630000
+"sonora-wallpape","R","[NULL]",1.320000
+"Runtime worker ","S","[NULL]",1.220000
+"Runtime worker ","S","[NULL]",1.140000
+"Binder:11720_1","R+","[NULL]",1.020000
+"Binder:11720_1","Running","[NULL]",0.990000
+"sonora-apps-1","R","[NULL]",0.900000
+"om.mitun.sonora","Running","[NULL]",0.710000
+"RenderThread","D",0,0.670000
+"RenderThread","Running","[NULL]",0.530000
+"sonora-apps-1","R+","[NULL]",0.530000
+"om.mitun.sonora","S","[NULL]",0.510000
+"RenderThread","R+","[NULL]",0.500000
+"Binder:11720_1","R","[NULL]",0.460000

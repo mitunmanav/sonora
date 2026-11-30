@@ -1,0 +1,35 @@
+Capturing dark-motion-transition-closed
+Capturing dark-motion-transition-open
+Capturing dark-motion-transition-returned
+Capturing dark-reduced-transition-closed
+Capturing dark-reduced-transition-open
+Capturing dark-reduced-transition-returned
+Capturing light-motion-transition-closed
+Capturing light-motion-transition-open
+Capturing light-motion-transition-returned
+Capturing light-reduced-transition-closed
+Capturing light-reduced-transition-open
+Capturing light-reduced-transition-returned
+
+Captured 12 screens; clipped help: 0; incorrect focus: 0. /storage/emulated/0/Android/data/com.mitun.sonora/files/screen-captures
+dark-motion-transition-closed
+dark-motion-transition-open
+dark-motion-transition-returned
+Background landmark mapping error: 1.2207031E-4 px
+PASS: row transition keeps wallpaper landmarks aligned
+dark-reduced-transition-closed
+dark-reduced-transition-open
+dark-reduced-transition-returned
+Background landmark mapping error: 1.2207031E-4 px
+PASS: row transition keeps wallpaper landmarks aligned
+light-motion-transition-closed
+light-motion-transition-open
+light-motion-transition-returned
+Background landmark mapping error: 1.2207031E-4 px
+PASS: row transition keeps wallpaper landmarks aligned
+light-reduced-transition-closed
+light-reduced-transition-open
+light-reduced-transition-returned
+Background landmark mapping error: 1.2207031E-4 px
+PASS: row transition keeps wallpaper landmarks aligned
+

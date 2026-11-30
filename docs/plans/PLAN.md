@@ -1624,3 +1624,392 @@ for Sonora and the navigation win for Clean Your TV. The publication uses
 the GitHub no-reply identity. Local handoffs, device addresses and
 inventories stay in the backup. The public evidence keeps the measurements
 needed to reproduce the comparison.
+
+## 42. Session: response style and Ponytail
+
+Added the owner's response-style rule to `AGENTS.md` and configured the
+Ponytail plugin globally for OpenCode. No app code changed; no build or TV
+test was needed.
+
+## 43. Session: TV issue handoff
+
+Recorded the owner's navigation, search, assistant and TV cleanup concerns
+in `.scratch/tv-issues-2026-11-28/handoff.md`. Inspected a low-frame-rate TV
+recording and identified the wallpaper-to-grid transition as the area to
+investigate; the cause and GPU impact remain unproven. No app code or TV
+packages changed. No build or app tests ran.
+
+## 44. Session: grid transition investigation
+
+Traced vertical navigation and compared the wallpaper layers. The sharp
+wallpaper uses 1.015 zoom while the blurred grid backdrop uses 1.0; this
+may cause a visible shift but does not prove the reported glitch. A trial
+that scaled the grid backdrop built and passed app unit tests. TV screenshots
+were taken at different focus positions and did not capture the transition,
+so they cannot validate the change. Removed the trial from the source and
+restored the original installed APK, verifying its SHA-256. The owner has
+not assessed the trial. A controlled visual comparison and paired performance
+test remain open. The [performance report](../perf/2026-11-28.md#grid-transition-traces)
+records the trace limitations.
+
+## 45. Session: launcher media volume (2026-11-30)
+
+The MiTV-AYFR0 had HDMI media volume at 1/15, with -53 dB stream gain.
+An ADB adjustment to 4/15 produced -37 dB. The reason for the low setting
+and the owner's listening result are unknown.
+
+Added `SoundPanel`: actual media level, Left/Right adjustment, mute state,
+fixed/unavailable feedback and a separate TV sound-settings button. Both
+existing Sound entry points route here. The screen refreshes on resume
+and after local volume keys. No automatic increases, background work or
+dependencies. Added the normal audio-settings permission.
+
+The first device test sent keys directly to a row and missed ScreenStack's
+horizontal-key guard. The actual remote trial caught this. Changed the
+regression to dispatch through ToolActivity; it failed before the guard fix
+and passed afterward. ScreenStack now forwards horizontal input to the
+focused row while keeping the key inside the top panel. Other rows retain
+their focus boundary. Accessibility adjustment and canceled/released keys
+are also checked. Tests restore the starting volume.
+
+WSL passed 130 app and 45 files-core unit tests and both release builds,
+and built debug, instrumentation and perf APKs. Native Sound checks passed
+on the Mi TV. Installed and compiled the perf build; actual remote input
+changed 4/15 to 3/15 and back, and returning from system sound settings
+refreshed a changed value while retaining the settings-button focus.
+Code reviewed in the current agent; required subagent models unavailable.
+No benchmark, physical 1 GB test or other-device volume-policy test ran.
+The trial includes the checkout's pre-existing changes. No commit made.
+
+The Quick settings route is wired and reviewed; its full remote walkthrough
+was interrupted by TV-remote CEC input and later owner playback. It remains
+unverified end to end. The last queried HDMI media volume was 4/15. Do not
+interrupt owner playback merely to finish a navigation check.
+
+The owner also requested HDMI-port switching. Read-only inspection identifies
+this Android device as a Mi TV Stick (`soul`, playback device type 4). It has
+one HDMI_OUT and no hardware entries in TvInputManager. No TV_INPUT activity
+resolves. Android's HDMI-CEC service requires system privileges; the normal
+launcher cannot directly control another port through it. Asked for the
+physical TV brand/model to investigate a supported alternative. No HDMI
+feature implemented and no TV input changed.
+
+## 46. Session: direct Sony TV discovery (2026-11-30)
+
+After the owner identified the display as a Sony KDL BRAVIA, SSDP discovery
+found a Sony BRAVIA KDL-42W670A on the LAN. Its device description advertises
+Sony's ScalarWebAPI, including audio, avContent and accessControl services.
+Read-only calls to getVolumeInformation and getCurrentExternalInputsStatus
+returned HTTP 200 without pairing. Speaker volume was 30/100, unmuted;
+both HDMI 1 and HDMI 2/MHL reported connected, with the Mi TV Stick on port 1.
+getSystemInformation returned HTTP 403 with a Sony authentication URL.
+No authentication bypass attempted, no volume changed and no input switched.
+This establishes a possible on-demand network route for launcher input
+control, pending a design and control-method verification. No app code
+changed, so no build or tests repeated.
+
+## 47. Session: paired Sony HDMI control (2026-11-30)
+
+The owner approved on-demand Sony LAN control and reversible HDMI trials.
+The computer pairing from the previous chat worked; its encrypted credential
+stayed outside the repository and was not imported into Android. A bounded
+trial switched the KDL-42W670A to HDMI2, checked getPlayingContentInfo, tried
+Android Home, and restored HDMI1 in finally. Android Home reclaimed HDMI1.
+
+Added Inputs to Control Center and Quick settings. SonyTv does bounded SSDP,
+JSON RPC, PIN registration without the optional WOL capability, HDMI-only
+filtering/deduplication, connection status, setPlayContent and finite read-back.
+SonyInputs validates numeric RFC1918 addresses and actual HDMI port URIs.
+No DNS hosts, redirects, proxies, cloud control or unsolicited polling.
+The older TV uses HTTP; enabled cleartext and documented the narrow LAN exception
+to the network rule. Threads/sockets are cancelled on screen leave/activity stop.
+No new dependencies, services, receivers, alarms or device-tier effects.
+
+SonyPairing stores the installation's own cookie with Android Keystore AES-GCM
+in no-backup storage. Sonora discovered the TV, requested a new on-screen PIN
+and paired successfully with an empty optional capability list. No PIN or
+credential is in source/docs. Pairing survives process restart. Forget removes
+the local credential and explains TV-side revocation.
+
+The actual UI trial caught clipped help text and a posted screen-focus request
+stealing focus from the discovery picker. Shortened the help; one found TV
+connects directly, and multiple-TV picking waits until posted focus settles.
+Dialogs use Theme colours and white focused buttons in both appearances.
+Selecting an input always sends/checks the command: an external TV-remote
+return does not notify the stick, so a cached current-input value must not
+short-circuit a later selection. Refresh is explicit; there is no input monitor.
+
+Sonora switched HDMI2 and showed the TV's confirmation; the independent
+computer API also reported HDMI2. Restored HDMI1. A separate physical stick
+Home trial returned to HDMI1 while the computer observed it, and the owner
+confirmed Sonora returned. The screen names HDMI1 in its return guidance and
+keeps TV remote Input as the fallback. Sonora does not remain visible on HDMI2.
+
+WSL passed 132 app + 45 files-core unit tests and both release builds; debug,
+instrumentation and perf APKs built. Native Inputs checks passed HDMI filtering,
+labels/connection state, Keystore round-trip, ciphertext/tamper rejection,
+forget and cancelled requests; live SSDP/public input calls and saved-pairing
+UI checks also passed. The UI checks dispatch through ToolActivity, check row
+focus/navigation and the return note's visible bounds, then cancel the switch
+confirmation without changing TV inputs. Earlier missing-symbol checks failed
+before the validation/parser implementations existed. No new perf numbers.
+
+Reviewed in the current agent; the requested subagent model combinations are
+unavailable and the owner requested no other models. Other TV models, multi-TV
+picking, full light-appearance visual coverage and actual 1 GB performance
+remain unverified. Existing audio/screensaver/file-share changes retained.
+No commit or push requested or made.
+
+Installed and speed-compiled the final perf APK. Its Control Center Inputs
+route reopened with saved pairing, refreshed real inputs and focused HDMI1
+as current. The installed package has no DEBUGGABLE flag. Left the TV on
+Sonora home after the final check.
+
+## 48. Session: app and test audit, handed forward (2026-11-30)
+
+Owner requested a whole-app/test audit and optimization with simpler feature
+structure. Work and evidence are in `.scratch/app-audit-2026-11-30/`. Added three
+native regressions and observed failures for main-thread cache invalidation
+waiting on loading, disabled launcher entries disappearing, and white focus
+ink in app filters. Fixed each; all pass. AppRepository publishes one cache
+snapshot with a short invalidation/generation lock, separate from worker loading.
+AppManager batches launcher discovery and includes disabled entries.
+
+DeviceChecks now dispatches explicit feature suites and rejects unknown names;
+the old runner silently ran screensaver tests for `check=typo`. Shared onMain
+captures UI assertions for readable failure reports. Removed silent Android JVM
+stub defaults. Removed unused server copy helpers, screensaver wrap helper,
+AppManager TTL getter and five obsolete tests; retained file-operation safety
+tests and moved the remaining AppEntry test into its named suite. FileServer
+fixtures now use TemporaryFolder. No broad Activity rewrite or new dependency.
+
+Removed redundant blanket R8 keep rules after checking generated manifest roots.
+Both release/perf builds pass. WSL: 127 app +45 files-core unit tests and 9 script
+tests pass. Four native suites pass; typo suite fails as intended. Launcher DEX
+fell 18.15%; Files DEX 12.58%. Exact APK/DEX values and limits are in
+`docs/perf/2026-11-30.md`; no runtime-speed claim or 1 GB measurement. Device
+MemTotal is 2,038,028 kB (2 GB).
+
+Optimized launcher installed/speed-compiled; home and screensaver render checked.
+Standalone Files update refused because the installed certificate differs.
+Backed up its APK, preserved installed app/data, and did not uninstall it.
+Optimized bundled Files/Inputs routes and complete visual audit remain open.
+Left Sonora home when the owner requested a fresh chat. No commit or push.
+Existing audio/HDMI/screensaver/share work retained. Current-agent review only;
+owner requested GPT 6.1 Sol Medium and no other models.
+
+Next chat: take screenshots of every screen, polish the screens, organize with
+measured mathematical layout/complexity rules, improve feature/test seams using
+codebase-design, and apply Ponytail throughout. Continue without a fork, using
+the same dirty local checkout and a clear handoff. Documentation upkeep continues
+as that work lands; do not mark the whole audit/polish effort complete yet.
+
+## 49. Session: screen inventory and shared polish (2026-11-30)
+
+Continued in the existing dirty checkout, without a fork, worktree, commit or
+push. Used Ponytail and codebase-design in the current agent; no delegation.
+The screen effort, inventory and local gallery live in
+`.scratch/screen-polish-2026-11-30/`. Preserved all earlier audit/audio/HDMI,
+screensaver, share and deployment work.
+
+Added the opt-in `DeviceChecks` screens group. It uses Android intents/views
+and UiAutomation rather than internal production methods, so it ran against
+the existing shrunken perf APK. Tools/setup captured 88 states in both
+appearances. Four real clipped-help failures reproduced: Quick settings and
+setup welcome in each appearance. Bundled Files/Share captured 22 states,
+including menus, cancelled rename/new-folder/delete, info, empty folder and
+text preview. Only cache fixtures were used; preferences were restored and
+no installed package or HDMI input was changed. 108 distinct PNGs were pulled;
+the last light Files empty/Share images remain on-device. Duplicate capture
+attempts are excluded from the gallery. Baseline Inputs and bundled Files
+routes therefore reopened after the previous R8 cleanup.
+
+ScreenStack now leaves explanatory notes beside their related controls in
+the same scrollable list, instead of concatenating them at 76% of screen
+height. It owns list proportions/gap/bottom inset, reused by SettingsHomeView.
+The existing D-pad scrolling handles long help. Values keep a bounded width;
+read-only values can wrap to two lines. Notes use secondary ink. Page glyphs
+match Sound/Inputs/Device/Debloat/setup and are smaller. Share uses Theme in
+both appearances. Baseline screenshots exposed Files' blue focus; its shared
+palette now supplies white focus/dark ink to sidebar, toolbar, item rows,
+menus and dialog buttons, with dark red danger ink. Inputs switch confirmation
+starts on Cancel after visual review found Switch focused by default.
+
+No new feature framework, dependency or rendering effect. Shared layout and
+palette owners concentrate these changes; no blanket Activity rewrite. WSL
+unit checks passed 127 app +45 files-core tests and both release/perf builds
+passed before the final small polish edits; final verification is recorded
+below once complete. Native capture/focus assertions for the new build are
+not yet verified. The TV lost its network route before final installation;
+ADB repeatedly reports `No route to host`. Asked whether the TV remains free.
+No force uninstall was used for the differently signed standalone Files app.
+
+Open: restore TV connection, pull the last two baseline images, install final
+perf, recapture/review all named states, exercise Home overlays and remaining
+Files/Inputs states, and remove only generated Pictures/SonoraScreens exports
+after pulling them so they do not become device-photo screensaver content.
+Last screenshot suite finished its activity/server and restored preferences;
+Home could not be re-confirmed after the network loss. No runtime A/B, frame,
+CPU, memory or actual 1 GB measurement was made. Whole-screen polish remains
+in progress; builds alone do not establish the final visual result.
+
+The TV reconnected and the owner confirmed it was free. The native focus
+regression caught all four sampled old blue surfaces; that run was interrupted
+by the system Restart menu. The owner then said to continue. Installed and
+speed-compiled final perf. Final WSL verification passes 127 +45 unit tests,
+both release builds, app perf and instrumentation builds; diff whitespace is
+clean. Final artifact sizes are appended to docs/perf/2026-11-30.md.
+
+The expanded final capture pass saved 60 dark-appearance tool/setup/Files
+states, with no reported clipped-help or focus-colour failure up to that
+point. It stopped with `Missing Rename` in the capture helper after Files
+Get Info. Do not call the whole capture suite passed. Pulled these 60 images
+to `after/SonoraScreens/`. Home and final light appearance remain open.
+ADB then became unstable/offline again; the final generated-export cleanup
+and Home-return commands were attempted but cannot be confirmed. Recheck
+both in the next chat. Initial 125 baseline exports were successfully removed
+before final capture; the 60 final exports may remain on the device.
+
+Owner requested a fresh chat, not a fork, using GPT 6.1 Sol Medium only.
+Added requirements for independent boot/startup recording, real startup
+optimization on slow storage, device-aware asset loading and a tasteful
+short transition only where necessary. Also requested wallpaper previews,
+more wallpaper choices without sacrificing quality/privacy/size, and keeping
+the location scenes plus app-colour atmosphere. These are not implemented.
+The fresh chat receives `.scratch/screen-polish-2026-11-30/handoff.md` and
+continues the same checkout. No new network/background exception was added.
+
+## 50. Session: normal release, wallpaper previews and startup evidence (2026-11-30)
+
+Continued in the same dirty checkout without a worktree, delegation, commit,
+stage or push. Preserved previous audit, audio, Sony Inputs and screen polish.
+Used Ponytail, codebase-design, Android profiling/debugging and docs-sync.
+
+Owner asked for a fresh normal Sonora installation after test builds. Installed
+the optimized normal release with the existing compatible certificate, keeping
+settings/files. Push-install succeeded after streamed installs repeatedly
+failed. Package flags confirm no DEBUGGABLE/PROFILEABLE flag. Perf alone gets
+a shell-profileable manifest. Removed the separate test helper after checks;
+standalone Files and its differently signed installation remain untouched.
+
+Wallpaper choices reuse ChoiceOverlay and its focus/cancel behavior. New
+WallpaperPreview owns one small decode worker, replaces queued focus work,
+rejects stale results and releases/cancels on hide/detach. LOW uses RGB_565;
+other tiers ARGB_8888. All five location photos, credits and full-screen quality
+remain. Native checks captured all five in dark/light and verified cancelling
+does not change the saved wallpaper. Fixed the test's direct Scenes reference
+after R8 renamed that production class; it now checks through visible UI.
+
+Closed Files Info via its actual OK button instead of a potentially IME-consumed
+Back. Final Files/Share capture passed 30 states, including Rename, cancelled
+delete/new folder, image preview/error and clipboard/paste menu. This resolves
+the earlier Missing Rename helper stop. Together with wallpaper previews,
+40 new captures were pulled and 40 generated MediaStore exports removed.
+Earlier 60 dark tool captures remain local. Home app-tile actions were not
+repeated after the owner's Miracast complaint. No intentional Miracast launch
+command exists in this session; only explicit Sonora activity starts were used.
+
+Added bounded host `startup.py`, with focus guard, explicit process-cold/resume/
+observe modes, boot identity, video and readable incomplete evidence on failures.
+Added balanced Home layout/app/grid/wallpaper trace sections. System traces,
+process-cold video and resume evidence were captured on the 2 GB stick. True
+power-on needs independent camera/HDMI hardware; ADB cannot record before adbd.
+Measured 411 ms wallpaper decode in one trial, alongside CPU scheduling/GPU
+costs. Rejected a second JPEG thumbnail decode after measuring extra CPU.
+
+WallpaperCache instead keeps one private 96×54 blur for later process starts.
+Read/key/bounds checks stay on the wallpaper worker. Missing/corrupt cache
+falls back to the full image, and atomic persistence happens after publishing
+the full image so fsync cannot delay it. Custom photos are not disk-cached.
+Native corruption/rebuild check failed on the old build and passed on the final
+cache build. Cached PNG decode was 1.2 ms in a trace; full image quality remains.
+First-display times varied with GPU/shader work, so no overall speedup claim.
+
+Final WSL checks pass 127 app +45 files-core JVM tests, both release builds,
+perf and instrumentation builds, 15 script tests and diff whitespace. Final
+normal release installed and speed-compiled. Metrics and rejected experiment
+are in docs/perf/2026-11-30.md; method and limits in docs/research/startup-capture.md.
+No production dependency, persistent Android work, wallpaper download, fake
+loading delay or photo recompression was added.
+
+Open: full final light tools, Home overlays and further safe error states,
+whole native-suite recheck, controlled startup A/B/full-readiness milestone,
+physical 1 GB and slow-storage/true-boot trials, more curated photos and an
+original Hero-wide app-colour treatment. Current Hero source has no such wash;
+the inherited claim did not match code. Existing app-tile colours are retained.
+
+Final computer-side cold video completed and was pulled/removed from the
+device. Saved final Home screenshot. Final package flag check confirms normal
+release, instrumentation list is empty, and window focus is Sonora Home.
+
+## 51. Session: current RAM/frame comparison and cloud crop correction (2026-11-30)
+
+Owner asked to repeat Clean Your TV comparison after recent features, compare
+old/new RAM and frame misses, and investigate lingering cloud flicker. Owner
+confirmed Down/Up between the dock row and full grid. Preserved the normal
+installed APK before changes; no worktree, delegation, commit, stage or push.
+
+Repeated November 28's guarded runner in A1/B1/B2/A2 order, two trials per
+workload per slot. Four samples per launcher/workload; mixed, horizontal and
+vertical. No OK or app-tile launch, video or trace during measured walks.
+Kept Sonora default, temporarily enabled Clean Your TV and restored its original
+disabled-user state. Both packages ART speed compiled; every saved thermal
+check was 0. Exact APK hashes, raw counters, scripts and summaries are archived
+under docs/perf/2026-11-30/; full report is appended to that day's perf document.
+
+Sonora before/after mixed PSS medians: 34.66/37.44 MiB; Clean Your TV:
+47.18/52.31. Historical Sonora: 35.0/39.4. No Home RAM regression is evident;
+historical differences cannot isolate the cost of features from system state.
+Sonora missed 19/1432 mixed and 16/1821 vertical deadlines; Clean Your TV missed
+none in the repeat. Horizontal missed none on either. Sonora's longer frame
+tail persists; startup-only improvements had not fixed this transition.
+
+Added an opt-in native transition check through Android views/intents, not R8
+internals. Baseline failed: Hero/glass cropped at 1.015 while grid backdrop was
+1.0, moving the mapped cloud landmark by 11.52 pixels. Home now gives its grid
+backdrop the same static X/Y scale as Hero. Other tools retain their crop.
+No bitmap, decode, animation, dependency or per-focus redraw added. Native check
+passes dark/light and normal/reduced motion, with rapid reversals; error is
+0.000122 px rounding. This is transform geometry, not optical proof of every
+part of the owner's perceived flicker. Captured 12 post-change states and 3
+baseline states; pulled all 15 and removed only their generated MediaStore exports.
+
+A separate A2/C1/C2/A3 vertical pilot pulled/compared APKs after swaps. Candidate
+missed 21/1817 deadlines vs baseline 17/1818; trial p99 medians 31 vs 26 ms, with
+wide/overlapping ranges. No speed benefit or absence of regression established.
+Retained the correction for the demonstrated image-position fault and reported
+the worse counters explicitly. Rendering stutter remains open.
+
+Separate settled row traces show graphics work and GPU/compositor waits, not
+wallpaper decoding during the measured move. Baseline RenderThread consumed
+1607 ms CPU vs main 297 ms over 20 seconds; waits/frames reached about 33 ms.
+The post-reinstall trace also includes shader compilation and longer stalls;
+its maximum is not a fair before/after estimate. Full-screen fade, lens/card
+draws and compositor scheduling need further isolated attribution.
+
+WSL passes 172 JVM tests, both release builds and perf/test builds. Corrected
+normal release installed and speed compiled; no DEBUGGABLE/PROFILEABLE flags.
+Test helper removed, Clean Your TV disabled-user, Sonora Home confirmed.
+Earlier Sony/audio/screensaver/Files work and data retained. Still open:
+owner panel confirmation, remaining GPU stutter, physical 1 GB and multi-device
+release-grade/soak tests, plus the earlier broad whole-app screen inventory.
+
+## 52. Session: commit existing work before workspace changes (2026-11-30)
+
+Owner asked to commit all pending work before further optimization or development
+rule changes. Preserved the existing implementation, tests, specs, handoffs and
+performance evidence. Grouped the interdependent Android changes together, host
+scripts separately, and documentation/evidence separately. Existing Git identity
+is the sole owner; no co-author trailers, push or TV commands.
+
+WSL verification: 172 JVM tests with no failures/errors; both release builds,
+launcher perf and instrumentation APK builds pass; 15 script tests pass.
+Checked source/document diff whitespace; raw device logs/CSV retain their
+original whitespace. Scanned pending text and the 129-member performance archive
+for common credential patterns. This scan is not a complete secret audit.
+Ignored the generated APK signature sidecar beside the already ignored APK;
+kept all local captures and build artifacts on disk.
+
+No new application optimization or development rules were implemented in this
+session. Workspace cleanup and clear development rules remain the next task.
+Device suites and physical TV behavior were not rerun for these commits.

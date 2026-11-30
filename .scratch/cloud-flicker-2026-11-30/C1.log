@@ -1,0 +1,8 @@
+Running com.mitun.sonora trial 1, vertical
+Total frames rendered: 454
+99th percentile: 34ms
+Number Frame deadline missed: 5
+Running com.mitun.sonora trial 2, vertical
+Total frames rendered: 455
+99th percentile: 31ms
+Number Frame deadline missed: 5

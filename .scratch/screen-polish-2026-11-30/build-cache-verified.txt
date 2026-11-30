@@ -1,0 +1,361 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: The option setting 'android.r8.optimizedResourceShrinking=true' is experimental.
+The current default is 'false'.
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :files-core:preBuild UP-TO-DATE
+> Task :files-core:preDebugBuild UP-TO-DATE
+> Task :files-core:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :files-core:processDebugNavigationResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :files-core:generateDebugResValues UP-TO-DATE
+> Task :files-core:generateDebugResources UP-TO-DATE
+> Task :files-core:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :files-core:extractDeepLinksDebug UP-TO-DATE
+> Task :files-core:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :files-core:compileDebugLibraryResources UP-TO-DATE
+> Task :files-core:parseDebugLocalResources UP-TO-DATE
+> Task :files-core:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :files-core:javaPreCompileDebug UP-TO-DATE
+> Task :files-core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :files-core:bundleLibCompileToJarDebug UP-TO-DATE
+
+> Task :app:compileDebugJavaWithJavac
+Note: /mnt/d/Workspaces/projects/sonora/app/src/main/java/com/mitun/sonora/HomeActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes NO-SOURCE
+> Task :files-core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :files-core:processDebugJavaRes NO-SOURCE
+> Task :files-core:preDebugUnitTestBuild UP-TO-DATE
+> Task :files-core:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :files-core:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :files-core:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :files-core:processDebugUnitTestJavaRes NO-SOURCE
+> Task :files-core:testDebugUnitTest UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :files-core:preReleaseBuild UP-TO-DATE
+> Task :files-core:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :files-core:mergeReleaseNativeLibs NO-SOURCE
+> Task :files-core:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :files-core:generateReleaseResValues UP-TO-DATE
+> Task :files-core:generateReleaseResources UP-TO-DATE
+> Task :files-core:packageReleaseResources UP-TO-DATE
+> Task :files-core:processReleaseNavigationResources UP-TO-DATE
+> Task :files-core:parseReleaseLocalResources UP-TO-DATE
+> Task :files-core:generateReleaseRFile UP-TO-DATE
+> Task :files-core:javaPreCompileRelease UP-TO-DATE
+> Task :files-core:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :files-core:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :files-core:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :files-core:writeReleaseAarMetadata UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:testDebugUnitTest
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :files-core:extractDeepLinksRelease UP-TO-DATE
+> Task :files-core:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :files-core:bundleLibCompileToJarRelease UP-TO-DATE
+
+> Task :app:compileReleaseJavaWithJavac
+Note: /mnt/d/Workspaces/projects/sonora/app/src/main/java/com/mitun/sonora/HomeActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :files-core:prepareReleaseArtProfile UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :files-core:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :files-core:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeReleaseShaders UP-TO-DATE
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :files-core:mergeReleaseShaders UP-TO-DATE
+> Task :files-core:compileReleaseShaders NO-SOURCE
+> Task :files-core:generateReleaseAssets UP-TO-DATE
+> Task :files-core:mergeReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:compressReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :files-core:createFullJarRelease UP-TO-DATE
+> Task :files-core:extractProguardFiles UP-TO-DATE
+> Task :files-core:generateReleaseLintModel UP-TO-DATE
+> Task :files-core:prepareLintJarForPublish UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :files-core:checkReleaseAarMetadata UP-TO-DATE
+> Task :files-core:stripReleaseDebugSymbols NO-SOURCE
+> Task :files-core:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :files-core:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :files-core:extractReleaseAnnotations UP-TO-DATE
+> Task :files-core:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :files-core:mergeReleaseJavaResource UP-TO-DATE
+> Task :files-core:syncReleaseLibJars UP-TO-DATE
+> Task :files-core:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :files-core:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :files-core:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :files-core:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:sdkReleaseDependencyData UP-TO-DATE
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :files:preBuild UP-TO-DATE
+> Task :files:preReleaseBuild UP-TO-DATE
+> Task :files:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :files:mergeReleaseNativeLibs NO-SOURCE
+> Task :files:stripReleaseDebugSymbols NO-SOURCE
+> Task :files:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :files:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :files:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :files:javaPreCompileRelease UP-TO-DATE
+> Task :files:checkReleaseAarMetadata UP-TO-DATE
+> Task :files:processReleaseNavigationResources UP-TO-DATE
+> Task :files:compileReleaseNavigationResources UP-TO-DATE
+> Task :files:generateReleaseResValues UP-TO-DATE
+> Task :files:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :files:generateReleaseResources UP-TO-DATE
+> Task :files:mergeReleaseResources UP-TO-DATE
+> Task :files:packageReleaseResources UP-TO-DATE
+> Task :files:parseReleaseLocalResources UP-TO-DATE
+> Task :files:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :files:extractDeepLinksRelease UP-TO-DATE
+> Task :files:processReleaseMainManifest UP-TO-DATE
+> Task :files:processReleaseManifest UP-TO-DATE
+> Task :files:processReleaseManifestForPackage UP-TO-DATE
+> Task :files:processReleaseResources UP-TO-DATE
+> Task :files:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :files:mergeReleaseArtProfile UP-TO-DATE
+> Task :files:expandReleaseArtProfileWildcards UP-TO-DATE
+> Task :files:extractProguardFiles UP-TO-DATE
+> Task :files:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :files:processReleaseJavaRes NO-SOURCE
+> Task :files:mergeReleaseJavaResource UP-TO-DATE
+> Task :files:mergeReleaseStartupProfile UP-TO-DATE
+> Task :files:mergeReleaseShaders UP-TO-DATE
+> Task :files:compileReleaseShaders NO-SOURCE
+> Task :files:generateReleaseAssets UP-TO-DATE
+> Task :files:mergeReleaseAssets UP-TO-DATE
+> Task :files:compressReleaseAssets UP-TO-DATE
+> Task :files:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :files:generateReleaseLintVitalReportModel UP-TO-DATE
+> Task :files:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :files:lintVitalReportRelease UP-TO-DATE
+> Task :files:lintVitalRelease
+> Task :files:collectReleaseDependencies UP-TO-DATE
+> Task :files:sdkReleaseDependencyData UP-TO-DATE
+> Task :files:writeReleaseAppMetadata UP-TO-DATE
+> Task :files:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :app:prePerfBuild UP-TO-DATE
+> Task :app:mergePerfJniLibFolders UP-TO-DATE
+> Task :files-core:prePerfBuild UP-TO-DATE
+> Task :files-core:mergePerfJniLibFolders UP-TO-DATE
+> Task :files-core:mergePerfNativeLibs NO-SOURCE
+> Task :files-core:copyPerfJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergePerfNativeLibs NO-SOURCE
+> Task :app:stripPerfDebugSymbols NO-SOURCE
+> Task :app:extractPerfNativeSymbolTables NO-SOURCE
+> Task :app:mergePerfNativeDebugMetadata NO-SOURCE
+> Task :files-core:generatePerfResValues UP-TO-DATE
+> Task :files-core:generatePerfResources UP-TO-DATE
+> Task :files-core:packagePerfResources UP-TO-DATE
+> Task :files-core:processPerfNavigationResources UP-TO-DATE
+> Task :files-core:parsePerfLocalResources UP-TO-DATE
+> Task :files-core:generatePerfRFile UP-TO-DATE
+> Task :files-core:javaPreCompilePerf UP-TO-DATE
+> Task :files-core:compilePerfJavaWithJavac UP-TO-DATE
+> Task :files-core:mergePerfGeneratedProguardFiles UP-TO-DATE
+> Task :files-core:exportPerfConsumerProguardFiles UP-TO-DATE
+> Task :app:checkPerfDuplicateClasses UP-TO-DATE
+> Task :app:javaPreCompilePerf UP-TO-DATE
+> Task :files-core:writePerfAarMetadata UP-TO-DATE
+> Task :app:checkPerfAarMetadata UP-TO-DATE
+> Task :app:processPerfNavigationResources UP-TO-DATE
+> Task :app:compilePerfNavigationResources UP-TO-DATE
+> Task :app:generatePerfResValues UP-TO-DATE
+> Task :app:mapPerfSourceSetPaths UP-TO-DATE
+> Task :app:generatePerfResources UP-TO-DATE
+> Task :app:mergePerfResources UP-TO-DATE
+> Task :app:packagePerfResources UP-TO-DATE
+> Task :app:parsePerfLocalResources UP-TO-DATE
+> Task :app:createPerfCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksPerf UP-TO-DATE
+> Task :files-core:extractDeepLinksPerf UP-TO-DATE
+> Task :files-core:processPerfManifest UP-TO-DATE
+> Task :app:processPerfMainManifest UP-TO-DATE
+> Task :app:processPerfManifest UP-TO-DATE
+> Task :app:processPerfManifestForPackage UP-TO-DATE
+> Task :app:processPerfResources UP-TO-DATE
+> Task :files-core:bundleLibCompileToJarPerf UP-TO-DATE
+> Task :app:minifyReleaseWithR8
+
+> Task :app:compilePerfJavaWithJavac
+Note: /mnt/d/Workspaces/projects/sonora/app/src/main/java/com/mitun/sonora/HomeActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:compileReleaseArtProfile
+> Task :app:convertShrunkResourcesToBinaryRelease UP-TO-DATE
+> Task :app:optimizeReleaseResources UP-TO-DATE
+> Task :files:minifyReleaseWithR8 UP-TO-DATE
+> Task :files:compileReleaseArtProfile UP-TO-DATE
+> Task :files:convertShrunkResourcesToBinaryRelease UP-TO-DATE
+> Task :files:optimizeReleaseResources UP-TO-DATE
+> Task :files:packageRelease UP-TO-DATE
+> Task :files:createReleaseApkListingFileRedirect UP-TO-DATE
+> Task :files:assembleRelease UP-TO-DATE
+> Task :files-core:preparePerfArtProfile UP-TO-DATE
+> Task :app:mergePerfArtProfile UP-TO-DATE
+> Task :files-core:bundleLibRuntimeToJarPerf UP-TO-DATE
+> Task :app:expandPerfArtProfileWildcards
+> Task :app:mergePerfGeneratedProguardFiles UP-TO-DATE
+> Task :app:processPerfJavaRes NO-SOURCE
+> Task :files-core:processPerfJavaRes NO-SOURCE
+> Task :app:mergePerfJavaResource UP-TO-DATE
+> Task :app:mergePerfStartupProfile UP-TO-DATE
+> Task :app:mergePerfShaders UP-TO-DATE
+> Task :app:compilePerfShaders NO-SOURCE
+> Task :app:generatePerfAssets UP-TO-DATE
+> Task :files-core:mergePerfShaders UP-TO-DATE
+> Task :files-core:compilePerfShaders NO-SOURCE
+> Task :files-core:generatePerfAssets UP-TO-DATE
+> Task :files-core:mergePerfAssets UP-TO-DATE
+> Task :app:mergePerfAssets UP-TO-DATE
+> Task :app:compressPerfAssets UP-TO-DATE
+> Task :app:extractPerfVersionControlInfo UP-TO-DATE
+> Task :files-core:createFullJarPerf UP-TO-DATE
+> Task :files-core:generatePerfLintModel UP-TO-DATE
+> Task :app:generatePerfLintVitalReportModel
+> Task :files-core:checkPerfAarMetadata UP-TO-DATE
+> Task :files-core:stripPerfDebugSymbols NO-SOURCE
+> Task :files-core:copyPerfJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :files-core:extractDeepLinksForAarPerf UP-TO-DATE
+> Task :files-core:extractPerfAnnotations UP-TO-DATE
+> Task :files-core:mergePerfConsumerProguardFiles UP-TO-DATE
+> Task :files-core:mergePerfJavaResource UP-TO-DATE
+> Task :files-core:syncPerfLibJars UP-TO-DATE
+> Task :files-core:bundlePerfLocalLintAar UP-TO-DATE
+> Task :files-core:lintVitalAnalyzePerf UP-TO-DATE
+> Task :files-core:writePerfLintModelMetadata UP-TO-DATE
+> Task :files-core:generatePerfLintVitalModel UP-TO-DATE
+> Task :app:collectPerfDependencies UP-TO-DATE
+> Task :app:sdkPerfDependencyData UP-TO-DATE
+> Task :app:validateSigningPerf UP-TO-DATE
+> Task :app:writePerfAppMetadata UP-TO-DATE
+> Task :app:writePerfSigningConfigVersions UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :app:processDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :app:compileDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugAndroidTestResources UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :app:processDebugAndroidTestManifest UP-TO-DATE
+> Task :app:processDebugAndroidTestResources UP-TO-DATE
+> Task :app:compileDebugAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :files-core:mergeDebugShaders UP-TO-DATE
+> Task :files-core:compileDebugShaders NO-SOURCE
+> Task :files-core:generateDebugAssets UP-TO-DATE
+> Task :files-core:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :app:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :app:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :app:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :files-core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :files-core:mergeDebugNativeLibs NO-SOURCE
+> Task :files-core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :app:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:packageDebugAndroidTest UP-TO-DATE
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :app:lintVitalReportRelease UP-TO-DATE
+> Task :app:lintVitalRelease
+> Task :app:assembleDebugAndroidTest UP-TO-DATE
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleRelease
+> Task :app:minifyPerfWithR8
+> Task :app:compilePerfArtProfile
+> Task :app:convertShrunkResourcesToBinaryPerf UP-TO-DATE
+> Task :app:optimizePerfResources UP-TO-DATE
+> Task :app:lintVitalAnalyzePerf
+> Task :app:lintVitalReportPerf UP-TO-DATE
+> Task :app:lintVitalPerf
+> Task :app:packagePerf
+> Task :app:createPerfApkListingFileRedirect UP-TO-DATE
+> Task :app:assemblePerf
+
+[Incubating] Problems report is available at: file:///mnt/d/Workspaces/projects/sonora/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 45s
+269 actionable tasks: 21 executed, 248 up-to-date

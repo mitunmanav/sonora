@@ -1,0 +1,13 @@
+Running perfetto --background --txt -o /data/misc/perfetto-traces/2026-11-30_20-36-eb2b2f.pftrace -t 20s -b 16mb --app 'com.mitun.sonora' sched freq idle am wm gfx view
+[30m[44mTrace started. Press CTRL+C to stop[0m
+--------- beginning of main
+I/perfetto(  446): ftrace_procfs.cc:176    enabled ftrace
+I/perfetto(  446): probes_producer.cc:329  Producer stop (id=15)
+I/perfetto(  446): ftrace_procfs.cc:183    disabled ftrace
+I/perfetto(  446): probes_producer.cc:329  Producer stop (id=16)
+I/perfetto(23737): perfetto_cmd.cc:810     Wrote 11829739 bytes into /data/misc/perfetto-traces/2026-11-30_20-36-eb2b2f.pftrace
+I/perfetto(  447): ng_service_impl.cc:1948 Tracing session 8 ended, total sessions:0
+[0m
+[0m
+[1mPulling into .scratch/cloud-flicker-2026-11-30/row-after.perfetto-trace[0m
+/data/misc/perfetto-traces/2026-11-30_20-36-eb2b2f.pftrace: 1 file pulled, 0 skipped. 19.5 MB/s (11829739 bytes in 0.579s)

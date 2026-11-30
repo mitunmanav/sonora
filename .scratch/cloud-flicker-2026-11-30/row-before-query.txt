@@ -1,0 +1,74 @@
+Trace loaded: 11.71 MB in 0.27s (42.6 MB/s)
+Query executed in 6 ms
+"pid","thread","name","ms"
+21091,"RenderThread","DrawFrame",33.516000
+21091,"GPU completion","waiting for GPU completion 1",33.323000
+21091,"GPU completion","waitForever",33.307000
+21091,"RenderThread","DrawFrame",31.008000
+21091,"om.mitun.sonora","Choreographer#doFrame",30.873000
+21091,"GPU completion","waiting for GPU completion 2",30.837000
+21091,"GPU completion","waitForever",30.820000
+21091,"om.mitun.sonora","traversal",30.511000
+21091,"om.mitun.sonora","draw",30.441000
+21091,"RenderThread","eglSwapBuffersWithDamageKHR",28.728000
+21091,"RenderThread","queueBuffer",27.734000
+21091,"RenderThread","eglSwapBuffersWithDamageKHR",25.738000
+21091,"GPU completion","waiting for GPU completion 0",25.492000
+21091,"GPU completion","waitForever",25.476000
+21091,"RenderThread","queueBuffer",25.206000
+21091,"om.mitun.sonora","Choreographer#doFrame",24.606000
+21091,"om.mitun.sonora","traversal",24.128000
+21091,"om.mitun.sonora","draw",24.057000
+21091,"RenderThread","DrawFrame",21.951000
+21091,"om.mitun.sonora","Choreographer#doFrame",19.112000
+21091,"RenderThread","DrawFrame",19.056000
+21091,"HWC release","waiting for HWC release 33",18.910000
+21091,"HWC release","waitForever",18.897000
+21091,"om.mitun.sonora","traversal",18.623000
+21091,"om.mitun.sonora","draw",18.542000
+21091,"RenderThread","DrawFrame",18.037000
+21091,"om.mitun.sonora","Choreographer#doFrame",18.020000
+21091,"GPU completion","waiting for GPU completion 33",18.006000
+21091,"GPU completion","waitForever",17.985000
+21091,"GPU completion","waiting for GPU completion 268",17.890000
+21091,"GPU completion","waitForever",17.873000
+21091,"RenderThread","DrawFrame",17.854000
+21091,"om.mitun.sonora","Choreographer#doFrame",17.836000
+21091,"om.mitun.sonora","traversal",17.713000
+21091,"RenderThread","DrawFrame",17.681000
+
+"pid","name","cpu_ms"
+21091,"RenderThread",1606.980000
+21091,"mali-cmar-backe",406.170000
+21091,"om.mitun.sonora",297.310000
+21091,"HWC release",39.550000
+21091,"GPU completion",37.590000
+21091,"mali-mem-purge",13.700000
+21091,"mali-utility-wo",3.690000
+21091,"Jit thread pool",2.910000
+21091,"hwuiTask1",2.620000
+21091,"hwuiTask0",2.530000
+21091,"HeapTaskDaemon",0.330000
+21091,"FinalizerWatchd",0.090000
+
+"pid","name","state","io_wait","ms"
+21091,"RenderThread","Running","[NULL]",1606.980000
+21091,"mali-cmar-backe","Running","[NULL]",406.170000
+21091,"om.mitun.sonora","Running","[NULL]",297.310000
+21091,"RenderThread","R","[NULL]",115.970000
+21091,"RenderThread","R+","[NULL]",59.710000
+21091,"om.mitun.sonora","R","[NULL]",43.100000
+21091,"HWC release","Running","[NULL]",39.550000
+21091,"GPU completion","Running","[NULL]",37.590000
+21091,"mali-cmar-backe","R+","[NULL]",23.190000
+21091,"mali-cmar-backe","R","[NULL]",14.560000
+21091,"om.mitun.sonora","R+","[NULL]",14.260000
+21091,"mali-mem-purge","Running","[NULL]",13.700000
+21091,"mali-cmar-backe","D",0,6.310000
+21091,"GPU completion","R+","[NULL]",4.540000
+21091,"mali-utility-wo","Running","[NULL]",3.690000
+21091,"Jit thread pool","Running","[NULL]",2.910000
+21091,"GPU completion","R","[NULL]",2.870000
+21091,"hwuiTask1","Running","[NULL]",2.620000
+21091,"hwuiTask0","Running","[NULL]",2.530000
+21091,"HWC release","R+","[NULL]",2.120000

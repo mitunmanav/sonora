@@ -1,0 +1,6 @@
+*.png
+*.xml
+*.apk
+*.apk.idsig
+*.perfetto-trace
+startup-*/

@@ -1,0 +1,132 @@
+Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        68f6654 com.mitun.sonora/.HomeActivity filter 53459fd
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.HOME"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.LAUNCHER"
+          Category: "android.intent.category.LEANBACK_LAUNCHER"
+      android.intent.action.ALL_APPS:
+        68f6654 com.mitun.sonora/.HomeActivity filter 16396f2
+          Action: "android.intent.action.ALL_APPS"
+          Category: "android.intent.category.DEFAULT"
+
+Service Resolver Table:
+  Non-Data Actions:
+      android.service.dreams.DreamService:
+        913143 com.mitun.sonora/.dream.SonoraDreamService filter 7a693c0 permission android.permission.BIND_DREAM_SERVICE
+          Action: "android.service.dreams.DreamService"
+
+Preferred Activities User 0:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        537552b com.mitun.sonora/.HomeActivity
+         mMatch=0x100000 mAlways=true
+          Selected from:
+            com.mitun.sonora/.HomeActivity
+            com.android.tv.settings/.system.FallbackHome
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.HOME"
+          Category: "android.intent.category.DEFAULT"
+
+Registered ContentProviders:
+  com.mitun.sonora/com.mitun.files.FilesProvider:
+    Provider{351969d com.mitun.sonora/com.mitun.files.FilesProvider}
+
+ContentProvider Authorities:
+  [com.mitun.sonora.filesprovider]:
+    Provider{351969d com.mitun.sonora/com.mitun.files.FilesProvider}
+      applicationInfo=ApplicationInfo{f2712 com.mitun.sonora}
+
+Key Set Manager:
+  [com.mitun.sonora]
+      Signing KeySets: 66
+
+Packages:
+  Package [com.mitun.sonora] (f1f672f):
+    userId=10089
+    pkg=Package{e474ee3 com.mitun.sonora}
+    codePath=/data/app/~~iz4NMtwgSUp3IOyXCagIkg==/com.mitun.sonora-ds7AXlibNcrLAgcwDUSwug==
+    resourcePath=/data/app/~~iz4NMtwgSUp3IOyXCagIkg==/com.mitun.sonora-ds7AXlibNcrLAgcwDUSwug==
+    legacyNativeLibraryDir=/data/app/~~iz4NMtwgSUp3IOyXCagIkg==/com.mitun.sonora-ds7AXlibNcrLAgcwDUSwug==/lib
+    primaryCpuAbi=null
+    secondaryCpuAbi=null
+    versionCode=1 minSdk=23 targetSdk=35
+    versionName=1.0
+    splits=[base]
+    apkSigningVersion=3
+    applicationInfo=ApplicationInfo{e474ee3 com.mitun.sonora}
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    queriesPackages=[]
+    dataDir=/data/user/0/com.mitun.sonora
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2026-11-30 20:36:18
+    firstInstallTime=2026-11-27 23:11:15
+    lastUpdateTime=2026-11-30 20:36:18
+    signatures=PackageSignatures{58daec5 version:3, signatures:[36fd6bf9], past signatures:[]}
+    installPermissionsFixed=true
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    requested permissions:
+      android.permission.QUERY_ALL_PACKAGES
+      android.permission.CHANGE_COMPONENT_ENABLED_STATE
+      android.permission.KILL_BACKGROUND_PROCESSES
+      android.permission.REQUEST_DELETE_PACKAGES
+      android.permission.REQUEST_INSTALL_PACKAGES
+      android.permission.ACCESS_WIFI_STATE
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.MODIFY_AUDIO_SETTINGS
+      android.permission.READ_EXTERNAL_STORAGE: restricted=true
+      android.permission.READ_MEDIA_IMAGES
+      android.permission.INTERNET
+      android.permission.MANAGE_EXTERNAL_STORAGE
+    install permissions:
+      android.permission.MODIFY_AUDIO_SETTINGS: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.KILL_BACKGROUND_PROCESSES: granted=true
+      android.permission.REQUEST_DELETE_PACKAGES: granted=true
+      android.permission.ACCESS_WIFI_STATE: granted=true
+      android.permission.QUERY_ALL_PACKAGES: granted=true
+    User 0: ceDataInode=405691 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=1 instant=false virtual=false
+      gids=[3003]
+      runtime permissions:
+        android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+
+Queries:
+  system apps queryable: false
+  queries via package name:
+  queries via intent:
+    com.google.android.play.games:
+      com.mitun.sonora
+    com.gathin.tvhome:
+      com.mitun.sonora
+  queryable via interaction:
+    User 0:
+      [com.android.providers.settings,com.xiaomi.mitv.updateservice,mitv.service,com.android.keychain,com.android.wallpaperbackup,com.xiaomi.wfdsinkhelperservice,com.xiaomi.mitv.smartshare,com.android.inputdevices,com.android.dynsystem,com.android.networkstack.inprocess,com.android.location.fused,com.android.localtransport,com.android.networkstack.tethering.inprocess,com.android.tv.settings,com.xiaomi.statistic,com.droidlogic,android]:
+        com.mitun.sonora
+      com.google.android.inputmethod.latin:
+        com.mitun.sonora
+
+Package Changes:
+  Sequence number=28
+  User 0:
+    seq=3, package=com.sonyliv
+    seq=6, package=com.netflix.ninja
+    seq=10, package=com.google.android.tvrecommendations
+    seq=21, package=com.gathin.tvhome
+    seq=24, package=com.mitun.sonora.test
+    seq=27, package=com.mitun.sonora
+
+
+Dexopt state:
+  [com.mitun.sonora]
+    path: /data/app/~~iz4NMtwgSUp3IOyXCagIkg==/com.mitun.sonora-ds7AXlibNcrLAgcwDUSwug==/base.apk
+      arm: [status=speed] [reason=unknown]
+
+
+Compiler stats:
+  [com.mitun.sonora]
+     base.apk - 4699

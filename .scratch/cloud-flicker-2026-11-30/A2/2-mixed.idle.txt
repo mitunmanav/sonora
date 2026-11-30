@@ -1,0 +1,52 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 10346225 Realtime: 15605648
+
+** MEMINFO in pid 20098 [com.mitun.sonora] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    13484    13460        8       42    14068    27440    13431     3469
+  Dalvik Heap      761      732        0       80     1632     3960     1980     1980
+ Dalvik Other      385      372        0        4      936                           
+        Stack      404      404        0        0      404                           
+       Ashmem        2        0        0        0       12                           
+    Other dev       44        0       44        0      204                           
+     .so mmap     1889      168      116        7    29184                           
+    .jar mmap      963        0      108        0    16896                           
+    .apk mmap      311        0        0        0    11288                           
+    .ttf mmap      118        0       16        0      368                           
+    .dex mmap     1012        8     1004        0     1012                           
+    .oat mmap      490        0       32        0    11728                           
+    .art mmap      840      548        4       87    11180                           
+   Other mmap      148        8      104        0      920                           
+    GL mtrack    13832    13832        0        0    13832                           
+      Unknown      346      336        0        1      616                           
+        TOTAL    35250    29868     1436      221    35250    31400    15411     5449
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1284                          12812
+         Native Heap:    13460                          14068
+                Code:     1468                          70568
+               Stack:      404                            404
+            Graphics:    13832                          13832
+       Private Other:      856
+              System:     3946
+             Unknown:                                    2596
+ 
+           TOTAL PSS:    35250            TOTAL RSS:   114280       TOTAL SWAP PSS:      221
+ 
+ Objects
+               Views:       54         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       10        AssetManagers:        0
+       Local Binders:        9        Proxy Binders:       29
+       Parcel memory:        2         Parcel count:       10
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

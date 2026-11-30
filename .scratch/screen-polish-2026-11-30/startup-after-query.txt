@@ -1,0 +1,103 @@
+Trace loaded: 10.01 MB in 0.18s (56.0 MB/s)
+"pid","name","tid","thread","cpu_ms"
+12650,"com.mitun.sonora",12668,"RenderThread",335.600000
+12650,"com.mitun.sonora",12673,"sonora-wallpape",287.730000
+12650,"com.mitun.sonora",12672,"sonora-apps-1",249.650000
+12650,"com.mitun.sonora",12650,"om.mitun.sonora",179.460000
+12650,"com.mitun.sonora",12666,"Binder:12650_1",99.380000
+12650,"com.mitun.sonora",12687,"sonora-glass",60.230000
+12650,"com.mitun.sonora",12680,"mali-cmar-backe",48.970000
+12576,"com.mitun.sonora",12588,"HeapTaskDaemon",33.480000
+12650,"com.mitun.sonora",12662,"HeapTaskDaemon",20.540000
+12650,"com.mitun.sonora",12686,"GrallocUploadTh",9.630000
+12650,"com.mitun.sonora",12675,"mali-mem-purge",6.390000
+12650,"com.mitun.sonora",12684,"GPU completion",5.790000
+12650,"com.mitun.sonora",12664,"FinalizerDaemon",5.650000
+12650,"com.mitun.sonora",12683,"hwuiTask1",5.000000
+12650,"com.mitun.sonora",12667,"Binder:12650_2",4.850000
+12650,"com.mitun.sonora",12682,"hwuiTask0",4.560000
+12650,"com.mitun.sonora",12681,"HWC release",4.130000
+12650,"com.mitun.sonora",12663,"ReferenceQueueD",3.890000
+12650,"com.mitun.sonora",12671,"SharedPreferenc",1.780000
+12576,"com.mitun.sonora",12595,"RenderThread",1.710000
+12576,"com.mitun.sonora",12594,"Binder:12576_3",1.440000
+12576,"com.mitun.sonora",12602,"mali-mem-purge",0.700000
+12650,"com.mitun.sonora",12669,"om.mitun.sonora",0.560000
+12650,"com.mitun.sonora",12670,"RenderThread",0.500000
+12650,"com.mitun.sonora",12665,"FinalizerWatchd",0.410000
+12650,"com.mitun.sonora",12660,"Signal Catcher",0.370000
+12576,"com.mitun.sonora",12576,"om.mitun.sonora",0.290000
+12650,"com.mitun.sonora",12656,"Runtime worker ",0.260000
+12650,"com.mitun.sonora",12661,"Jit thread pool",0.240000
+12650,"com.mitun.sonora",12657,"Runtime worker ",0.210000
+12650,"com.mitun.sonora",12676,"mali-utility-wo",0.120000
+12650,"com.mitun.sonora",12659,"Runtime worker ",0.120000
+12650,"com.mitun.sonora",12658,"Runtime worker ",0.110000
+12650,"com.mitun.sonora",12677,"mali-utility-wo",0.080000
+12650,"com.mitun.sonora",12679,"mali-utility-wo",0.070000
+12650,"com.mitun.sonora",12678,"mali-utility-wo",0.050000
+
+"thread","name","ms"
+"sonora-wallpape","decodeBitmap",250.650000
+"sonora-wallpape","decodeBitmap",204.100000
+"om.mitun.sonora","Choreographer#doFrame",154.640000
+"om.mitun.sonora","traversal",154.610000
+"om.mitun.sonora","activityStart",104.160000
+"RenderThread","DrawFrame",102.110000
+"RenderThread","flush commands",54.250000
+"om.mitun.sonora","Choreographer#doFrame",51.690000
+"om.mitun.sonora","traversal",51.460000
+"RenderThread","DrawFrame",41.490000
+"RenderThread","DrawFrame",41.460000
+"om.mitun.sonora","Choreographer#doFrame",41.320000
+"om.mitun.sonora","Choreographer#doFrame",41.310000
+"RenderThread","DrawFrame",41.170000
+"om.mitun.sonora","traversal",41.090000
+"GPU completion","waiting for GPU completion 1",41.080000
+"GPU completion","waitForever",41.060000
+"om.mitun.sonora","draw",41.030000
+"GPU completion","waiting for GPU completion 2",40.480000
+"GPU completion","waitForever",40.460000
+"om.mitun.sonora","traversal",39.440000
+"om.mitun.sonora","draw",39.380000
+"RenderThread","dequeueBuffer",38.280000
+"RenderThread","eglSwapBuffersWithDamageKHR",37.290000
+"RenderThread","queueBuffer",36.580000
+"RenderThread","eglSwapBuffersWithDamageKHR",36.300000
+"RenderThread","queueBuffer",35.460000
+"GPU completion","waiting for GPU completion 0",34.630000
+"GPU completion","waitForever",34.610000
+"om.mitun.sonora","Choreographer#doFrame",34.230000
+
+"name","state","io_wait","ms"
+"mali-mem-purge","S","[NULL]",17924.080000
+"om.mitun.sonora","S","[NULL]",17003.600000
+"mali-cmar-backe","S","[NULL]",16980.170000
+"GPU completion","S","[NULL]",16919.550000
+"RenderThread","S","[NULL]",16651.860000
+"FinalizerWatchd","S","[NULL]",12033.010000
+"HeapTaskDaemon","S","[NULL]",6989.800000
+"FinalizerDaemon","S","[NULL]",6313.830000
+"ReferenceQueueD","S","[NULL]",6241.950000
+"Binder:12650_1","S","[NULL]",6223.620000
+"GrallocUploadTh","S","[NULL]",5010.620000
+"mali-mem-purge","S","[NULL]",1504.610000
+"HWC release","S","[NULL]",944.560000
+"hwuiTask1","S","[NULL]",846.500000
+"hwuiTask0","SQuery executed in 6 ms
+","[NULL]",842.110000
+"HeapTaskDaemon","S","[NULL]",664.280000
+"RenderThread","Running","[NULL]",335.600000
+"sonora-wallpape","Running","[NULL]",287.730000
+"sonora-wallpape","R","[NULL]",251.410000
+"sonora-apps-1","Running","[NULL]",249.650000
+"Binder:12576_3","S","[NULL]",221.640000
+"RenderThread","S","[NULL]",221.110000
+"sonora-apps-1","R","[NULL]",196.050000
+"om.mitun.sonora","Running","[NULL]",179.460000
+"Binder:12650_1","Running","[NULL]",99.380000
+"RenderThread","D",0,77.580000
+"RenderThread","R","[NULL]",74.080000
+"sonora-glass","Running","[NULL]",60.230000
+"RenderThread","R+","[NULL]",49.620000
+"mali-cmar-backe","Running","[NULL]",48.970000

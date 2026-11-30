@@ -1,0 +1,34 @@
+Trace loaded: 9.86 MB in 0.31s (31.6 MB/s)
+Query executed in 3 ms
+"thread","name","since_process_ms","ms"
+"sonora-wallpape","decodeBitmap",153.420000,0.215000
+"sonora-wallpape","decodeBitmap",153.650000,1.199000
+"sonora-wallpape","decodeBitmap",155.340000,0.175000
+"sonora-wallpape","decodeBitmap",155.690000,239.489000
+"sonora-wallpape","allocateHardwareBitmap",479.240000,21.151000
+"sonora-wallpape","allocateHelper",488.740000,0.858000
+"sonora-wallpape","uploadHardwareBitmap",489.620000,10.698000
+"sonora-wallpape","onUploadHardwareBitmap",492.460000,7.849000
+"sonora-wallpape","CPU -> gralloc transfer (1920x1080)",492.910000,7.184000
+"sonora-wallpape","computePalette",500.330000,0.030000
+
+"name","state","io_wait","ms"
+"RenderThread","D",0,127.120000
+"sonora-apps-1","D",0,40.550000
+"FinalizerWatchd","D",0,35.730000
+"RenderThread","D",0,23.520000
+"sonora-wallpape","D",0,15.800000
+"mali-cmar-backe","D",0,14.230000
+"RenderThread","D",0,12.620000
+"om.mitun.sonora","D",0,11.910000
+"sonora-glass","D",0,9.140000
+"FinalizerDaemon","D",0,1.370000
+"ReferenceQueueD","D",0,1.360000
+"HeapTaskDaemon","D",0,1.210000
+"Binder:13051_3","D",0,1.070000
+"mali-mem-purge","D",0,0.650000
+"RenderThread","D",0,0.630000
+"mali-mem-purge","D",0,0.520000
+"hwuiTask0","D",0,0.210000
+"RenderThread","D",0,0.050000
+"Binder:13127_1","D",0,0.020000

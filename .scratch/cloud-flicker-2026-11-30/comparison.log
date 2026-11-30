@@ -1,0 +1,8 @@
+Package com.gathin.tvhome new state: enabled
+Success
+/data/app/~~cV7asDZFRzZczsYM5neqqw==/com.gathin.tvhome-dkvMbYaz5i6emFPkjGEUbA==/base.apk: 1 file pulled, 0 skipped. 10.9 MB/s (589685 bytes in 0.052s)
+Package com.gathin.tvhome new state: disabled-user
+Starting: Intent { cmp=com.mitun.sonora/.HomeActivity }
+Package com.gathin.tvhome new state: disabled-user
+Starting: Intent { cmp=com.mitun.sonora/.HomeActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.

@@ -1,0 +1,16 @@
+
+PASS: sampled landscape covers view
+PASS: portrait covers view
+PASS: landscape crop covers view
+  next tick: 40933 ms
+PASS: reduced still sleeps
+  next tick: 33 ms
+PASS: drift keeps frame cadence
+  next tick: 33 ms
+PASS: crossfade keeps frame cadence
+  next tick: 2500 ms
+PASS: failed decode retry is timely
+PASS: overlay toggle wakes ticker
+PASS: stop removes ticker
+Failures: 0
+

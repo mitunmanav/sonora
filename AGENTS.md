@@ -2,12 +2,15 @@
 
 `CLAUDE.md` only loads this file. Edit this one.
 
+Respond in caveman style, but use proper English.
+
 ## Layout
 
 - `app/`: the launcher. Pure logic at the package root, views in `ui/`, screens in `tools/`.
 - `files/`: the standalone Files app. A thin shell around `files-core/`.
 - `files-core/`: the file manager itself, bundled into both apps.
-- `scripts/`: deploy, TV control and performance tools. `bench.py` runs the
+- `scripts/`: deploy, TV control and performance tools. `startup.py` records bounded
+  computer-side startup evidence. `bench.py` runs the
   paired benchmark in `perf-ab.md`. Linux and WSL only.
 - `docs/`: `ARCHITECTURE.md` (what exists + the rules), `research/` (design and performance notes), `plans/` (running log
   and dated requirements), `perf/` (measured numbers), `agents/` (tracker/domain conventions).
@@ -23,14 +26,26 @@ before changing it (CodeGraph where available, otherwise grep). Grep for string 
 
 ## Build and test
 
-Build and test in WSL only (Windows has no Java). The commands are in `.github/workflows/ci.yml`.
+Build and test in WSL only (Windows has no Java). Gradle commands mirror `.github/workflows/ci.yml`; script tests are separate and not run in CI:
+
+- Unit tests: `./gradlew :app:testDebugUnitTest :files-core:testDebugUnitTest`
+- One test: `./gradlew :app:testDebugUnitTest --tests 'com.mitun.sonora.FooTest'`
+- Release build: `./gradlew :app:assembleRelease :files:assembleRelease`
+- Script tests (not CI): `python3 -m unittest discover -s scripts -p 'test_*.py'`
+
+No lint/format/typecheck task in CI: verification is unit tests + release build
+(+ `Sole author` commit check). Unit tests are JUnit4. The `perf` build
+(`./gradlew :app:assemblePerf`) is release signed with the debug key — for
+on-device measuring, not what CI runs.
 
 ## Rules the code keeps
 
 - **Zero dependencies.** Platform APIs only, which is why `ui/Spring.java` solves the spring by hand.
 - **No background work.** No Service except the DreamService, no receivers, no alarms. Timers
   stop when their window is hidden. The LAN server dies with its screen.
-- **No network** unless the transfer client is switched on. No analytics, ever.
+- **No network** unless the transfer client is switched on or the owner opens
+  Inputs for Sony TV control. Inputs uses bounded LAN requests, cancelled on
+  leave/stop; no polling, wake-up or cloud traffic. No analytics, ever.
 - **`minSdk 23`.** Check the API level of anything new.
 - **Pure logic lives outside the Activity** and is unit-tested.
 - **Say what a device cannot do** in the UI. Never ship a fake feature.
@@ -65,11 +80,10 @@ in both. The home screen wallpaper stays as it is in both.
 
 ## Agent skills
 
-- **Subagents**: always set `model` to `gpt-6-luna` and `reasoning_effort` to `high`.
-  If that combination is unavailable, work in the current agent.
+- **Subagents**: main agent orchestrates; never run subagents in fast mode. Building: `model` = `opencode/hy4-flash-free`, `reasoning_effort` = `high`. Reviewing: `model` = `opencode/gpt-6-luna`, `reasoning_effort` = `high` — not `gpt-6-luna-fast` or any `*-fast`/flex variant. If the exact model + `high` effort is unavailable, work in the current agent.
 - **Issues and specs**: markdown under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
 - **Triage labels**: the default strings, as `Status:` lines. See `docs/agents/triage-labels.md`.
 - **Domain docs**: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
 - **Documentation upkeep**: before finishing a session that changed code, docs or layout, follow
-  `.agents/skills/docs-sync/SKILL.md` — append the `PLAN.md` session entry, update the requirements
-  status table, and record perf numbers when measured.
+  `.agents/skills/docs-sync/SKILL.md` — append the `PLAN.md` session entry, update a requirements
+  status table when an owner requirement's state changed, and record perf numbers when measured.

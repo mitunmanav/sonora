@@ -1,0 +1,24 @@
+Running com.gathin.tvhome trial 1, mixed
+Total frames rendered: 346
+99th percentile: 10ms
+Number Frame deadline missed: 0
+Running com.gathin.tvhome trial 1, horizontal
+Total frames rendered: 530
+99th percentile: 8ms
+Number Frame deadline missed: 0
+Running com.gathin.tvhome trial 1, vertical
+Total frames rendered: 492
+99th percentile: 9ms
+Number Frame deadline missed: 0
+Running com.gathin.tvhome trial 2, mixed
+Total frames rendered: 346
+99th percentile: 10ms
+Number Frame deadline missed: 0
+Running com.gathin.tvhome trial 2, horizontal
+Total frames rendered: 528
+99th percentile: 8ms
+Number Frame deadline missed: 0
+Running com.gathin.tvhome trial 2, vertical
+Total frames rendered: 492
+99th percentile: 9ms
+Number Frame deadline missed: 0

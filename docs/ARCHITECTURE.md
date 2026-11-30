@@ -23,7 +23,7 @@ what was done session by session.
   bottom dock into a full-screen scroll, one scroll value driving dock,
   rows, wallpaper and glass together.
 - **Control Center** (`ui/ControlCenter`): tvOS 26 panel — large Screen
-  Saver tile, Wi-Fi/Bluetooth/Sound/Display pills, round Search/Apps/Quick
+  Saver tile, Wi-Fi/Bluetooth/Sound/Display/Inputs pills, round Search/Apps/Quick
   settings/Settings buttons. Every tile does something the TV can really do.
 - **App switcher** (`ui/AppSwitcherView`): glass cards of recent apps,
   double-press Home; OK switches, long OK takes the card off the list
@@ -40,9 +40,24 @@ what was done session by session.
   All navigate through one `ScreenStack`; BACK is always one step.
 - **Choice picker** (`ui/ChoiceOverlay`): the one picker for every
   either/or value; restores focus to the row that opened it.
+- **Sound** (`tools/SoundPanel`): Control Center and Quick settings expose
+  Android's actual media volume. Left/Right adjusts one step and reads the
+  result back; the TV's own sound settings remain reachable. Fixed volume
+  and unavailable controls are stated. No automatic volume changes.
 - **Screensaver** (`ui/ScreensaverView` + `dream/SonoraDreamService`):
   bundled aerial scenes with credit, optional clock overlay, also
-  selectable as the TV's system dream.
+  selectable as the TV's system dream. Reduced-motion stills sleep until
+  the next scene, retry or visible clock minute; decode completion and
+  overlay changes wake the ticker. Drift and crossfades keep their frame cadence.
+- **Inputs** (`tools/InputsPanel`, `SonyTv`, `SonyPairing`; pure validation in
+  `SonyInputs`): on-demand Sony LAN discovery or private IPv4 entry, TV PIN pairing,
+  real HDMI rows and switching with finite read-back. No duplicate CEC-player rows.
+  The installation's cookie is AES-GCM encrypted using Android Keystore and stored
+  in no-backup storage. Nothing imports the computer pairing. Sony's older API
+  requires local HTTP; cleartext is enabled, and the client restricts destinations
+  to numeric RFC1918 addresses and refuses redirects. Network work stops on leaving
+  Inputs or stopping the activity. Switching hides Sonora: stick Home may return
+  through BRAVIA Sync; TV remote Input is the fallback. No WOL or Remote Start.
 
 ## Rules the code keeps
 
@@ -51,7 +66,9 @@ what was done session by session.
 - **No background work.** No Service except the DreamService, no receivers,
   no alarms. Timers stop when the window is hidden; the LAN server dies
   with its screen.
-- **No network** unless the transfer client is switched on.
+- **No network** unless the transfer client is switched on or Inputs is opened
+  for Sony TV control. Inputs requests are bounded and cancelled on leave/stop;
+  no background polling or cloud traffic.
   No analytics, ever.
 - **`minSdk 23`.** Check the API level of anything new.
 - **Pure logic lives outside the Activity** and is unit-tested
@@ -64,6 +81,72 @@ what was done session by session.
   `BitmapShader`; decode and bake off the main thread; hidden means released
   (`HomeActivity.onTrimMemory`). Measure with `scripts/perf.sh`, record in
   `docs/perf/`.
+
+## Feature and test seams
+
+| Change | Where it belongs | Verification |
+|---|---|---|
+| Pure rule or parser | Package root (`app`) or `FileLogic`/`FileOps` (`files-core`) | JUnit4 through the caller-facing methods |
+| Tool screen | Own panel in `tools/`, opened by `ToolActivity`; add its row/Control Center route | Device suite through Activity input |
+| Expensive load | Feature-owned worker; publish results on main and reject stale generations | Cancellation/race regression, not sleeps guessed from device speed |
+| Platform behavior | Feature suite under `app/src/androidTest`; register it in `DeviceChecks` | Explicit `-e check` suite; UI failures report without crashing the Looper |
+
+`AppRepository` serializes loading on a worker lock. Cache invalidation and
+publication share a separate short lock and generation, so lifecycle/key
+callbacks do not wait for package scans or image decoding. One cache object
+publishes artwork width and entries together. `AppManager` batches enabled and
+disabled launcher discovery; hidden entries remain restorable. Its unused TTL
+getter is removed. Files copy/move belongs only to `files-core/FileOps`;
+the LAN server has no second copy implementation. Generated AAPT manifest
+roots keep Android entry points; blanket package/member keep rules are removed.
+
+## Shared screen geometry
+
+`ScreenStack` owns the split-page geometry, reused by `SettingsHomeView`:
+content begins at 55.2% of the width and ends 4.3% before the edge (40.5%
+usable width). Lists start at 17.5% of screen height and leave 20 dp below.
+Rows have a 7 dp gap; their 1.02 focus scale grows a 33 dp row by 0.66 dp.
+The page glyph is 20% of screen width, centred at 27.5% from the start edge.
+No new layout framework or per-feature geometry class is needed.
+
+Help remains in row order inside the list, beside the control it explains.
+It no longer gets concatenated into an unbounded caption at 76% of screen
+height. Lists scroll through the existing D-pad path. Read-only values may
+wrap to two lines and every value is bounded to 22% of screen width, so a
+long package/build/path cannot consume its label. Share uses `ui/Theme`;
+Files keeps its independent `FilesTheme` in the reusable library, with the
+same white surface/dark ink focus rule. Adding a screen reuses these owners.
+
+`ScreenCaptures` is an opt-in instrumentation group using platform intents,
+view traversal and UiAutomation, so capture does not depend on R8 retaining
+internal panel methods. It restores touched preferences and cancels dialogs;
+Files fixtures stay in app cache. The real device remains necessary for
+render/focus checks. Screenshots are evidence of named states, not exhaustive
+proof of every error, external settings page or hardware capability.
+
+Wallpaper choices reuse ChoiceOverlay rows and cancellation. WallpaperPreview
+owns one worker and one small image; pending decodes are replaced on focus
+changes, stale results are rejected, and hidden/detached views release the
+image and cancel work. LOW uses RGB_565, other tiers ARGB_8888. Previewing never
+writes Prefs; only choosing a row does. Existing full-screen scenes are unchanged.
+Home also keeps one private 96×54 bundled-scene blur in its disposable cache.
+The wallpaper worker reads it before full decode on later process starts.
+The key and decoded dimensions are checked; a missing/corrupt cache falls back
+to full loading. Atomic replacement happens after publishing the full image,
+so its fsync does not delay that image. No custom-photo disk cache or extra
+JPEG decode is introduced. A first launch/cache eviction still needs full decode.
+
+The perf variant alone is shell-profileable. Trace sections identify Home
+layout, app loading/grid creation and wallpaper loading. `scripts/startup.py`
+runs on the computer for a bounded interval, records boot identity separately
+from process state, and can record video before an explicit Home launch.
+It adds no Android background recorder. See `docs/research/startup-capture.md`.
+
+Home scales its grid backdrop to the same 1.015 centre crop as the Hero and
+glass. Changing rows therefore does not move image landmarks between the
+sharp and blurred layers. This is a static RenderNode transform; tools keep
+their existing backdrop crop. The full-screen fade remains and still has a
+measured graphics cost. Alignment correctness is not a frame-rate improvement.
 
 ## Docs map
 

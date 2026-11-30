@@ -1,0 +1,9 @@
+
+FAIL: sampled landscape covers view: java.lang.AssertionError: uncovered pixel at 16,0
+FAIL: portrait covers view: java.lang.AssertionError: uncovered pixel at 0,0
+FAIL: reduced still sleeps: java.lang.AssertionError: unexpected delay 33 ms
+PASS: drift keeps frame cadence
+PASS: crossfade keeps frame cadence
+FAIL: failed decode retry is timely: java.lang.AssertionError: unexpected delay 33 ms
+Failures: 4
+

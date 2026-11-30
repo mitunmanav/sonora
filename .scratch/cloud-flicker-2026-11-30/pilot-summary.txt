@@ -1,0 +1,15 @@
+
+A1
+workload,trial,frames,misses,miss_pct,p50_ms,p95_ms,p99_ms,gpu_p90_ms
+mixed,1,358,6,1.68,6,19,32,4950
+mixed,2,358,5,1.40,6,19,32,4950
+horizontal,1,337,0,0.00,6,9,11,20
+horizontal,2,336,0,0.00,6,9,12,15
+vertical,1,455,5,1.10,7,18,26,4950
+vertical,2,456,3,0.66,7,18,25,20
+Mixed idle PSS: median 34.564 MiB, range 34.2305–34.8975, n=2
+Mixed after PSS: median 37.2793 MiB, range 37.2314–37.3271, n=2
+
+B1
+workload,trial,frames,misses,miss_pct,p50_ms,p95_ms,p99_ms,gpu_p90_ms
+mixed,1,346,0,0.00,5,8,10,14

@@ -1,0 +1,10 @@
+Capturing dark-motion-transition-closed
+Capturing dark-motion-transition-open
+Capturing dark-motion-transition-returned
+
+FAIL: java.lang.AssertionError: Cloud layers move the same landmark by 11.519974 px
+dark-motion-transition-closed
+dark-motion-transition-open
+dark-motion-transition-returned
+Background landmark mapping error: 11.519974 px
+

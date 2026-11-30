@@ -1,0 +1,231 @@
+{
+  "Sonora before alignment": {
+    "mixed": {
+      "frames": 1432,
+      "misses": 19,
+      "miss_pct": 1.327,
+      "p99_ms_median": 32.0,
+      "p99_ms_range": [
+        30,
+        34
+      ],
+      "trials": 4
+    },
+    "horizontal": {
+      "frames": 1346,
+      "misses": 0,
+      "miss_pct": 0.0,
+      "p99_ms_median": 11.5,
+      "p99_ms_range": [
+        11,
+        12
+      ],
+      "trials": 4
+    },
+    "vertical": {
+      "frames": 1821,
+      "misses": 16,
+      "miss_pct": 0.879,
+      "p99_ms_median": 25.5,
+      "p99_ms_range": [
+        25,
+        27
+      ],
+      "trials": 4
+    },
+    "idle": {
+      "TOTAL PSS": {
+        "median_mib": 34.66,
+        "range_mib": [
+          34.23,
+          36.96
+        ]
+      },
+      "Graphics": {
+        "median_mib": 13.91,
+        "range_mib": [
+          13.5,
+          16.06
+        ]
+      },
+      "Java Heap": {
+        "median_mib": 1.25,
+        "range_mib": [
+          1.25,
+          1.25
+        ]
+      },
+      "Native Heap": {
+        "median_mib": 13.12,
+        "range_mib": [
+          13.01,
+          13.16
+        ]
+      }
+    },
+    "after": {
+      "TOTAL PSS": {
+        "median_mib": 37.44,
+        "range_mib": [
+          37.23,
+          38.45
+        ]
+      },
+      "Graphics": {
+        "median_mib": 15.1,
+        "range_mib": [
+          15.09,
+          16.07
+        ]
+      },
+      "Java Heap": {
+        "median_mib": 1.47,
+        "range_mib": [
+          1.46,
+          1.47
+        ]
+      },
+      "Native Heap": {
+        "median_mib": 13.27,
+        "range_mib": [
+          13.21,
+          13.32
+        ]
+      }
+    }
+  },
+  "Clean Your TV": {
+    "mixed": {
+      "frames": 1387,
+      "misses": 0,
+      "miss_pct": 0.0,
+      "p99_ms_median": 10.0,
+      "p99_ms_range": [
+        10,
+        10
+      ],
+      "trials": 4
+    },
+    "horizontal": {
+      "frames": 2115,
+      "misses": 0,
+      "miss_pct": 0.0,
+      "p99_ms_median": 8.0,
+      "p99_ms_range": [
+        8,
+        9
+      ],
+      "trials": 4
+    },
+    "vertical": {
+      "frames": 1967,
+      "misses": 0,
+      "miss_pct": 0.0,
+      "p99_ms_median": 9.0,
+      "p99_ms_range": [
+        9,
+        9
+      ],
+      "trials": 4
+    },
+    "idle": {
+      "TOTAL PSS": {
+        "median_mib": 47.18,
+        "range_mib": [
+          46.9,
+          47.95
+        ]
+      },
+      "Graphics": {
+        "median_mib": 22.22,
+        "range_mib": [
+          21.97,
+          22.99
+        ]
+      },
+      "Java Heap": {
+        "median_mib": 2.05,
+        "range_mib": [
+          2.05,
+          2.05
+        ]
+      },
+      "Native Heap": {
+        "median_mib": 15.13,
+        "range_mib": [
+          15.1,
+          15.16
+        ]
+      }
+    },
+    "after": {
+      "TOTAL PSS": {
+        "median_mib": 52.31,
+        "range_mib": [
+          51.04,
+          53.38
+        ]
+      },
+      "Graphics": {
+        "median_mib": 25.43,
+        "range_mib": [
+          24.17,
+          26.45
+        ]
+      },
+      "Java Heap": {
+        "median_mib": 2.35,
+        "range_mib": [
+          2.34,
+          2.37
+        ]
+      },
+      "Native Heap": {
+        "median_mib": 15.68,
+        "range_mib": [
+          15.64,
+          15.71
+        ]
+      }
+    }
+  },
+  "Alignment pilot baseline": {
+    "frames": 1818,
+    "misses": 17,
+    "miss_pct": 0.935,
+    "p99_trials_ms": [
+      25,
+      27,
+      44,
+      21
+    ],
+    "p99_median_ms": 26.0,
+    "p99_slot_medians_ms": [
+      26.0,
+      32.5
+    ],
+    "trials": 4
+  },
+  "Alignment pilot candidate": {
+    "frames": 1817,
+    "misses": 21,
+    "miss_pct": 1.156,
+    "p99_trials_ms": [
+      34,
+      31,
+      24,
+      31
+    ],
+    "p99_median_ms": 31.0,
+    "p99_slot_medians_ms": [
+      32.5,
+      27.5
+    ],
+    "trials": 4
+  },
+  "Post-vertical PSS MiB": {
+    "C1": 37.85,
+    "C2": 36.47,
+    "A3": 36.44
+  }
+}
