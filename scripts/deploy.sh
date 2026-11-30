@@ -16,7 +16,7 @@ tasks=()
 [[ $target == app || $target == all ]] && tasks+=(:app:testDebugUnitTest ":app:assemble$Build")
 [[ $target == files || $target == all ]] && tasks+=(:files-core:testDebugUnitTest ":files:assemble$Build")
 
-./gradlew --offline -q "${tasks[@]}" 2>&1 | grep -E "error:|FAILED|BUILD |tests completed|warning: \[" | head -30 || true
+./gradlew --offline -q "${tasks[@]}"
 
 install() { tv install -r -t "$1/build/outputs/apk/$build/$1-$build.apk" 2>&1 | tail -1; }
 [[ $target == files || $target == all ]] && install files
