@@ -32,7 +32,7 @@ what was done session by session.
   own one-line keyboard, no network. Voice key only exists when an
   assistant answers `ACTION_ASSIST`.
 - **Settings** (`tools/SettingsPanel` + `ui/ScreenStack` +
-  `ui/SettingsHomeView`): index of pages in the tvOS split layout — centred
+  `tools/SettingsHomeView`): index of pages in the tvOS split layout — centred
   title, list on the right, per-page glyph on the left. Pages: Quick
   settings, Home Screen, Clock, Screen Saver, Apps, Tools, System, Mode.
 - **Tools** (`tools/`): Device info (`DebugPanel`), Setup guide, Files,
@@ -91,6 +91,14 @@ what was done session by session.
 | Expensive load | Feature-owned worker; publish results on main and reject stale generations | Cancellation/race regression, not sleeps guessed from device speed |
 | Platform behavior | Feature suite under `app/src/androidTest`; register it in `DeviceChecks` | Explicit `-e check` suite; UI failures report without crashing the Looper |
 
+Guarded list pages pass an owner to `ScreenStack.pushSettings(owner, title, rows)`
+and check `isTop(owner)` before refreshing or delivering asynchronous results.
+Identity survives list/custom refreshes and Back; a new page gets its own owner.
+Inputs uses its panel instance, static panels use their class or a private token,
+and each Processes request gets a new token. Visible titles do not control
+lifecycle or result delivery. The apps device suite checks renamed and duplicate
+titles, refreshes, Back and replacement.
+
 `AppRepository` serializes loading on a worker lock. Cache invalidation and
 publication share a separate short lock and generation, so lifecycle/key
 callbacks do not wait for package scans or image decoding. One cache object
@@ -130,7 +138,11 @@ changes, stale results are rejected, and hidden/detached views release the
 image and cancel work. LOW uses RGB_565, other tiers ARGB_8888. Previewing never
 writes Prefs; only choosing a row does. Existing full-screen scenes are unchanged.
 Home also keeps one private 96×54 bundled-scene blur in its disposable cache.
-The wallpaper worker reads it before full decode on later process starts.
+`ui/WallpaperLoader` owns full-image reuse, request lifetime and its single
+decode worker; Home binds its blur/image results and rebakes glass. Replaced
+requests, release and destruction reject old deliveries. Rapid requests retain
+only the latest pending decode. The worker reads the private blur before full
+decode on later process starts.
 The key and decoded dimensions are checked; a missing/corrupt cache falls back
 to full loading. Atomic replacement happens after publishing the full image,
 so its fsync does not delay that image. No custom-photo disk cache or extra
@@ -148,10 +160,18 @@ sharp and blurred layers. This is a static RenderNode transform; tools keep
 their existing backdrop crop. The full-screen fade remains and still has a
 measured graphics cost. Alignment correctness is not a frame-rate improvement.
 
+Files keeps filesystem reads in pure `FolderLoader`: requested/listed state,
+sorting/filtering and stale-result publication. It uses the existing serial
+worker shared with mutations; FilesActivity binds results and owns navigation.
+`Thumbnails` owns image sampling, the 6 MiB cache, binding lifetime and its
+worker. LOW still skips thumbnails. Clear/close invalidate in-flight delivery.
+Shared file mutation safety remains in `FileOps`.
+
 ## Docs map
 
 - `README.md` — human overview, build/test commands.
-- `AGENTS.md` / `CLAUDE.md` — working rules for agents (symlinked).
+- `AGENTS.md` — working rules; `CLAUDE.md` loads it.
+- `docs/DEVELOPMENT.md` — feature ownership, add/remove/debug workflow and checks.
 - `GLOSSARY.md` — domain vocabulary.
 - `docs/plans/PLAN.md` — running session log, append-only.
 - `docs/plans/REQUIREMENTS-*.md` — dated owner requirements with status.

@@ -4,6 +4,13 @@
 
 Respond in caveman style, but use proper English.
 
+## Development
+
+Before adding, removing or debugging a feature, read its ownership row and
+workflow in `docs/DEVELOPMENT.md`. Keep worker state and cleanup with the feature;
+Activities bind results and route input. Test request replacement/release at
+publication time. Log actionable failure categories without user data.
+
 ## Layout
 
 - `app/`: the launcher. Pure logic at the package root, views in `ui/`, screens in `tools/`.
@@ -23,6 +30,9 @@ Respond in caveman style, but use proper English.
 
 Check every caller of a shared symbol such as `Prefs`, `Motion`, `ScreenStack` or `Theme`
 before changing it (CodeGraph where available, otherwise grep). Grep for string literals and resources.
+
+Screen lifecycle and asynchronous result guards use `ScreenStack.isTop(owner)`.
+Give guarded pages an owner when pushing them; visible titles are display text.
 
 ## Build and test
 

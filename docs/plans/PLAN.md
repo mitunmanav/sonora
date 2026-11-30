@@ -2013,3 +2013,91 @@ kept all local captures and build artifacts on disk.
 No new application optimization or development rules were implemented in this
 session. Workspace cleanup and clear development rules remain the next task.
 Device suites and physical TV behavior were not rerun for these commits.
+
+## 53. Session: separate screen identity from visible titles (2026-11-30)
+
+Owner asked to fix the first structural weakness before further feature work.
+ScreenStack now accepts an owner for guarded list pages and compares identity
+through isTop(owner). List/custom refreshes preserve that owner; Back exposes
+the previous page's owner and replacements start unowned. Removed topTitle
+after migrating every caller. Inputs cancellation/result delivery, Sound,
+Debloat, Favourites, Setup guide and process results no longer depend on labels.
+Each Processes request has its own token so an old read cannot replace a newly
+opened Processes page. Existing generation and activity-liveness guards remain.
+
+Added one apps device-suite regression for renaming, duplicate titles, list and
+custom refresh, refresh below, Back, replacement and empty/unowned pages.
+Its first compile failed because the identity methods did not exist; this was
+an interface check, not an on-device failing/passing reproduction. The final
+device-test APK builds, but the new check has not run on hardware.
+
+WSL verification passes 172 JVM tests, both release builds and the debug
+instrumentation APK build. Diff whitespace is clean. Updated architecture and
+the working rule for future guarded pages. No dependency, background work,
+layout change, install, TV input or performance claim. Home/Files responsibility
+splits and broader diagnostics remain open; this session fixes screen identity.
+
+## 54. Session: feature ownership, loaders and development workflow (2026-11-30)
+
+Owner asked for a precise exhaustive plan and execution with appropriate tests,
+then requested OpenCode HY4 assistance. Wrote the spec and task plan under
+.scratch/codebase-organization before implementation. Reused the checkout and
+preserved session 53's screen-identity work. Used the installed OpenCode runtime
+with opencode/hy4-flash-free#high for Files implementation and a correction pass.
+No UI window for OpenCode was present; its installed CLI/runtime handled the work.
+The required opencode/gpt-6-luna#high review failed before review with insufficient
+OpenCode credits. Per repository fallback, root reviewed the full change here;
+no substitute model or credit purchase.
+
+Home delegates decode/cache/request state and worker lifetime to WallpaperLoader.
+Its one worker replaces pending requests, ignores stale preview/full delivery,
+reuses a valid image, clears failed requests for retry, and closes on destruction.
+LOW configs, original photos, GPU/lens handling and bundled blur cache remain;
+cache writes still follow queued full-image publication. Fixed a cache race:
+returning to loaded A cancels in-flight B so B cannot later overwrite A.
+Eight JVM tests control decode/publication order without guessed sleeps; a
+native Bitmap test covers the real cache-hit path and is registered in apps.
+
+Files delegates folder reads and requested/listed state to pure FolderLoader,
+keeping the existing serial executor shared with mutations. Replaced queued
+reads skip disk; publication rejects late results. Ten JVM tests cover actual
+temporary-folder sorting/filtering, missing/denied reads, retries, cancellation,
+shutdown and stale results. Review found the previous success marker survived
+a failed reload and prevented resume retry. The new test failed with "Resume
+must retry a failed reload", then passed after request/invalidation clears it.
+
+Thumbnails owns its 6 MiB cache, worker, sampling and row bindings. Weak row
+references and cancellation records keep view access on main and skip obsolete
+work. Clear/close prevents late cache refill. LOW still skips pictures; file
+type checks now stay inside the permission/error boundary. Added six native
+scenarios for cache reuse, trim-before-delivery, recycled/rebound rows, close
+and LOW. Review corrected the device check's count: LruCache.size is bytes,
+so entry-count assertions use snapshot size. Fixtures use unique cache files
+and remove only their own file. Native scenarios compile but were not run.
+
+Added fixed-operation/category logs for wallpaper, cache writes/invalid reads,
+app-discovery queries and failed folder/thumbnail reads. Normal cache misses
+and cancelled/stale results stay quiet. No paths, filenames, URIs, cookies,
+PINs or exception messages are added to these diagnostics.
+
+docs/DEVELOPMENT.md maps feature entry points, owners, cleanup and tests, with
+add/remove/debug workflows. AGENTS links it and records ownership/diagnostic
+rules; README and architecture updated. Activities retain UI/input coordination;
+no package reshuffle, plugin framework, dependency, data migration or redesign.
+
+Final WSL verification: 135 app +55 files-core JVM tests, zero failures/errors/
+skips; both release builds, launcher perf and debug instrumentation APK build
+pass. All 15 host script tests pass. Diff whitespace checked. No TV command,
+install, push, new performance measurement or physical 1 GB claim. Platform
+render/focus/bitmap suites still need a dedicated device window; full Home/Files
+screen inventory and existing rendering stutter are not resolved by this refactor.
+
+## 55. Session: commit sessions 53-54 and stale-doc check (2026-11-30)
+
+Owner asked to commit outstanding work and remove stale docs. Reviewed the
+diff and docs, reran both JVM suites, both release builds and the debug
+instrumentation APK build in WSL: all pass. Committed code and docs
+separately. SETUP-GUIDE install path pointed at an old `aerial/` folder and
+claimed Play Store updates and ~44 MB idle; corrected to the real APK path,
+APK-over-APK updates and the README's ~41 MB. Other SETUP-GUIDE menu paths
+were not rechecked against the app. No TV command or install.

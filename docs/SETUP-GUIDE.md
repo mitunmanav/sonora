@@ -27,7 +27,7 @@ Sonora is a lightweight Android TV launcher designed as a clean, fast counterpar
 
 3. Install Sonora:
    ```bash
-   adb install -r aerial/app/build/outputs/apk/release/app-release.apk
+   adb install -r app/build/outputs/apk/release/app-release.apk
    ```
 
 4. Set Sonora as the launcher:
@@ -151,10 +151,10 @@ The app switcher opens when you double-press the HOME button.
 
 ## Tips
 
-- **Memory**: Sonora uses ~44 MB idle, much less than stock launchers
+- **Memory**: Sonora uses ~41 MB idle, much less than stock launchers (see the README benchmark)
 - **Battery**: No background services, no wake locks
 - **Privacy**: No analytics, no tracking, no Google Play Services
-- **Updates**: Update via Play Store or install new APK
+- **Updates**: Install the new APK over the old one
 
 ## Limitations
 

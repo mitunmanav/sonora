@@ -200,6 +200,7 @@ See the [setup guide](docs/SETUP-GUIDE.md) for permissions and device-specific n
 | Document | Contents |
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | Modules, screens and the rules the code follows. |
+| [Development](docs/DEVELOPMENT.md) | Feature ownership, adding/removing features, debugging and verification. |
 | [Setup guide](docs/SETUP-GUIDE.md) | Installation and permissions. |
 | [Performance](docs/perf/) | Measurements with method and device. |
 | [Research](docs/research/) | Design and performance research notes. |

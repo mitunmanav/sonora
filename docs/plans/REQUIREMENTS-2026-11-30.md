@@ -8,6 +8,7 @@ on the TV before further improvements.
 
 | Requirement | Status |
 |---|---|
+| Organize the codebase for adding, removing and debugging features; plan precisely, implement and test with OpenCode HY4 help | Code implemented — feature map and development workflow, stable screen owners, dedicated wallpaper/folder/thumbnail owners, safe failure diagnostics and 18 new JVM tests (190 total). Both release builds, perf and native-test APK build pass; 15 script tests pass. Native screen/bitmap checks are added and registered but not run on a TV. Existing UI coordination, physical 1 GB testing and rendering-performance work remain separate. |
 | Explain the low audio level | HDMI media volume was 1/15 with -53 dB stream gain. Raising it to 4/15 gave -37 dB. Why it was low and the owner's listening result remain unknown. |
 | Control media volume through Sonora | Implemented — Sound shows the actual media level, Left/Right adjustment and a separate TV sound-settings button. No automatic increases. |
 | Build and trial on the TV | Done for this trial — 175 unit tests, both release builds and native activity-level volume checks pass. Optimized build installed; remote Left/Right and system-settings return verified. Owner listening assessment and other-device coverage remain open. |
