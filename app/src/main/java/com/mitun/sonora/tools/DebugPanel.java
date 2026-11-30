@@ -87,10 +87,11 @@ public final class DebugPanel {
 
     private static void showProcesses(ToolActivity host) {
         final String title = "Processes";
+        final Object screen = new Object();
         List<SettingRow> reading = new ArrayList<>();
         reading.add(SettingRow.note("Everything running right now."));
         reading.add(SettingRow.value("Reading", "…"));
-        host.stack().pushSettings(title, reading);
+        host.stack().pushSettings(screen, title, reading);
         // Asking the system for every process is a binder call each time. On a
         // slow stick that is long enough to be an ANR, so it happens off the
         // UI thread and the screen fills in when it is done.
@@ -100,7 +101,7 @@ public final class DebugPanel {
                 if (host.isFinishing() || host.isDestroyed()) {
                     return;
                 }
-                if (!title.equals(host.stack().topTitle())) {
+                if (!host.stack().isTop(screen)) {
                     // The user pressed BACK while the list was being read, so
                     // the screen on top is another one. Rebuilding it with
                     // these rows would replace the wrong screen.

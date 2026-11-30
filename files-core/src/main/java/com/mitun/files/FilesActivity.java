@@ -6,8 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -17,7 +15,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.util.LruCache;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -68,26 +65,14 @@ public class FilesActivity extends Activity {
     public static final String EXTRA_SHARE_NAME = "share_name";
 
     private static final int REQUEST_STORAGE = 11;
-    private static final int THUMB_CACHE_BYTES = 6 * 1024 * 1024;
 
+    /** Serial: folder reads share this executor with file mutations. */
     private final ExecutorService lister = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "files-list");
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY);
         return thread;
     });
-    private final ExecutorService thumbnailer = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "files-thumbs");
-        thread.setDaemon(true);
-        thread.setPriority(Thread.MIN_PRIORITY);
-        return thread;
-    });
-    private final LruCache<String, Bitmap> thumbs = new LruCache<String, Bitmap>(THUMB_CACHE_BYTES) {
-        @Override
-        protected int sizeOf(String key, Bitmap value) {
-            return value.getByteCount();
-        }
-    };
     /** The item that was selected in each folder, so going back lands where you left. */
     private final Map<String, String> lastSelected = new HashMap<>();
 
@@ -118,11 +103,8 @@ public class FilesActivity extends Activity {
     private Places.Place place;
     private File folder;
     private List<FileLogic.Entry> entries = new ArrayList<>();
-    /** The folder a listing was last asked for, so a resume does not list it twice. */
-    private File listed;
-    /** The folder a lister pass is still reading; a resume must not queue it again. */
-    private File requested;
-    private int generation;
+    private FolderLoader loader;
+    private Thumbnails thumbnails;
     private boolean gridMode;
     private int sortMode;
     private boolean showHidden;
@@ -142,6 +124,8 @@ public class FilesActivity extends Activity {
                 : getBoolean("light", false);
         theme = new FilesTheme(light);
         low = FilesTheme.lowMemory(this);
+        loader = new FolderLoader(lister, this::runOnUiThread);
+        thumbnails = new Thumbnails(this::runOnUiThread, dp(62), low);
         gridMode = getBoolean("grid", true);
         sortMode = getInt("sort", FileLogic.SORT_NAME);
         showHidden = getBoolean("hidden", false);
@@ -746,62 +730,34 @@ public class FilesActivity extends Activity {
     }
 
     private void load(final String select) {
-        final File dir = folder;
-        if (dir == null) {
+        if (folder == null) {
             return;
         }
-        final int ticket = ++generation;
-        requested = dir;
-        final int mode = sortMode;
-        final boolean hidden = showHidden;
-        lister.execute(() -> {
-            File[] children = null;
-            try {
-                children = dir.listFiles();
-            } catch (SecurityException ignored) {
-                // Reported below, the same as any folder that cannot be read.
-            }
-            List<FileLogic.Entry> read = new ArrayList<>(children == null ? 0 : children.length);
-            if (children != null) {
-                for (File child : children) {
-                    read.add(FileLogic.Entry.of(child));
-                }
-            }
-            final boolean failed = children == null;
-            // This too waits on the drive, so it is answered here, off the screen.
-            final boolean gone = failed && !dir.exists();
-            final List<FileLogic.Entry> sorted = FileLogic.sorted(read, mode, hidden);
-            runOnUiThread(() -> {
-                if (ticket == generation && !isDestroyed()) {
-                    show(sorted, failed, gone, select);
-                }
-            });
-        });
+        loader.load(folder, sortMode, showHidden, select, this::show);
     }
 
-    private void show(List<FileLogic.Entry> list, boolean failed, boolean gone, String select) {
+    private void show(FolderLoader.Result result) {
+        List<FileLogic.Entry> list = result.entries;
         boolean hadFocus = itemsView.hasFocus();
-        requested = null;
         entries = list;
         adapter.notifyDataSetChanged();
-        // A listing that failed is asked again on the next resume.
-        if (!failed) {
-            listed = folder;
-        }
         countView.setText(FileLogic.itemCount(list.size()));
         actionButton.setVisibility(View.GONE);
         // No rows means no header row either.
-        columnHeader.setVisibility(gridMode || failed || list.isEmpty()
+        columnHeader.setVisibility(gridMode || result.failed || list.isEmpty()
                 ? View.GONE : View.VISIBLE);
-        if (failed) {
-            showMessage(gone ? "This location is no longer available."
+        if (result.failed) {
+            android.util.Log.w("SonoraFiles", result.gone
+                    ? "Folder listing failed (location removed)" : "Folder listing failed (unreadable)");
+            showMessage(result.gone ? "This location is no longer available."
                     : "This folder cannot be opened.");
         } else if (list.isEmpty()) {
             showMessage("This folder is empty.");
         } else {
             message.setVisibility(View.GONE);
             itemsView.setVisibility(View.VISIBLE);
-            String wanted = select != null ? select : lastSelected.get(folder.getPath());
+            String wanted = result.select != null ? result.select
+                    : lastSelected.get(result.folder.getPath());
             int position = 0;
             for (int i = 0; wanted != null && i < list.size(); i++) {
                 if (wanted.equals(list.get(i).name)) {
@@ -824,9 +780,7 @@ public class FilesActivity extends Activity {
 
     /** Says what is missing and offers the one way there is to give it. */
     private void showAccessNeeded() {
-        generation++;
-        // The generation bump drops any list still in flight; its marker goes too.
-        requested = null;
+        loader.cancel();
         entries = new ArrayList<>();
         adapter.notifyDataSetChanged();
         countView.setText("");
@@ -1438,8 +1392,8 @@ public class FilesActivity extends Activity {
         // A resume over the folder already shown lists nothing again; a place
         // that dropped out of the sidebar, or a folder never listed, does.
         if (quickLook == null && place != null && folder != null
-                && !folder.equals(requested)
-                && (!folder.equals(listed) || !places.contains(place))) {
+                && !loader.isRequested(folder)
+                && (!loader.isListed(folder) || !places.contains(place))) {
             open(place, folder, null);
         }
         if ((sheet == null || sheet.closed())
@@ -1462,13 +1416,12 @@ public class FilesActivity extends Activity {
         // Hidden means released; while the grid still shows, the cache is why
         // it can scroll at all.
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
-            thumbs.evictAll();
+            thumbnails.clear();
         }
     }
 
     @Override
     protected void onDestroy() {
-        generation++;
         // A Quick Look open at recreate would leak its decoder thread.
         if (quickLook != null) {
             quickLook.close();
@@ -1479,9 +1432,9 @@ public class FilesActivity extends Activity {
         if (sizing != null) {
             sizing.set(true);
         }
+        loader.close();
+        thumbnails.close();
         lister.shutdownNow();
-        thumbnailer.shutdownNow();
-        thumbs.evictAll();
         super.onDestroy();
     }
 
@@ -1508,71 +1461,9 @@ public class FilesActivity extends Activity {
             ItemCell cell = convert instanceof ItemCell ? (ItemCell) convert
                     : new ItemCell(FilesActivity.this, theme, gridMode, dateFormat);
             FileLogic.Entry entry = getItem(position);
-            if (entry == null) {
-                cell.bind(null, false);
-                return cell;
-            }
             cell.bind(entry, position % 2 == 0);
-            if (gridMode && !low && entry.kind == FileLogic.IMAGE) {
-                loadThumb(cell, entry);
-            }
+            thumbnails.bind(cell, entry, gridMode);
             return cell;
-        }
-    }
-
-    private void loadThumb(final ItemCell cell, final FileLogic.Entry entry) {
-        final String key = entry.file.getPath() + "@" + entry.modified;
-        Bitmap cached = thumbs.get(key);
-        if (cached != null) {
-            cell.setThumb(cached);
-            return;
-        }
-        final int side = dp(62);
-        try {
-            thumbnailer.execute(() -> {
-                // Scrolled away already, so this picture is not wanted any more.
-                if (cell.entry() != entry) {
-                    return;
-                }
-                final Bitmap bitmap = decodeThumb(entry.file, side);
-                if (bitmap == null) {
-                    return;
-                }
-                runOnUiThread(() -> {
-                    thumbs.put(key, bitmap);
-                    if (cell.entry() == entry) {
-                        cell.setThumb(bitmap);
-                    }
-                });
-            });
-        } catch (java.util.concurrent.RejectedExecutionException ignored) {
-            // The window is closing.
-        }
-    }
-
-    private static Bitmap decodeThumb(File file, int side) {
-        // A pipe or socket wearing a picture's name would hold the one
-        // thumbnailer thread forever.
-        if (!file.isFile()) {
-            return null;
-        }
-        try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(file.getPath(), bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                return null;
-            }
-            int sample = 1;
-            while (Math.min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= side) {
-                sample *= 2;
-            }
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inSampleSize = sample;
-            options.inPreferredConfig = Bitmap.Config.RGB_565;
-            return BitmapFactory.decodeFile(file.getPath(), options);
-        } catch (RuntimeException | OutOfMemoryError e) {
-            return null;
         }
     }
 }

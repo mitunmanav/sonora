@@ -99,6 +99,7 @@ public final class AppRepository {
         try {
             resolved = pm.queryIntentActivities(intent, 0);
         } catch (RuntimeException e) {
+            android.util.Log.w("Sonora", "App discovery query failed (" + e.getClass().getSimpleName() + ")");
             return;
         }
         for (ResolveInfo ri : resolved) {

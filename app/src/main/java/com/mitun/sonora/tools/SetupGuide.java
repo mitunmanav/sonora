@@ -31,7 +31,7 @@ public final class SetupGuide {
     public static void show(ToolActivity host) {
         // It is pushed, not shown: the screen the user came from stays behind
         // it, so BACK goes back there instead of out of the activity.
-        host.stack().pushSettings("Setup guide", rows(host));
+        host.stack().pushSettings(SetupGuide.class, "Setup guide", rows(host));
     }
 
     /**
@@ -39,7 +39,7 @@ public final class SetupGuide {
      * turned on or off while the guide sits under a system screen.
      */
     static void resumed(ToolActivity host) {
-        if ("Setup guide".equals(host.stack().topTitle())) {
+        if (host.stack().isTop(SetupGuide.class)) {
             host.stack().refreshSettings("Setup guide", rows(host));
         }
     }

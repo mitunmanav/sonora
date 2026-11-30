@@ -45,6 +45,7 @@ import com.mitun.sonora.ui.SearchOverlay;
 import com.mitun.sonora.ui.Theme;
 import com.mitun.sonora.ui.Type;
 import com.mitun.sonora.ui.Ui;
+import com.mitun.sonora.ui.WallpaperLoader;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -146,8 +147,8 @@ public class HomeActivity extends Activity {
     private boolean suppressIdle;
     private boolean initialFocusDone;
 
-    /** The decoded wallpaper, kept so a resume does not re-decode a full JPEG. */
-    private Bitmap wallpaperBitmap;
+    /** Wallpaper decoding and request lifetime belong to the loader. */
+    private WallpaperLoader wallpapers;
     /**
      * A half-size copy the glass is bent from. The wallpaper itself lives on the
      * GPU where the platform allows it, and cannot be read back.
@@ -169,11 +170,6 @@ public class HomeActivity extends Activity {
     private boolean resumed;
     private boolean builtLight;
     private int builtTier;
-    /** The key of the wallpaper that is on screen. */
-    private String wallpaperKey;
-    /** The key of the newest request, so a decode that is overtaken can be dropped. */
-    private String wallpaperRequest = "";
-
     /** The app that had the focus, so a rebuild can put the focus back on it. */
     private String focusedPackage;
     /** A fingerprint of the settings the grid was built from. */
@@ -211,6 +207,7 @@ public class HomeActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = new Prefs(this);
+        wallpapers = new WallpaperLoader(this, this::runOnUiThread);
         Theme.load(this);
         // A launcher tile and the HOME key start separate tasks, and each would keep
         // a full home screen alive. Only the newest one is worth its memory.
@@ -1636,107 +1633,27 @@ public class HomeActivity extends Activity {
     }
 
     private void applyWallpaper() {
-        final int index = prefs.wallpaper();
-        final String uri = prefs.wallpaperUri();
-        final int tier = DeviceTier.get(this);
-        final int divisor = DeviceTier.wallpaperDivisor(tier);
-        final int width = getResources().getDisplayMetrics().widthPixels;
-        final int height = getResources().getDisplayMetrics().heightPixels;
-        final String blurKey = BackdropView.key(index, uri);
-        String key = blurKey + "@" + width + "x" + height + "/" + tier;
-        if (key.equals(wallpaperKey) && wallpaperBitmap != null && !wallpaperBitmap.isRecycled()) {
-            hero.setWallpaper(wallpaperBitmap);
-            bakeGlass();
-            return;
-        }
-        if (key.equals(wallpaperRequest)) {
-            // A decode for this wallpaper is already in flight; a second thread
-            // would read the same full-size image twice under memory pressure.
-            return;
-        }
-        // The blur from the last decode covers the screen until this one lands, so
-        // a return to the launcher never shows an empty frame.
-        Bitmap blur = BackdropView.remembered(blurKey);
-        if (blur != null) {
-            useSoftened(blur);
-        }
-        final String wanted = key;
-        wallpaperRequest = wanted;
-        Thread decoder = new Thread(() -> {
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-            Bitmap picture = null;
-            Bitmap thumbnail = BackdropView.remembered(blurKey);
-            Bitmap half = null;
-            boolean cacheBlur = false;
-            android.os.Trace.beginSection("Sonora.wallpaper.load");
-            try {
-                if (thumbnail == null && !(index < 0 && uri != null)) {
-                    thumbnail = com.mitun.sonora.ui.WallpaperCache.read(this, blurKey);
-                    if (thumbnail != null) {
-                        BackdropView.remember(blurKey, thumbnail);
-                        final Bitmap firstPicture = thumbnail;
-                        runOnUiThread(() -> {
-                            if (wanted.equals(wallpaperRequest) && !isFinishing() && !isDestroyed()) {
-                                useSoftened(firstPicture);
-                                bakeGlass();
-                            }
-                        });
+        int index = prefs.wallpaper();
+        String uri = prefs.wallpaperUri();
+        Bitmap blur = BackdropView.remembered(BackdropView.key(index, uri));
+        if (blur != null) useSoftened(blur);
+        wallpapers.load(index, uri, getResources().getDisplayMetrics().widthPixels,
+                getResources().getDisplayMetrics().heightPixels, DeviceTier.get(this),
+                new WallpaperLoader.Listener() {
+                    @Override public void onBlur(Bitmap preview) {
+                        if (isFinishing() || isDestroyed()) return;
+                        useSoftened(preview);
+                        bakeGlass();
                     }
-                }
-                if (index < 0 && uri != null) {
-                    // A photo the user picked; fall back to a bundled scene if
-                    // the permission was refused or the file has gone.
-                    picture = Ui.decodeUri(getResources(), getContentResolver(),
-                            Uri.parse(uri), width / divisor);
-                }
-                if (picture == null) {
-                    picture = Ui.decodeScene(getResources(), Scenes.ALL.get(
-                            Scenes.safeIndex(index)).res, width / divisor, height / divisor,
-                            tier == DeviceTier.LOW ? Bitmap.Config.RGB_565
-                                    : Bitmap.Config.ARGB_8888);
-                }
-                if (picture != null && thumbnail == null) {
-                    thumbnail = BackdropView.soften(picture);
-                    BackdropView.remember(blurKey, thumbnail);
-                    cacheBlur = !(index < 0 && uri != null);
-                }
-                if (picture != null && DeviceTier.bentGlass(tier)) {
-                    half = halfSize(picture);
-                    picture = moveToGpu(picture);
-                }
-            } catch (RuntimeException | OutOfMemoryError ignored) {
-                // The blur or the plain gradient stays up, which beats a crash.
-            } finally {
-                android.os.Trace.endSection();
-            }
-            final Bitmap decoded = picture;
-            final Bitmap source = half;
-            final Bitmap blurred = thumbnail;
-            runOnUiThread(() -> {
-                // A newer wallpaper was asked for while this one was decoding, or
-                // the screen is gone: this one's memory is better given back.
-                if (!wanted.equals(wallpaperRequest) || isFinishing() || isDestroyed()) {
-                    return;
-                }
-                wallpaperBitmap = decoded;
-                wallpaperKey = wanted;
-                // The request has landed, so it is no longer in flight. A decode
-                // that came back empty may be asked for again on the next resume.
-                wallpaperRequest = "";
-                lensSource = source;
-                useSoftened(blurred);
-                hero.setWallpaper(decoded);
-                bakeGlass();
-            });
-            // Publish the full image before any cache fsync on slow storage.
-            if (cacheBlur) com.mitun.sonora.ui.WallpaperCache.write(this, blurKey, blurred);
-        }, "sonora-wallpaper");
-        try {
-            decoder.start();
-        } catch (RuntimeException | OutOfMemoryError e) {
-            // The request must not stay marked in flight, or nothing retries it.
-            wallpaperRequest = "";
-        }
+
+                    @Override public void onLoaded(WallpaperLoader.Result result) {
+                        if (isFinishing() || isDestroyed()) return;
+                        lensSource = result.lens;
+                        useSoftened(result.blur);
+                        hero.setWallpaper(result.picture);
+                        bakeGlass();
+                    }
+                });
     }
 
     private void useSoftened(Bitmap blur) {
@@ -1745,36 +1662,9 @@ public class HomeActivity extends Activity {
         gridBackdrop.setSoftened(blur);
     }
 
-    private static Bitmap halfSize(Bitmap picture) {
-        Bitmap half = Bitmap.createBitmap(Math.max(1, picture.getWidth() / 2),
-                Math.max(1, picture.getHeight() / 2), Bitmap.Config.RGB_565);
-        new Canvas(half).drawBitmap(picture, null,
-                new Rect(0, 0, half.getWidth(), half.getHeight()),
-                new Paint(Paint.FILTER_BITMAP_FLAG));
-        return half;
-    }
-
-    /**
-     * Keeps the wallpaper in one place. An ordinary bitmap is held twice, once in
-     * memory and once as the texture made from it.
-     */
-    private static Bitmap moveToGpu(Bitmap picture) {
-        if (android.os.Build.VERSION.SDK_INT < 26) {
-            return picture;
-        }
-        Bitmap onGpu = picture.copy(Bitmap.Config.HARDWARE, false);
-        if (onGpu == null) {
-            return picture;
-        }
-        picture.recycle();
-        return onGpu;
-    }
-
     /** Lets the screen-sized pictures go. The blur stays: it is a few kilobytes. */
     private void releaseWallpaper() {
-        wallpaperRequest = "";
-        wallpaperBitmap = null;
-        wallpaperKey = null;
+        wallpapers.release();
         lensSource = null;
         glassKey = "";
         glassGeneration++;
@@ -2215,6 +2105,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        wallpapers.close();
         glassBaker.shutdownNow();
         appChanges.stop();
     }

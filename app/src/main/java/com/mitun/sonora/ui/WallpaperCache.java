@@ -33,7 +33,10 @@ public final class WallpaperCache {
             BitmapFactory.decodeByteArray(bytes, 0, length, bounds);
             if (bounds.outWidth != 96 || bounds.outHeight != 54) return null;
             return BitmapFactory.decodeByteArray(bytes, 0, length);
-        } catch (Exception | OutOfMemoryError ignored) {
+        } catch (java.io.FileNotFoundException missing) {
+            return null;
+        } catch (Exception | OutOfMemoryError error) {
+            android.util.Log.w("Sonora", "Wallpaper cache read failed (" + error.getClass().getSimpleName() + ")");
             return null;
         }
     }
@@ -50,7 +53,8 @@ public final class WallpaperCache {
             }
             stream.flush();
             cache.finishWrite(output);
-        } catch (Exception | OutOfMemoryError ignored) {
+        } catch (Exception | OutOfMemoryError error) {
+            android.util.Log.w("Sonora", "Wallpaper cache write failed (" + error.getClass().getSimpleName() + ")");
             if (output != null) cache.failWrite(output);
         }
     }

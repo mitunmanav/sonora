@@ -36,6 +36,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * of the apps. The mode is picked in the setup and can be changed here.
  */
 public final class SettingsPanel {
+    private static final Object FAVOURITES_SCREEN = new Object();
     private static final String TITLE = "Settings";
     /** Reordered favourite reads must not land after the newer one. */
     private static final AtomicLong FAVOURITES_RELOAD = new AtomicLong();
@@ -453,7 +454,7 @@ public final class SettingsPanel {
     private static void openFavourites(ToolActivity host) {
         // The app list can be cold, and reading it means asking the system
         // for every installed app. That is not work for the main thread.
-        host.stack().pushSettings("Favourites",
+        host.stack().pushSettings(FAVOURITES_SCREEN, "Favourites",
                 Collections.singletonList(SettingRow.value("Reading", "…")));
         reloadFavourites(host);
     }
@@ -475,7 +476,7 @@ public final class SettingsPanel {
                     return;
                 }
                 if (generation != FAVOURITES_RELOAD.get()
-                        || !"Favourites".equals(host.stack().topTitle())) {
+                        || !host.stack().isTop(FAVOURITES_SCREEN)) {
                     // The user left the screen, or a newer read already owns it.
                     return;
                 }
@@ -486,7 +487,7 @@ public final class SettingsPanel {
 
     /** The screen is not a settings page, so it asks for its own rebuild on resume. */
     static void resumedFavourites(ToolActivity host) {
-        if ("Favourites".equals(host.stack().topTitle())) {
+        if (host.stack().isTop(FAVOURITES_SCREEN)) {
             reloadFavourites(host);
         }
     }

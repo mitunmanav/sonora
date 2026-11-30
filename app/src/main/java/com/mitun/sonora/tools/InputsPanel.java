@@ -35,7 +35,7 @@ final class InputsPanel {
     InputsPanel(ToolActivity host) { this.host = host; pairing = new SonyPairing(host); }
 
     void show() {
-        host.stack().pushSettings("Inputs", rows());
+        host.stack().pushSettings(this, "Inputs", rows());
         if (!loaded) {
             start("Reading saved TV…", tv -> {
                 JSONObject saved;
@@ -79,7 +79,7 @@ final class InputsPanel {
     }
 
     private void render() {
-        if ("Inputs".equals(host.stack().topTitle())) host.stack().refreshSettings("Inputs", rows());
+        if (isTop()) host.stack().refreshSettings("Inputs", rows());
     }
 
     private interface Work { Runnable run(SonyTv tv) throws Exception; }
@@ -106,7 +106,7 @@ final class InputsPanel {
             host.runOnUiThread(() -> {
                 if (active != tv) return;
                 active = null; worker = null;
-                if (!host.isFinishing() && !host.isDestroyed() && "Inputs".equals(host.stack().topTitle())) done.run();
+                if (!host.isFinishing() && !host.isDestroyed() && isTop()) done.run();
             });
         }, "sonora-inputs");
         worker.start();
@@ -141,7 +141,7 @@ final class InputsPanel {
                 if (found.size() == 1) useAddress(found.get(0));
                 else if (!found.isEmpty()) host.stack().post(() -> {
                     // Let refreshSettings' posted focus request settle before opening a picker.
-                    if ("Inputs".equals(host.stack().topTitle())) {
+                    if (isTop()) {
                         host.choose("Sony TV", found.toArray(new String[0]), 0,
                                 index -> useAddress(found.get(index)));
                     }
@@ -284,5 +284,7 @@ final class InputsPanel {
         if (dialog != null) { dialog.dismiss(); dialog = null; }
     }
 
-    void resumed() { if ("Inputs".equals(host.stack().topTitle())) render(); }
+    boolean isTop() { return host.stack().isTop(this); }
+
+    void resumed() { if (isTop()) render(); }
 }

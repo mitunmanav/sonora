@@ -44,6 +44,7 @@ public final class ScreenStack extends FrameLayout {
     }
 
     private static final class Screen {
+        Object owner;
         final String title;
         final String subtitle;
         final List<SettingRow> rows = new ArrayList<>();
@@ -115,8 +116,9 @@ public final class ScreenStack extends FrameLayout {
         add(screen);
     }
 
-    private void push(String title, String subtitle, List<SettingRow> rows, boolean split) {
+    private void push(Object owner, String title, String subtitle, List<SettingRow> rows, boolean split) {
         Screen screen = new Screen(title, subtitle);
+        screen.owner = owner;
         screen.split = split;
         screen.rows.addAll(rows);
         add(screen);
@@ -124,7 +126,12 @@ public final class ScreenStack extends FrameLayout {
 
     /** A tvOS settings page: the same list, in the split layout. */
     public void pushSettings(String title, List<SettingRow> rows) {
-        push(title, null, rows, true);
+        pushSettings(null, title, rows);
+    }
+
+    /** The owner identifies this page independently of its visible title. */
+    public void pushSettings(Object owner, String title, List<SettingRow> rows) {
+        push(owner, title, null, rows, true);
     }
 
     /** Adds a screen whose content is a view of its own, such as a list. */
@@ -172,6 +179,7 @@ public final class ScreenStack extends FrameLayout {
         }
         removeView(old.view);
         Screen screen = new Screen(title, subtitle);
+        screen.owner = old.owner;
         screen.split = split;
         screen.rows.addAll(rows);
         screen.view = buildScreen(screen);
@@ -204,6 +212,7 @@ public final class ScreenStack extends FrameLayout {
         Screen old = stack.remove(index);
         removeView(old.view);
         Screen screen = new Screen(title, subtitle);
+        screen.owner = old.owner;
         screen.custom = content;
         screen.fullBleed = fullBleed;
         screen.view = buildScreen(screen);
@@ -231,6 +240,7 @@ public final class ScreenStack extends FrameLayout {
         Screen old = stack.get(index);
         removeView(old.view);
         Screen screen = new Screen(title, subtitle);
+        screen.owner = old.owner;
         screen.custom = content;
         screen.fullBleed = fullBleed;
         screen.view = buildScreen(screen);
@@ -250,12 +260,9 @@ public final class ScreenStack extends FrameLayout {
         return true;
     }
 
-    /** The title of the screen on top, or an empty string when there is none. */
-    public String topTitle() {
-        if (stack.isEmpty()) {
-            return "";
-        }
-        return stack.get(stack.size() - 1).title;
+    /** Identity comparison: an empty or unowned page never matches. */
+    public boolean isTop(Object owner) {
+        return owner != null && !stack.isEmpty() && stack.get(stack.size() - 1).owner == owner;
     }
 
     /** The custom content of the screen on top, or null when it is a list. */

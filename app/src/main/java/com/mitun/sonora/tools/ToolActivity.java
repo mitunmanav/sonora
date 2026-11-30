@@ -115,7 +115,7 @@ public final class ToolActivity extends Activity {
 
             @Override
             public void onTopChanged(String title) {
-                if (inputsPanel != null && !"Inputs".equals(title)) inputsPanel.stop();
+                if (inputsPanel != null && !inputsPanel.isTop()) inputsPanel.stop();
                 showMark(markFor(title));
             }
         });

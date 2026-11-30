@@ -65,7 +65,7 @@ public final class DebloatPanel {
     public static void show(ToolActivity host) {
         List<SettingRow> reading = new ArrayList<>();
         reading.add(SettingRow.value("Reading", "…"));
-        host.stack().pushSettings(TITLE, reading);
+        host.stack().pushSettings(DebloatPanel.class, TITLE, reading);
         reload(host);
     }
 
@@ -74,7 +74,7 @@ public final class DebloatPanel {
      * turned off or removed while the panel sits under a system screen.
      */
     static void resumed(ToolActivity host) {
-        if (TITLE.equals(host.stack().topTitle())) {
+        if (host.stack().isTop(DebloatPanel.class)) {
             reload(host);
         }
     }
@@ -94,7 +94,7 @@ public final class DebloatPanel {
                 if (host.isFinishing() || host.isDestroyed()) {
                     return;
                 }
-                if (generation != RELOAD.get() || !TITLE.equals(host.stack().topTitle())) {
+                if (generation != RELOAD.get() || !host.stack().isTop(DebloatPanel.class)) {
                     // The user left the screen, or a newer read already owns it.
                     return;
                 }

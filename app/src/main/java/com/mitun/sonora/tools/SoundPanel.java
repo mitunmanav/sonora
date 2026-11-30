@@ -15,11 +15,11 @@ public final class SoundPanel {
     private SoundPanel() {}
 
     public static void show(ToolActivity host) {
-        host.stack().pushSettings("Sound", rows(host));
+        host.stack().pushSettings(SoundPanel.class, "Sound", rows(host));
     }
 
     static void refresh(ToolActivity host) {
-        if ("Sound".equals(host.stack().topTitle())) {
+        if (host.stack().isTop(SoundPanel.class)) {
             host.stack().refreshSettings("Sound", rows(host));
         }
     }

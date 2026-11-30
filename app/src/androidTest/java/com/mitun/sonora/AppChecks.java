@@ -15,7 +15,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import com.mitun.sonora.tools.ToolActivity;
+import com.mitun.sonora.ui.ScreenStack;
+import com.mitun.sonora.ui.SettingRow;
 import com.mitun.sonora.ui.Theme;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -27,9 +31,12 @@ public final class AppChecks {
         StringBuilder result = new StringBuilder("\n");
         int failures = 0;
         Check[] checks = {() -> invalidation(instrumentation), () -> hiddenLauncher(instrumentation),
-                () -> filterInk(instrumentation)};
+                () -> filterInk(instrumentation), () -> screenIdentity(instrumentation),
+                () -> com.mitun.sonora.ui.WallpaperChecks.cachedWallpaperCancelsNewerDecode(instrumentation),
+                () -> com.mitun.files.ThumbnailChecks.verify(instrumentation)};
         String[] names = {"cache invalidation never waits for app loading", "disabled launchers remain restorable",
-                "focused app filters keep dark ink"};
+                "focused app filters keep dark ink", "screen identity survives title changes",
+                "cached wallpaper rejects an intervening decode", "thumbnail cache and rows respect lifetime"};
         for (int i = 0; i < checks.length; i++) {
             try { checks[i].run(); result.append("PASS: ").append(names[i]).append('\n'); }
             catch (Throwable failure) { failures++; result.append("FAIL: ").append(names[i]).append(": ").append(failure).append('\n'); }
@@ -37,6 +44,32 @@ public final class AppChecks {
         Bundle report = new Bundle();
         report.putString("stream", result.toString());
         instrumentation.finish(failures == 0 ? -1 : 0, report);
+    }
+
+    private static void screenIdentity(Instrumentation instrumentation) {
+        onMain(instrumentation, () -> {
+            ScreenStack stack = new ScreenStack(
+                    instrumentation.getTargetContext(), null);
+            Object inputs = new Object(), other = new Object();
+            List<SettingRow> rows = Collections.emptyList();
+            if (stack.isTop(inputs) || stack.isTop(null)) throw new AssertionError("Empty stack has an owner");
+            stack.pushSettings(inputs, "Inputs", rows);
+            stack.refreshSettings("Renamed inputs", rows);
+            if (!stack.isTop(inputs)) throw new AssertionError("Rename lost screen identity");
+            stack.pushSettings(other, "Renamed inputs", rows);
+            if (stack.isTop(inputs) || !stack.isTop(other)) throw new AssertionError("Same title matched wrong owner");
+            stack.pop();
+            if (!stack.isTop(inputs)) throw new AssertionError("Back lost screen identity");
+            stack.refreshContent("Custom inputs", null, new View(instrumentation.getTargetContext()));
+            if (!stack.isTop(inputs)) throw new AssertionError("Custom refresh lost screen identity");
+            stack.pushSettings("Unowned page", rows);
+            if (stack.isTop(inputs) || stack.isTop(null)) throw new AssertionError("Unowned page matched an owner");
+            stack.refreshContentBelow("Renamed below", null, new View(instrumentation.getTargetContext()));
+            stack.pop();
+            if (!stack.isTop(inputs)) throw new AssertionError("Refresh below lost screen identity");
+            stack.showContent("Inputs", null, new View(instrumentation.getTargetContext()));
+            if (stack.isTop(inputs)) throw new AssertionError("Replacement kept old screen identity");
+        });
     }
 
     private static void invalidation(Instrumentation instrumentation) throws Exception {
