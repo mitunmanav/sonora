@@ -2101,3 +2101,9 @@ separately. SETUP-GUIDE install path pointed at an old `aerial/` folder and
 claimed Play Store updates and ~44 MB idle; corrected to the real APK path,
 APK-over-APK updates and the README's ~41 MB. Other SETUP-GUIDE menu paths
 were not rechecked against the app. No TV command or install.
+
+Later the owner asked to merge and install. Pushed master to origin
+(fast-forward, owner-authored only). Signed the release APK with the existing
+debug key, push-installed it over the installed copy on the Mi TV Stick, keeping
+settings, speed-compiled and relaunched. Home has focus; no crash in logcat;
+no DEBUGGABLE flag. The native apps suite was not run.
