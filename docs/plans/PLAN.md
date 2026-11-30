@@ -2107,3 +2107,14 @@ Later the owner asked to merge and install. Pushed master to origin
 debug key, push-installed it over the installed copy on the Mi TV Stick, keeping
 settings, speed-compiled and relaunched. Home has focus; no crash in logcat;
 no DEBUGGABLE flag. The native apps suite was not run.
+
+## 56. Session: delete stale scratch docs (2026-11-30)
+
+Owner asked to delete stale docs. Removed finished `.scratch/` efforts:
+`browser-pass/` (browser cut), `edge-cases/` through `edge-cases-6/`,
+`files-pass/`, `grid-backdrop/` (wontfix), `sony-inputs/` (resolved) and the
+`tv-issues-2026-11-28/` handoff. Removed resolved and wontfix tickets from
+`audit-2026-11-27/issues/` and `efficiency-2026-11-28/issues/`; open tickets
+stay. Raw evidence from the 2026-11-30 efforts and all `docs/` files stay.
+Older PLAN sections still link the removed paths; git history has them.
+`ARCHITECTURE.md` no longer names the removed folders. No code change.

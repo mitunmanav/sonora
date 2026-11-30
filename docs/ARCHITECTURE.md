@@ -179,5 +179,5 @@ Shared file mutation safety remains in `FileOps`.
 - `docs/research/` — tvOS design research, platform performance research.
 - `docs/agents/` — issue-tracker and domain-doc conventions.
 - `.agents/skills/docs-sync/` — the doc-upkeep checklist every session ends with.
-- `.scratch/` — one directory per effort: the edge-case passes, `files-pass/`,
-  `browser-pass/` and `audit-2026-11-27/` (spec plus one ticket per issue).
+- `.scratch/` — one directory per open or recent effort (spec, plan, one ticket
+  per issue). Finished efforts are deleted; git history keeps them.
