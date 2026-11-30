@@ -35,7 +35,7 @@ import com.mitun.sonora.ui.Ui;
  * the activity and its views are the whole footprint.
  */
 public final class ToolActivity extends Activity {
-    /** "settings" (the default), "tools", "quick", "apps" or "wizard". */
+    /** "settings" (the default), "tools", "quick", "sound", "inputs", "apps" or "wizard". */
     public static final String EXTRA_SCREEN = "screen";
     private static final int REQUEST_PICK_WALLPAPER = 41;
 
@@ -47,6 +47,7 @@ public final class ToolActivity extends Activity {
     private int markKind;
     private ScreenStack stack;
     private Prefs prefs;
+    private InputsPanel inputsPanel;
     private final com.mitun.sonora.BackPress backPress = new com.mitun.sonora.BackPress();
     private View choiceOverlay;
     /** The row that had the focus before a picker took it. */
@@ -90,10 +91,10 @@ public final class ToolActivity extends Activity {
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         int screenWidth = getResources().getDisplayMetrics().widthPixels;
-        int markSize = Math.round(screenWidth * 0.24f);
+        int markSize = Math.round(screenWidth * 0.20f);
         FrameLayout.LayoutParams markParams = new FrameLayout.LayoutParams(markSize, markSize,
                 Gravity.START | Gravity.TOP);
-        markParams.setMarginStart(Math.round(screenWidth * 0.155f));
+        markParams.setMarginStart(Math.round(screenWidth * 0.175f));
         markParams.topMargin = Math.round(getResources().getDisplayMetrics().heightPixels * 0.25f);
         root.addView(mark, markParams);
 
@@ -114,6 +115,7 @@ public final class ToolActivity extends Activity {
 
             @Override
             public void onTopChanged(String title) {
+                if (inputsPanel != null && !"Inputs".equals(title)) inputsPanel.stop();
                 showMark(markFor(title));
             }
         });
@@ -129,6 +131,10 @@ public final class ToolActivity extends Activity {
             wizard.start();
         } else if ("quick".equals(screen)) {
             QuickPanel.show(this);
+        } else if ("sound".equals(screen)) {
+            SoundPanel.show(this);
+        } else if ("inputs".equals(screen)) {
+            openInputs();
         } else if ("apps".equals(screen)) {
             AppPanel.show(this);
         } else {
@@ -220,7 +226,17 @@ public final class ToolActivity extends Activity {
             case "Tools":
                 return Glyph.TOOLS;
             case "System":
+            case "Device":
                 return Glyph.INFO;
+            case "Sound":
+                return Glyph.SOUND;
+            case "Inputs":
+                return Glyph.DISPLAY;
+            case "Debloat":
+                return Glyph.APPS;
+            case "Setup guide":
+            case "Set up Sonora":
+                return Glyph.TOOLS;
             case "Favourites":
                 return Glyph.STAR;
             default:
@@ -250,8 +266,13 @@ public final class ToolActivity extends Activity {
         return prefs;
     }
 
+    public void openInputs() {
+        if (inputsPanel == null) inputsPanel = new InputsPanel(this);
+        inputsPanel.show();
+    }
+
     /** Opens a tvOS-style picker over the current screen. */
-    public void choose(String title, String[] options, int selected, ChoiceOverlay.Callback callback) {
+    public ChoiceOverlay choose(String title, String[] options, int selected, ChoiceOverlay.Callback callback) {
         dismissChoice();
         // The picker takes the focus, so the row it came from has to be
         // remembered: cancelling must not leave the remote with nothing to
@@ -277,6 +298,7 @@ public final class ToolActivity extends Activity {
         root.addView(overlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         overlay.focusSelected();
+        return overlay;
     }
 
     public void dismissChoice() {
@@ -396,7 +418,14 @@ public final class ToolActivity extends Activity {
             }
             return true;
         }
-        return super.dispatchKeyEvent(event);
+        boolean handled = super.dispatchKeyEvent(event);
+        if (event.getAction() == KeyEvent.ACTION_UP
+                && (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP
+                || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN
+                || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_MUTE)) {
+            SoundPanel.refresh(this);
+        }
+        return handled;
     }
 
     /**
@@ -492,6 +521,8 @@ public final class ToolActivity extends Activity {
                 DebloatPanel.resumed(this);
                 SetupGuide.resumed(this);
                 SettingsPanel.resumedFavourites(this);
+                SoundPanel.refresh(this);
+                if (inputsPanel != null) inputsPanel.resumed();
             }
         }
         // An uninstall confirmed on a system dialog leaves the app list stale.
@@ -499,9 +530,15 @@ public final class ToolActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        if (inputsPanel != null) inputsPanel.stop();
+        super.onStop();
+    }
+
+    @Override
     protected void onDestroy() {
-        // The app manager's icons are the biggest thing this activity leaves
-        // behind; the package list itself stays cached for its 30 seconds.
+        if (inputsPanel != null) inputsPanel.stop();
+        // Release icons retained by the last app-manager result.
         AppManager.trimIcons();
         super.onDestroy();
     }

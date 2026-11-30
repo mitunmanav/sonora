@@ -1,10 +1,13 @@
 package com.mitun.sonora.ui;
 
 import android.content.Context;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -32,6 +35,12 @@ public final class SettingRow {
     private final int type;
     private final Runnable action;
     private String value = "";
+    private Adjustment adjustment;
+
+    /** Returns the actual value after moving one step, including any device limit. */
+    public interface Adjustment {
+        String adjust(int direction);
+    }
 
     private SettingRow(String title, int type, Runnable action) {
         this.title = title == null ? "" : title;
@@ -69,6 +78,12 @@ public final class SettingRow {
     public static SettingRow choice(String title, String value, Runnable action) {
         SettingRow row = new SettingRow(title, CHOICE, action);
         row.value = value == null ? "" : value;
+        return row;
+    }
+
+    public static SettingRow adjustable(String title, String value, Adjustment adjustment) {
+        SettingRow row = choice(title, value, null);
+        row.adjustment = adjustment;
         return row;
     }
 
@@ -116,7 +131,7 @@ public final class SettingRow {
         if (type == NOTE) {
             TextView view = new TextView(context);
             view.setText(title);
-            view.setTextColor(Theme.inkTertiary());
+            view.setTextColor(Theme.inkSecondary());
             Type.apply(view, Type.CAPTION);
             view.setPadding(Ui.dp(context, 14), Ui.dp(context, 2), Ui.dp(context, 14), Ui.dp(context, 10));
             view.setFocusable(false);
@@ -158,18 +173,14 @@ public final class SettingRow {
         valueView.setTextColor(Theme.inkSecondary());
         Type.apply(valueView, Type.BODY);
         valueView.setGravity(Gravity.END);
-        valueView.setMaxLines(1);
+        valueView.setMaxLines(type == VALUE ? 2 : 1);
         valueView.setEllipsize(TextUtils.TruncateAt.END);
         // A value is a technical thing: an address, a package name, a path.
         // It stays in reading order even in a right-to-left language.
         valueView.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_LTR);
-        // The settings list is narrower than a phone list: a value may not
-        // eat its label. A read-only value is a technical string and keeps
-        // the room it needs.
-        if (type != VALUE) {
-            valueView.setMaxWidth(Math.round(
-                    context.getResources().getDisplayMetrics().widthPixels * 0.22f));
-        }
+        // Bound every value so a long build, package or path cannot erase its label.
+        valueView.setMaxWidth(Math.round(
+                context.getResources().getDisplayMetrics().widthPixels * 0.22f));
         line.addView(valueView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -227,7 +238,40 @@ public final class SettingRow {
             // row below it. The scale itself is the row's (PressRow).
             view.setElevation(focused ? Ui.dpf(context, 8f) : 0f);
         });
-        if (action != null) {
+        if (adjustment != null) {
+            Adjustment move = direction -> {
+                value = adjustment.adjust(direction);
+                valueText.setText(value);
+                line.setContentDescription(title + ", " + value);
+                return value;
+            };
+            line.setOnKeyListener((v, code, event) -> {
+                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    return false;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN && !event.isCanceled()) {
+                    move.adjust(code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                }
+                return true;
+            });
+            line.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host,
+                        AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
+                    info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
+                }
+
+                @Override public boolean performAccessibilityAction(View host, int action, Bundle args) {
+                    if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                            || action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
+                        move.adjust(action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD ? 1 : -1);
+                        return true;
+                    }
+                    return super.performAccessibilityAction(host, action, args);
+                }
+            });
+        } else if (action != null) {
             line.setOnClickListener(v -> action.run());
         } else {
             line.setFocusable(false);

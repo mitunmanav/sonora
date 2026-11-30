@@ -3,8 +3,11 @@ package com.mitun.files;
 import android.content.Context;
 import android.util.TypedValue;
 
-/** The system colours of an Apple desktop, in dark and light, in one place. */
+/** Files colours in dark and light; white focus matches the launcher. */
 final class FilesTheme {
+    static final int FOCUS = 0xFFFFFFFF;
+    static final int INK_ON_FOCUS = 0xFF101C26;
+    static final int DANGER_ON_FOCUS = 0xFF8C1D18;
     final boolean light;
     final int window;
     final int sidebar;

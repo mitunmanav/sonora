@@ -17,9 +17,8 @@ import java.util.List;
 /**
  * The control centre: the TV's own settings, one tap away.
  *
- * Every row here is a door to a screen the TV already has. Sonora does not
- * re-implement Wi-Fi or sound - it only makes them reachable without walking
- * through the settings first, in the order somebody would want them.
+ * System settings stay one tap away. Sound also exposes Android's media volume,
+ * which can be independent of the TV's own volume.
  */
 public final class QuickPanel {
     private QuickPanel() {
@@ -39,6 +38,7 @@ public final class QuickPanel {
                 () -> openDisplay(host)));
         rows.add(SettingRow.push("Sound", "",
                 () -> openSound(host)));
+        rows.add(SettingRow.push("Inputs", "Sony BRAVIA", host::openInputs));
         rows.add(SettingRow.push("Keyboard", "",
                 () -> openKeyboard(host)));
         rows.add(SettingRow.push("Date & time", "",
@@ -84,6 +84,14 @@ public final class QuickPanel {
     }
 
     public static void openSound(Context context) {
+        if (context instanceof ToolActivity) {
+            SoundPanel.show((ToolActivity) context);
+        } else {
+            ToolActivity.open(context, "sound");
+        }
+    }
+
+    static void openSystemSound(Context context) {
         openFirst(context, new Intent(Settings.ACTION_SOUND_SETTINGS),
                 component("com.android.tv.settings",
                         "com.android.tv.settings.device.displaysound.DisplaySoundActivity"));

@@ -30,9 +30,14 @@ public final class AppRepository {
     /** Artwork wider than this is upscaled rather than stored, to bound memory. */
     private static final int BANNER_MAX_W = 480;
 
-    private static volatile List<AppEntry> cached;
-    /** The tile width the cached artwork was stored at. */
-    private static volatile int cachedWidth = -1;
+    private static final class Cache {
+        final List<AppEntry> entries;
+        final int width;
+        Cache(List<AppEntry> entries, int width) { this.entries = entries; this.width = width; }
+    }
+    private static volatile Cache cached;
+    private static final Object CACHE_LOCK = new Object();
+    private static int generation;
 
     private AppRepository() {
     }
@@ -47,39 +52,44 @@ public final class AppRepository {
      *                    what size the artwork is
      */
     public static List<AppEntry> get(Context context, int tileWidthPx) {
-        List<AppEntry> local = cached;
+        Cache local = cached;
         if (local == null) {
             return load(context, tileWidthPx);
         }
-        if (tileWidthPx > 0 && cachedWidth != tileWidthPx) {
+        if (tileWidthPx > 0 && local.width != tileWidthPx) {
             // The artwork was stored for a different tile, so it is the wrong
             // size now. Reload rather than draw it stretched.
             return load(context, tileWidthPx);
         }
-        return local;
+        return local.entries;
     }
 
     /** Rebuilds the list and the artwork. Call off the main thread. */
     public static List<AppEntry> load(Context context, int tileWidthPx) {
         synchronized (LOAD_LOCK) {
-            if (cached != null && (tileWidthPx <= 0 || cachedWidth == tileWidthPx)) {
-                return cached;
+            final int ticket;
+            synchronized (CACHE_LOCK) {
+                Cache local = cached;
+                if (local != null && (tileWidthPx <= 0 || local.width == tileWidthPx)) return local.entries;
+                ticket = generation;
             }
             PackageManager pm = context.getPackageManager();
             Map<String, AppEntry> byPackage = new LinkedHashMap<>();
             collect(context, pm, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), byPackage, tileWidthPx);
             collect(context, pm, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), byPackage, tileWidthPx);
             List<AppEntry> out = new ArrayList<>(byPackage.values());
-            cached = out;
-            cachedWidth = tileWidthPx;
+            synchronized (CACHE_LOCK) {
+                if (ticket == generation) cached = new Cache(out, tileWidthPx);
+            }
             return out;
         }
     }
 
     public static void invalidate() {
-        synchronized (LOAD_LOCK) {
+        // Never wait for PackageManager or icon decoding from a lifecycle/key callback.
+        synchronized (CACHE_LOCK) {
+            generation++;
             cached = null;
-            cachedWidth = -1;
         }
     }
 

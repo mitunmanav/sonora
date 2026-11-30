@@ -36,6 +36,7 @@ public final class ControlCenter extends FrameLayout {
     public static final int APPS = 6;
     public static final int QUICK = 7;
     public static final int SETTINGS = 8;
+    public static final int INPUTS = 9;
 
     public interface Listener {
         void onPick(int action);
@@ -126,6 +127,12 @@ public final class ControlCenter extends FrameLayout {
         middle.addView(new Tile(context, DISPLAY, Glyph.DISPLAY, "Display", null, Tile.PILL),
                 sized(dp(103), dp(47), dp(9)));
         panel.addView(middle);
+
+        LinearLayout inputs = row(context);
+        inputs.setPadding(0, dp(9), 0, 0);
+        inputs.addView(new Tile(context, INPUTS, Glyph.DISPLAY, "Inputs", null, Tile.PILL),
+                sized(dp(215), dp(47), 0));
+        panel.addView(inputs);
 
         LinearLayout bottom = row(context);
         bottom.setPadding(0, dp(9), 0, 0);

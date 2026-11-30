@@ -7,6 +7,8 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import org.junit.Rule;
+import org.junit.rules.TemporaryFolder;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -23,6 +25,7 @@ import java.nio.file.Files;
  * that never ends.
  */
 public class FileServerTest {
+    @Rule public TemporaryFolder temp = new TemporaryFolder();
 
     @Test
     public void aRequestAsksForItsPath() {
@@ -75,6 +78,15 @@ public class FileServerTest {
     }
 
     @Test
+    public void discardedCarriageReturnsStillCountTowardsTheLineLimit() throws IOException {
+        byte[] input = new byte[20000];
+        java.util.Arrays.fill(input, (byte) '\r');
+        ByteArrayInputStream stream = new ByteArrayInputStream(input);
+        assertSame(FileServer.TOO_LONG, FileServer.readLine(stream));
+        assertTrue("must stop reading at the limit", stream.available() >= 20000 - 8193);
+    }
+
+    @Test
     public void anEndlessLineIsRefused() throws IOException {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 20000; i++) {
@@ -91,7 +103,7 @@ public class FileServerTest {
      */
     @Test
     public void aFolderWithoutItsSlashRedirects() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         assertTrue(new File(root, "sub").mkdirs());
         FileServer server = new FileServer();
         Socket socket = null;
@@ -112,7 +124,7 @@ public class FileServerTest {
     /** The root is a folder asked for with its slash: it is listed. */
     @Test
     public void theRootIsListed() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         FileServer server = new FileServer();
         try {
             assertEquals("HTTP/1.1 200 OK",
@@ -128,7 +140,7 @@ public class FileServerTest {
      */
     @Test
     public void aFolderWithAnEncodedSlashIsServed() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         assertTrue(new File(root, "sub").mkdirs());
         FileServer server = new FileServer();
         try {
@@ -141,7 +153,7 @@ public class FileServerTest {
 
     @Test
     public void aMalformedLineAnswers400() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         FileServer server = new FileServer();
         try {
             assertEquals("HTTP/1.1 400 Bad Request",
@@ -153,7 +165,7 @@ public class FileServerTest {
 
     @Test
     public void anOverlongLineAnswers414() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         FileServer server = new FileServer();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 9000; i++) {
@@ -195,7 +207,7 @@ public class FileServerTest {
 
     @Test
     public void aRangeRequestGetsThosePartsOnly() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         Files.write(new File(root, "a.txt").toPath(),
                 "0123456789".getBytes(StandardCharsets.UTF_8));
         FileServer server = new FileServer();
@@ -224,7 +236,7 @@ public class FileServerTest {
 
     @Test
     public void tooManyHeadersAnswer431() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         FileServer server = new FileServer();
         StringBuilder sb = new StringBuilder("GET / HTTP/1.1\r\n");
         for (int i = 0; i < 150; i++) {
@@ -244,7 +256,7 @@ public class FileServerTest {
      */
     @Test
     public void aQuickRestartStillAnswers() throws IOException {
-        File root = Files.createTempDirectory("sonora-share-test").toFile();
+        File root = temp.newFolder();
         for (int i = 0; i < 5; i++) {
             FileServer server = new FileServer();
             try {
@@ -272,25 +284,4 @@ public class FileServerTest {
         return socket;
     }
 
-    /**
-     * A link that points back at its own folder would copy the disk forever:
-     * the copy has to leave it out. Real files still land.
-     */
-    @Test
-    public void aCopyDoesNotFollowALinkOutOfItsFolder() throws IOException {
-        File temp = Files.createTempDirectory("sonora-test").toFile();
-        File source = new File(temp, "source");
-        assertTrue(source.mkdirs());
-        Files.write(new File(source, "a.txt").toPath(), "a".getBytes(StandardCharsets.UTF_8));
-        try {
-            Files.createSymbolicLink(new File(source, "loop").toPath(), source.toPath());
-        } catch (IOException | UnsupportedOperationException | SecurityException e) {
-            // A filesystem without links cannot run this check.
-            return;
-        }
-        File destination = new File(temp, "destination");
-        assertTrue(FileServer.copyFile(source, destination));
-        assertTrue(new File(destination, "a.txt").isFile());
-        assertFalse(new File(destination, "loop").exists());
-    }
 }

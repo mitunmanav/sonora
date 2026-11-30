@@ -225,15 +225,16 @@ final class Sheets {
         label.setSingleLine(true);
         label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         int rest = danger ? theme.danger : theme.ink;
+        int focusInk = danger ? FilesTheme.DANGER_ON_FOCUS : FilesTheme.INK_ON_FOCUS;
         label.setTextColor(rest);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        final GradientDrawable lit = rounded(theme.accent, FilesTheme.dp(context, 7));
+        final GradientDrawable lit = rounded(FilesTheme.FOCUS, FilesTheme.dp(context, 7));
         row.setOnFocusChangeListener((v, focused) -> {
             v.setBackground(focused ? lit : null);
-            label.setTextColor(focused ? 0xFFFFFFFF : rest);
-            tick.setTextColor(focused ? 0xFFFFFFFF : theme.ink);
+            label.setTextColor(focused ? focusInk : rest);
+            tick.setTextColor(focused ? FilesTheme.INK_ON_FOCUS : theme.ink);
         });
         row.setOnClickListener(v -> action.run());
         return row;
@@ -459,14 +460,15 @@ final class Sheets {
         button.setClickable(true);
         button.setSingleLine(true);
         final int rest = danger ? theme.danger : theme.ink;
+        final int focusInk = danger ? FilesTheme.DANGER_ON_FOCUS : FilesTheme.INK_ON_FOCUS;
         button.setTextColor(rest);
         float radius = FilesTheme.dp(context, 7);
         final GradientDrawable off = rounded(theme.hover, radius);
-        final GradientDrawable on = rounded(danger ? theme.danger : theme.accent, radius);
+        final GradientDrawable on = rounded(FilesTheme.FOCUS, radius);
         button.setBackground(off);
         button.setOnFocusChangeListener((v, focused) -> {
             v.setBackground(focused ? on : off);
-            button.setTextColor(focused ? 0xFFFFFFFF : rest);
+            button.setTextColor(focused ? focusInk : rest);
         });
         button.setOnClickListener(v -> action.run());
         return button;

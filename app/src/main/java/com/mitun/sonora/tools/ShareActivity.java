@@ -3,8 +3,8 @@ package com.mitun.sonora.tools;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.mitun.sonora.ui.Ui;
+import com.mitun.sonora.ui.Theme;
 
 import java.io.File;
 
@@ -46,6 +47,7 @@ public final class ShareActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Theme.load(this);
         Ui.immersive(this);
         String path = getIntent().getStringExtra(EXTRA_PATH);
         shared = path == null ? FileServer.appFolder(this) : new File(path);
@@ -83,7 +85,7 @@ public final class ShareActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("Share over the network");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Theme.ink());
         title.setTextSize(30);
         title.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         title.setLetterSpacing(-0.015f);
@@ -95,7 +97,7 @@ public final class ShareActivity extends Activity {
         // really shared, not just the name the share was opened with.
         subtitle.setText(shared.isDirectory() ? shared.getName()
                 : shared.getName() + " · the whole folder is shared");
-        subtitle.setTextColor(0xB3FFFFFF);
+        subtitle.setTextColor(Theme.inkSecondary());
         subtitle.setTextSize(15);
         subtitle.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 28));
         column.addView(subtitle);
@@ -103,19 +105,19 @@ public final class ShareActivity extends Activity {
         String url = port > 0 ? server.address() : "";
         address = new TextView(this);
         address.setText(url.isEmpty() ? "No network address" : url);
-        address.setTextColor(Color.WHITE);
+        address.setTextColor(Theme.ink());
         address.setTextSize(38);
         address.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         address.setLetterSpacing(-0.02f);
         address.setGravity(Gravity.CENTER);
         address.setPadding(Ui.dp(this, 24), Ui.dp(this, 20), Ui.dp(this, 24), Ui.dp(this, 20));
-        address.setBackground(Ui.rounded(0x1FFFFFFF, Ui.dpf(this, 18)));
+        address.setBackground(Ui.rounded(Theme.rowRest(), Ui.dpf(this, 18)));
         column.addView(address);
 
         hint = new TextView(this);
         // A port that would not open is not the network's fault.
         hint.setText(hintText(port));
-        hint.setTextColor(0xB3FFFFFF);
+        hint.setTextColor(Theme.inkSecondary());
         hint.setTextSize(15);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, Ui.dp(this, 20), 0, 0);
@@ -123,14 +125,14 @@ public final class ShareActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText("The server stops as soon as you leave this screen.");
-        note.setTextColor(0x80FFFFFF);
+        note.setTextColor(Theme.inkSecondary());
         note.setTextSize(13);
         note.setGravity(Gravity.CENTER);
         note.setPadding(0, Ui.dp(this, 10), 0, 0);
         column.addView(note);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xF0000000);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, Theme.panel()));
         root.addView(column, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));

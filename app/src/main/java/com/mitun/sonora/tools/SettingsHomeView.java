@@ -87,8 +87,8 @@ final class SettingsHomeView extends FrameLayout {
         });
 
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
-        int listStart = Math.round(screenWidth * 0.552f);
-        int listEnd = Math.round(screenWidth * 0.043f);
+        int listStart = Math.round(screenWidth * ScreenStack.PAGE_LIST_START);
+        int listEnd = Math.round(screenWidth * ScreenStack.PAGE_LIST_END);
 
         TextView title = new TextView(context);
         title.setText("Settings");
@@ -121,7 +121,7 @@ final class SettingsHomeView extends FrameLayout {
         navParams.setMarginEnd(listEnd);
         navParams.topMargin = Math.round(context.getResources().getDisplayMetrics().heightPixels
                 * ScreenStack.PAGE_LIST_TOP);
-        navParams.bottomMargin = Ui.dp(context, 20);
+        navParams.bottomMargin = Ui.dp(context, ScreenStack.PAGE_BOTTOM_DP);
         addView(navScroll, navParams);
 
         for (int i = 0; i < categories.size(); i++) {
@@ -129,7 +129,7 @@ final class SettingsHomeView extends FrameLayout {
             navRows.add(row);
             LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rowParams.bottomMargin = Ui.dp(context, 7);
+            rowParams.bottomMargin = Ui.dp(context, ScreenStack.ROW_GAP_DP);
             nav.addView(row, rowParams);
         }
 

@@ -33,7 +33,7 @@ public final class Pickers {
         // the list. The photo row is the one that is ticked then, or the
         // picker would claim nothing is chosen and OK would replace it.
         int stored = host.prefs().wallpaper();
-        host.choose("Wallpaper", names, stored < 0 ? count : stored, index -> {
+        com.mitun.sonora.ui.ChoiceOverlay picker = host.choose("Wallpaper", names, stored < 0 ? count : stored, index -> {
             if (index == count) {
                 host.pickWallpaperPhoto();
             } else {
@@ -43,6 +43,8 @@ public final class Pickers {
                 }
             }
         });
+        com.mitun.sonora.ui.WallpaperPreview preview = new com.mitun.sonora.ui.WallpaperPreview(host);
+        picker.setPreview(preview, preview::showScene);
     }
 
     public static void columns(ToolActivity host, Runnable after) {

@@ -148,7 +148,7 @@ final class ItemCell extends View {
         float nameTop = iconTop + iconSize + FilesTheme.dp(getContext(), 7);
         boolean lit = lit();
         if (lit) {
-            // Finder's selection: a soft square behind the icon, a blue capsule on the name.
+            // A soft square behind the icon, a white focus capsule on the name.
             float around = FilesTheme.dp(getContext(), 5);
             box.set(iconLeft - around, iconTop - around, iconLeft + iconSize + around,
                     iconTop + iconSize + around);
@@ -162,10 +162,10 @@ final class ItemCell extends View {
             float inset = FilesTheme.dp(getContext(), 6);
             box.set((w - textWidth) / 2f - inset, nameTop - 1, (w + textWidth) / 2f + inset,
                     nameTop + namePaint.descent() - namePaint.ascent() + 2);
-            fillPaint.setColor(theme.accent);
+            fillPaint.setColor(FilesTheme.FOCUS);
             canvas.drawRoundRect(box, box.height() / 3f, box.height() / 3f, fillPaint);
         }
-        namePaint.setColor(lit ? 0xFFFFFFFF : theme.ink);
+        namePaint.setColor(lit ? FilesTheme.INK_ON_FOCUS : theme.ink);
         canvas.drawText(shownName, 0, shownName.length(), (w - textWidth) / 2f, baseline, namePaint);
         if (!entry.folder) {
             smallPaint.setColor(theme.inkSecondary);
@@ -181,7 +181,7 @@ final class ItemCell extends View {
         boolean lit = lit();
         if (lit) {
             box.set(0, 0, w, h);
-            fillPaint.setColor(theme.accent);
+            fillPaint.setColor(FilesTheme.FOCUS);
             float radius = FilesTheme.dp(getContext(), 7);
             canvas.drawRoundRect(box, radius, radius, fillPaint);
         } else if (striped) {
@@ -192,9 +192,9 @@ final class ItemCell extends View {
         }
         drawIcon(canvas, pad, (h - iconSize) / 2f);
         float baseline = h / 2f - (namePaint.descent() + namePaint.ascent()) / 2f;
-        namePaint.setColor(lit ? 0xFFFFFFFF : theme.ink);
+        namePaint.setColor(lit ? FilesTheme.INK_ON_FOCUS : theme.ink);
         canvas.drawText(shownName, 0, shownName.length(), nameStart(), baseline, namePaint);
-        smallPaint.setColor(lit ? 0xE6FFFFFF : theme.inkSecondary);
+        smallPaint.setColor(lit ? FilesTheme.INK_ON_FOCUS : theme.inkSecondary);
         drawColumn(canvas, shownDate, w * 0.52f, w * 0.20f, baseline);
         drawColumn(canvas, shownSize, w * 0.72f, w * 0.12f, baseline);
         drawColumn(canvas, shownKind, w * 0.84f, w * 0.16f, baseline);

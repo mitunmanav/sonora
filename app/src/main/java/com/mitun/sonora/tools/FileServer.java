@@ -4,7 +4,6 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -283,15 +282,17 @@ public final class FileServer {
      */
     static String readLine(InputStream in) throws IOException {
         StringBuilder sb = new StringBuilder();
+        int consumed = 0;
         int c;
         while ((c = in.read()) != -1) {
             if (c == '\n') {
                 break;
             }
+            // Discarded CR bytes still cost reads and must share the bound.
+            if (++consumed > MAX_REQUEST_LINE) {
+                return TOO_LONG;
+            }
             if (c != '\r') {
-                if (sb.length() >= MAX_REQUEST_LINE) {
-                    return TOO_LONG;
-                }
                 sb.append((char) c);
             }
         }
@@ -585,79 +586,6 @@ public final class FileServer {
             return "audio/mpeg";
         }
         return "application/octet-stream";
-    }
-
-    /**
-     * Copies a file or a whole folder, creating the destination when it is
-     * missing. A folder that cannot be copied says so instead of pretending.
-     */
-    public static boolean copyFile(File source, File destination) {
-        if (source == null || destination == null || !source.exists()) {
-            return false;
-        }
-        try {
-            // A file opened as its own destination is truncated the moment
-            // the output stream opens, so the same file is not a copy.
-            if (source.getCanonicalPath().equals(destination.getCanonicalPath())) {
-                return false;
-            }
-            if (source.isDirectory()) {
-                String srcPath = source.getCanonicalPath();
-                String dstPath = destination.getCanonicalPath();
-                if (dstPath.equals(srcPath) || dstPath.startsWith(srcPath + File.separator)) {
-                    return false;
-                }
-                return copyFolder(source, destination);
-            }
-            File parent = destination.getParentFile();
-            if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                return false;
-            }
-            try (InputStream in = new BufferedInputStream(new FileInputStream(source));
-                 OutputStream out = new BufferedOutputStream(new FileOutputStream(destination))) {
-                byte[] buffer = new byte[BUFFER];
-                int read;
-                while ((read = in.read(buffer)) != -1) {
-                    out.write(buffer, 0, read);
-                }
-                out.flush();
-            }
-            return destination.exists() && destination.length() == source.length();
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    private static boolean copyFolder(File source, File destination) {
-        if (!destination.exists() && !destination.mkdirs()) {
-            return false;
-        }
-        File[] children = source.listFiles();
-        if (children == null) {
-            return false;
-        }
-        String inside;
-        try {
-            inside = source.getCanonicalPath() + File.separator;
-        } catch (IOException e) {
-            return false;
-        }
-        for (File child : children) {
-            // A link that resolves outside the folder - or back into one of
-            // its parents - would copy the disk forever. A real child keeps
-            // its canonical path inside the folder it was listed from.
-            try {
-                if (!child.getCanonicalPath().startsWith(inside)) {
-                    continue;
-                }
-            } catch (IOException e) {
-                return false;
-            }
-            if (!copyFile(child, new File(destination, child.getName()))) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /** The folder the app may always write to, on every storage layout. */

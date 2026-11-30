@@ -318,11 +318,11 @@ public class FilesActivity extends Activity {
         pasteButton.setPadding(dp(14), 0, dp(14), 0);
         pasteButton.setVisibility(View.GONE);
         final GradientDrawable pasteRest = Sheets.rounded(theme.accent, dp(15));
-        final GradientDrawable pasteLit = Sheets.rounded(0xFFFFFFFF, dp(15));
+        final GradientDrawable pasteLit = Sheets.rounded(FilesTheme.FOCUS, dp(15));
         pasteButton.setBackground(pasteRest);
         pasteButton.setOnFocusChangeListener((v, focused) -> {
             v.setBackground(focused ? pasteLit : pasteRest);
-            pasteButton.setTextColor(focused ? 0xFF101C26 : 0xFFFFFFFF);
+            pasteButton.setTextColor(focused ? FilesTheme.INK_ON_FOCUS : 0xFFFFFFFF);
         });
         pasteButton.setOnClickListener(v -> askPaste());
         pasteButton.setOnKeyListener(this::onToolbarKey);
@@ -372,11 +372,11 @@ public class FilesActivity extends Activity {
         actionButton.setClickable(true);
         actionButton.setPadding(dp(18), 0, dp(18), 0);
         final GradientDrawable actionRest = Sheets.rounded(theme.accent, dp(8));
-        final GradientDrawable actionLit = Sheets.rounded(0xFFFFFFFF, dp(8));
+        final GradientDrawable actionLit = Sheets.rounded(FilesTheme.FOCUS, dp(8));
         actionButton.setBackground(actionRest);
         actionButton.setOnFocusChangeListener((v, focused) -> {
             v.setBackground(focused ? actionLit : actionRest);
-            actionButton.setTextColor(focused ? 0xFF101C26 : 0xFFFFFFFF);
+            actionButton.setTextColor(focused ? FilesTheme.INK_ON_FOCUS : 0xFFFFFFFF);
         });
         actionButton.setOnKeyListener((v, code, event) -> {
             if (event.getAction() == KeyEvent.ACTION_DOWN
@@ -433,11 +433,11 @@ public class FilesActivity extends Activity {
         image.setImageDrawable(glyph);
         button.addView(image, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
         final GradientDrawable rest = Sheets.rounded(theme.hover, dp(17));
-        final GradientDrawable lit = Sheets.rounded(theme.accent, dp(17));
+        final GradientDrawable lit = Sheets.rounded(FilesTheme.FOCUS, dp(17));
         button.setBackground(rest);
         button.setOnFocusChangeListener((v, focused) -> {
             v.setBackground(focused ? lit : rest);
-            glyph.setInk(focused ? 0xFFFFFFFF : theme.ink);
+            glyph.setInk(focused ? FilesTheme.INK_ON_FOCUS : theme.ink);
         });
         button.setOnClickListener(v -> action.run());
         button.setOnKeyListener(this::onToolbarKey);
@@ -640,7 +640,7 @@ public class FilesActivity extends Activity {
         final Places.Place place;
         private final Marks glyph;
         private final TextView label;
-        private final GradientDrawable lit = Sheets.rounded(theme.accent, dp(7));
+        private final GradientDrawable lit = Sheets.rounded(FilesTheme.FOCUS, dp(7));
         private final GradientDrawable open = Sheets.rounded(theme.hover, dp(7));
 
         SideRow(Places.Place place) {
@@ -688,8 +688,8 @@ public class FilesActivity extends Activity {
         void showState() {
             boolean focused = isFocused();
             setBackground(focused ? lit : place == FilesActivity.this.place ? open : null);
-            glyph.setInk(focused ? 0xFFFFFFFF : theme.accent);
-            label.setTextColor(focused ? 0xFFFFFFFF : theme.ink);
+            glyph.setInk(focused ? FilesTheme.INK_ON_FOCUS : theme.accent);
+            label.setTextColor(focused ? FilesTheme.INK_ON_FOCUS : theme.ink);
         }
     }
 

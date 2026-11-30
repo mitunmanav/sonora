@@ -357,7 +357,7 @@ public final class AppPanel {
                                     tabFocus[0] = value;
                                     tabBg.setFocus(value);
                                     tab.setTextColor(Ui.lerpColor(Theme.inkSoft(),
-                                            Theme.ink(), value));
+                                            Theme.INK_ON_FOCUS, value));
                                 }
                             });
                     v.setElevation(focused ? Ui.dpf(host, 8f) : 0f);
@@ -366,7 +366,9 @@ public final class AppPanel {
                     filter = index;
                     applyFilter();
                     for (int t = 0; t < tabs.size(); t++) {
-                        tabs.get(t).setTextColor(t == index ? Theme.ink() : Theme.inkSoft());
+                        TextView candidate = tabs.get(t);
+                        candidate.setTextColor(candidate.hasFocus() ? Theme.INK_ON_FOCUS
+                                : t == index ? Theme.ink() : Theme.inkSoft());
                     }
                     notifyDataSetChanged();
                 });

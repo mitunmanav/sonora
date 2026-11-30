@@ -27,6 +27,8 @@ public final class ChoiceOverlay extends FrameLayout {
     /** Once the dismiss fade starts the rows are gone for good: a second OK
      *  mid-fade must not answer the picker twice. */
     private boolean dismissed;
+    private Callback previewFocus;
+    private final LinearLayout.LayoutParams scrollerParams;
 
     public ChoiceOverlay(Context context, String title, String[] options, int selectedIndex,
                          Callback callback) {
@@ -78,7 +80,7 @@ public final class ChoiceOverlay extends FrameLayout {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // The middle of the screen, a third of its width: a choice, not a page of its own.
         int side = Math.round(screen.widthPixels * 0.29f);
-        LinearLayout.LayoutParams scrollerParams = new LinearLayout.LayoutParams(
+        scrollerParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         scrollerParams.setMarginStart(side);
         scrollerParams.setMarginEnd(side);
@@ -171,6 +173,9 @@ public final class ChoiceOverlay extends FrameLayout {
             }
         };
         line.setOnFocusChangeListener((v, focused) -> {
+            if (focused && previewFocus != null) {
+                previewFocus.onPicked(optionIndex.get(list.indexOfChild(v)));
+            }
             Motion.springCustom(v, 0, focused ? 1f : 0f, Motion.DAMPING_CRITICAL,
                     Motion.RESPONSE_FOCUS, focusValue);
             v.setElevation(focused ? Ui.dpf(getContext(), 8f) : 0f);
@@ -204,6 +209,23 @@ public final class ChoiceOverlay extends FrameLayout {
         }
         if (index < list.getChildCount()) {
             list.getChildAt(index).requestFocus();
+        }
+    }
+
+    /** A visual choice uses the same rows and cancellation as every other picker. */
+    public void setPreview(android.view.View preview, Callback onFocus) {
+        previewFocus = onFocus;
+        int width = getResources().getDisplayMetrics().widthPixels;
+        scrollerParams.setMarginStart(Math.round(width * ScreenStack.PAGE_LIST_START));
+        scrollerParams.setMarginEnd(Math.round(width * ScreenStack.PAGE_LIST_END));
+        column.requestLayout();
+        LayoutParams params = new LayoutParams(Math.round(width * .40f),
+                LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL);
+        params.leftMargin = Math.round(width * .075f);
+        addView(preview, params);
+        if (!optionIndex.isEmpty()) {
+            int index = optionIndex.indexOf(selected) >= 0 ? selected : optionIndex.get(0);
+            onFocus.onPicked(index);
         }
     }
 

@@ -68,7 +68,10 @@ public final class ScreenStack extends FrameLayout {
     public static final float PAGE_TITLE_SP = 31f;
     public static final int PAGE_TITLE_TOP_DP = 24;
     public static final float PAGE_LIST_TOP = 0.175f;
-    private static final float PAGE_NOTE_TOP = 0.76f;
+    public static final float PAGE_LIST_START = 0.552f;
+    public static final float PAGE_LIST_END = 0.043f;
+    public static final int PAGE_BOTTOM_DP = 20;
+    public static final int ROW_GAP_DP = 7;
 
     private final List<Screen> stack = new ArrayList<>();
     private final Listener listener;
@@ -393,10 +396,14 @@ public final class ScreenStack extends FrameLayout {
                                 screen.scroller.smoothScrollBy(0, dy);
                             }
                         }
+                    } else {
+                        // Adjustable rows use LEFT/RIGHT; consume the key here
+                        // afterward so focus cannot walk onto a covered page.
+                        View focused = screen.list.findFocus();
+                        if (focused != null) {
+                            focused.dispatchKeyEvent(event);
+                        }
                     }
-                    // LEFT and RIGHT stop here too: the screen beneath is still
-                    // visible at the edge, and a framework focus search would
-                    // walk onto it.
                     return true;
                 }
                 if ((code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
@@ -625,8 +632,8 @@ public final class ScreenStack extends FrameLayout {
         page.setClipToPadding(false);
 
         int width = context.getResources().getDisplayMetrics().widthPixels;
-        int listStart = Math.round(width * 0.552f);
-        int listEnd = Math.round(width * 0.043f);
+        int listStart = Math.round(width * PAGE_LIST_START);
+        int listEnd = Math.round(width * PAGE_LIST_END);
 
         TextView title = new TextView(context);
         title.setText(screen.title);
@@ -659,35 +666,16 @@ public final class ScreenStack extends FrameLayout {
         listParams.setMarginEnd(listEnd);
         listParams.topMargin = Math.round(
                 context.getResources().getDisplayMetrics().heightPixels * PAGE_LIST_TOP);
-        listParams.bottomMargin = Ui.dp(context, 20);
+        listParams.bottomMargin = Ui.dp(context, PAGE_BOTTOM_DP);
         page.addView(scroller, listParams);
 
-        // tvOS explains a page under the picture on the left, not in the list.
-        StringBuilder notes = new StringBuilder();
+        // Help scrolls with its control; a fixed left caption cannot fit long pages.
         for (SettingRow row : screen.rows) {
-            if (row.type() == SettingRow.NOTE) {
-                notes.append(notes.length() > 0 ? "\n\n" : "").append(row.title());
-                continue;
-            }
             View view = row.view(context);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-            params.bottomMargin = Ui.dp(context, 7);
+            params.bottomMargin = Ui.dp(context, ROW_GAP_DP);
             screen.list.addView(view, params);
-        }
-        if (notes.length() > 0) {
-            TextView note = new TextView(context);
-            note.setText(notes);
-            note.setTextColor(Theme.inkSecondary());
-            Type.apply(note, Type.CAPTION);
-            note.setGravity(Gravity.CENTER_HORIZONTAL);
-            FrameLayout.LayoutParams noteParams = new FrameLayout.LayoutParams(
-                    Math.round(width * 0.427f), LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.START);
-            noteParams.setMarginStart(Math.round(width * 0.06f));
-            noteParams.topMargin = Math.round(
-                    context.getResources().getDisplayMetrics().heightPixels * PAGE_NOTE_TOP);
-            page.addView(note, noteParams);
         }
         return page;
     }

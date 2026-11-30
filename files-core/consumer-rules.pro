@@ -1,2 +1,1 @@
--keep class com.mitun.files.FilesActivity { *; }
--keep class com.mitun.files.FilesProvider { *; }
+# Manifest components are rooted by each consuming app's generated AAPT rules.

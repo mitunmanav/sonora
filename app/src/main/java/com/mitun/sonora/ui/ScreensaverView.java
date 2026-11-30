@@ -17,6 +17,7 @@ import com.mitun.sonora.DeviceTier;
 import com.mitun.sonora.Prefs;
 import com.mitun.sonora.PhotoLoader;
 import com.mitun.sonora.SceneChoice;
+import com.mitun.sonora.SaverTiming;
 import com.mitun.sonora.Scenes;
 
 import java.util.concurrent.ExecutorService;
@@ -115,7 +116,11 @@ public final class ScreensaverView extends FrameLayout {
             float scale = fit;
             float dx = (getWidth() - b.getWidth() * scale) * 0.5f;
             float dy = (getHeight() - b.getHeight() * scale) * 0.5f;
-            canvas.drawBitmap(b, dx, dy, paint);
+            int save = canvas.save();
+            canvas.translate(dx, dy);
+            canvas.scale(scale, scale);
+            canvas.drawBitmap(b, 0, 0, paint);
+            canvas.restoreToCount(save);
         }
     }
 
@@ -278,6 +283,7 @@ public final class ScreensaverView extends FrameLayout {
     public void setShowOverlay(boolean show) {
         showOverlay = show;
         overlay.setInfo(currentIndex, show);
+        wakeTicker();
     }
 
     public void showInfoOverlay() {
@@ -358,6 +364,8 @@ public final class ScreensaverView extends FrameLayout {
                 if (!running) {
                     return;
                 }
+                // A sleeping still must wake immediately for a new crossfade.
+                wakeTicker();
                 panDirection = direction;
                 if (bitmap == null) {
                     // A scene that will not decode must not be tried again on
@@ -401,11 +409,6 @@ public final class ScreensaverView extends FrameLayout {
         }
     }
 
-    /** The index after the current one, wrapping round at both ends. */
-    public static int wrap(int index, int count) {
-        return count <= 0 ? 0 : ((index % count) + count) % count;
-    }
-
     private Bitmap load(int index) {
         java.util.List<Scenes.Scene> all = scenes;
         if (index < 0 || index >= all.size()) {
@@ -440,10 +443,22 @@ public final class ScreensaverView extends FrameLayout {
             }
             // The monotonic clock: an NTP jump while the saver runs must not
             // fast-forward through the scenes.
-            step(SystemClock.elapsedRealtime());
-            handler.postDelayed(this, tier == DeviceTier.LOW ? FRAME_MS_LOW : FRAME_MS);
+            long now = SystemClock.elapsedRealtime();
+            step(now);
+            handler.postDelayed(this, SaverTiming.delay(reduced, fadeStart > 0,
+                    tier == DeviceTier.LOW ? FRAME_MS_LOW : FRAME_MS,
+                    now, System.currentTimeMillis(), sceneStartedAt + sceneDurationMs + 1,
+                    retryAt, showOverlay, loadingNext));
         }
     };
+
+    private void wakeTicker() {
+        if (running && reduced) {
+            handler.removeCallbacks(tick);
+            tickerPosted = true;
+            handler.post(tick);
+        }
+    }
 
     private void step(long now) {
         // The overlay clock only moves once a minute; one invalidate a minute
@@ -480,7 +495,8 @@ public final class ScreensaverView extends FrameLayout {
             long elapsed = Math.max(0L, now - sceneStartedAt);
             float t = Math.min(1f, elapsed / (float) sceneDurationMs);
             current.applyProgress(t, panDirection, reduced);
-            if (elapsed > sceneDurationMs && fadeStart == 0 && !loadingNext) {
+            if ((retryAt > 0 ? now >= retryAt : elapsed > sceneDurationMs)
+                    && fadeStart == 0 && !loadingNext) {
                 showNextScene(1);
             }
         } else if (!loadingNext && (now - sceneStartedAt > sceneDurationMs

@@ -1,8 +1,6 @@
 package com.mitun.sonora;
 
 import android.content.Context;
-import android.content.ComponentName;
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -11,13 +9,15 @@ import android.graphics.Bitmap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 /**
  * Every package installed on the device, not just the launchable ones - the app
  * manager needs to see the bloat a launcher hides.
  *
- * The list is built once and cached. TVs kill background processes, so
- * re-querying PackageManager on every resume is a real cost.
+ * Launcher queries are batched, including disabled entries so hidden apps can
+ * still be restored. Icons are lazy and released with the app-manager screen.
  */
 public final class AppManager {
     /** One installed package. */
@@ -52,23 +52,15 @@ public final class AppManager {
     }
 
     private static volatile List<Item> cached;
-    private static volatile long cachedAt;
 
     private AppManager() {
-    }
-
-    /** The cached list, loading it on a background thread if it is stale. */
-    public static List<Item> get(Context context) {
-        List<Item> local = cached;
-        if (local != null && android.os.SystemClock.elapsedRealtime() - cachedAt < 30_000L) {
-            return local;
-        }
-        return load(context);
     }
 
     /** Rebuilds the list. Call off the main thread. */
     public static List<Item> load(Context context) {
         PackageManager pm = context.getPackageManager();
+        Set<String> launchers = launcherPackages(pm, true);
+        Set<String> visible = launcherPackages(pm, false);
         List<Item> out = new ArrayList<>();
         List<PackageInfo> packages;
         try {
@@ -97,17 +89,8 @@ public final class AppManager {
             }
             boolean system = (app.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
             boolean updated = (app.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0;
-            ComponentName launcher = launcherComponent(pm, info.packageName);
-            boolean hasEntry = launcher != null;
-            boolean hidden = false;
-            if (hasEntry) {
-                try {
-                    hidden = pm.getComponentEnabledSetting(launcher)
-                            == PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-                } catch (RuntimeException e) {
-                    hidden = false;
-                }
-            }
+            boolean hasEntry = launchers.contains(info.packageName);
+            boolean hidden = app.enabled && hasEntry && !visible.contains(info.packageName);
             @SuppressWarnings("deprecation")
             long versionCode = android.os.Build.VERSION.SDK_INT >= 28
                     ? info.getLongVersionCode() : info.versionCode;
@@ -119,27 +102,21 @@ public final class AppManager {
         }
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
         cached = out;
-        cachedAt = android.os.SystemClock.elapsedRealtime();
         return out;
     }
 
-    /** The component that launches the app, or null when it has none. */
-    private static ComponentName launcherComponent(PackageManager pm, String pkg) {
+    private static Set<String> launcherPackages(PackageManager pm, boolean includeDisabled) {
+        Set<String> packages = new HashSet<>();
         try {
-            // The TV entry comes first, the way the grid launches the app.
-            Intent intent = pm.getLeanbackLaunchIntentForPackage(pkg);
-            if (intent == null) {
-                intent = pm.getLaunchIntentForPackage(pkg);
+            for (android.content.ComponentName component : PackageActions.launcherComponents(pm, null, includeDisabled)) {
+                packages.add(component.getPackageName());
             }
-            return intent == null ? null : intent.getComponent();
-        } catch (RuntimeException e) {
-            return null;
-        }
+        } catch (RuntimeException ignored) {}
+        return packages;
     }
 
     public static void invalidate() {
         cached = null;
-        cachedAt = 0;
     }
 
     /**

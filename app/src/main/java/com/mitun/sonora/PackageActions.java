@@ -129,7 +129,7 @@ public final class PackageActions {
      * @param includeDisabled asks for the ones a hide turned off too, which a
      *                        plain query cannot see.
      */
-    private static java.util.List<ComponentName> launcherComponents(
+    static java.util.List<ComponentName> launcherComponents(
             PackageManager pm, String packageName, boolean includeDisabled) {
         int flags = includeDisabled ? PackageManager.MATCH_DISABLED_COMPONENTS : 0;
         java.util.List<ComponentName> out = new java.util.ArrayList<>();
@@ -139,11 +139,11 @@ public final class PackageActions {
                 .addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName);
         for (android.content.pm.ResolveInfo info
                 : pm.queryIntentActivities(leanback, flags)) {
-            out.add(new ComponentName(packageName, info.activityInfo.name));
+            if (info.activityInfo != null) out.add(new ComponentName(info.activityInfo.packageName, info.activityInfo.name));
         }
         for (android.content.pm.ResolveInfo info
                 : pm.queryIntentActivities(regular, flags)) {
-            out.add(new ComponentName(packageName, info.activityInfo.name));
+            if (info.activityInfo != null) out.add(new ComponentName(info.activityInfo.packageName, info.activityInfo.name));
         }
         return out;
     }

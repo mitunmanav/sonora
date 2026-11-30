@@ -12,6 +12,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName "1.0"
+        testInstrumentationRunner "com.mitun.sonora.DeviceChecks"
     }
 
     buildTypes {
@@ -34,9 +35,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    testOptions {
-        unitTests.returnDefaultValues = true
-    }
 }
 
 dependencies {

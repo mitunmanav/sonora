@@ -224,7 +224,12 @@ public class HomeActivity extends Activity {
         builtLight = Theme.isLight();
         builtTier = DeviceTier.get(this);
         Ui.immersive(this);
-        buildLayout();
+        android.os.Trace.beginSection("Sonora.home.layout");
+        try {
+            buildLayout();
+        } finally {
+            android.os.Trace.endSection();
+        }
         // The hero below paints every pixel, so the window has no need to first.
         getWindow().setBackgroundDrawable(null);
         handler.post(idleWatcher);
@@ -331,6 +336,9 @@ public class HomeActivity extends Activity {
 
         gridBackdrop = new BackdropView(this);
         gridBackdrop.setSoftened(softened);
+        // The fade must not move cloud landmarks between the sharp and blurred layers.
+        gridBackdrop.setScaleX(HeroBackgroundView.ZOOM);
+        gridBackdrop.setScaleY(HeroBackgroundView.ZOOM);
         gridBackdrop.setVisibility(View.GONE);
         root.addView(gridBackdrop, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -431,10 +439,13 @@ public class HomeActivity extends Activity {
         Thread loader = new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             List<AppEntry> result;
+            android.os.Trace.beginSection("Sonora.apps.load");
             try {
                 result = AppRepository.get(this, tileWidthPx);
             } catch (RuntimeException | OutOfMemoryError e) {
                 result = new ArrayList<>();
+            } finally {
+                android.os.Trace.endSection();
             }
             final List<AppEntry> loaded = result;
             List<AppEntry> reordered;
@@ -453,7 +464,12 @@ public class HomeActivity extends Activity {
                 favourites.clear();
                 favourites.addAll(prefs.favourites());
                 appEntries = ordered.toArray(new AppEntry[0]);
-                buildGrid();
+                android.os.Trace.beginSection("Sonora.apps.grid");
+                try {
+                    buildGrid();
+                } finally {
+                    android.os.Trace.endSection();
+                }
             });
         }, "sonora-apps-" + gen);
         try {
@@ -992,6 +1008,9 @@ public class HomeActivity extends Activity {
                 break;
             case ControlCenter.DISPLAY:
                 QuickPanel.openDisplay(this);
+                break;
+            case ControlCenter.INPUTS:
+                openTool("inputs");
                 break;
             case ControlCenter.SEARCH:
                 openSearch();
@@ -1648,7 +1667,22 @@ public class HomeActivity extends Activity {
             Bitmap picture = null;
             Bitmap thumbnail = BackdropView.remembered(blurKey);
             Bitmap half = null;
+            boolean cacheBlur = false;
+            android.os.Trace.beginSection("Sonora.wallpaper.load");
             try {
+                if (thumbnail == null && !(index < 0 && uri != null)) {
+                    thumbnail = com.mitun.sonora.ui.WallpaperCache.read(this, blurKey);
+                    if (thumbnail != null) {
+                        BackdropView.remember(blurKey, thumbnail);
+                        final Bitmap firstPicture = thumbnail;
+                        runOnUiThread(() -> {
+                            if (wanted.equals(wallpaperRequest) && !isFinishing() && !isDestroyed()) {
+                                useSoftened(firstPicture);
+                                bakeGlass();
+                            }
+                        });
+                    }
+                }
                 if (index < 0 && uri != null) {
                     // A photo the user picked; fall back to a bundled scene if
                     // the permission was refused or the file has gone.
@@ -1664,6 +1698,7 @@ public class HomeActivity extends Activity {
                 if (picture != null && thumbnail == null) {
                     thumbnail = BackdropView.soften(picture);
                     BackdropView.remember(blurKey, thumbnail);
+                    cacheBlur = !(index < 0 && uri != null);
                 }
                 if (picture != null && DeviceTier.bentGlass(tier)) {
                     half = halfSize(picture);
@@ -1671,6 +1706,8 @@ public class HomeActivity extends Activity {
                 }
             } catch (RuntimeException | OutOfMemoryError ignored) {
                 // The blur or the plain gradient stays up, which beats a crash.
+            } finally {
+                android.os.Trace.endSection();
             }
             final Bitmap decoded = picture;
             final Bitmap source = half;
@@ -1691,6 +1728,8 @@ public class HomeActivity extends Activity {
                 hero.setWallpaper(decoded);
                 bakeGlass();
             });
+            // Publish the full image before any cache fsync on slow storage.
+            if (cacheBlur) com.mitun.sonora.ui.WallpaperCache.write(this, blurKey, blurred);
         }, "sonora-wallpaper");
         try {
             decoder.start();
