@@ -108,6 +108,11 @@ harmless or need migration; never wipe unrelated preferences or user files.
 
 ## Verification and evidence
 
+For research-backed recommendations on test scope, behavior contracts,
+asynchronous races and device waits, read
+[efficient Java Android testing](research/JAVA-ANDROID-TESTING-2026-12-01.md).
+These recommendations do not replace the required checks below.
+
 Build/test in WSL with JDK 17; commands live in
 [AGENTS.md](../AGENTS.md#build-and-test). Run narrow tests while working, then
 both JVM suites and both release builds for shared refactors. Run script tests

@@ -2360,3 +2360,32 @@ has 150 exact tracked evidence renames and no executable/source content changes.
 Whitespace checked before commit. No Gradle/script tests or TV actions: this is
 documentation/record cleanup, with historical scripts moved unchanged. One local
 cleanup commit; no push, feature implementation, device or performance claim.
+
+## 64. Session: research efficient Java Android testing (2026-12-01)
+
+Owner requested web research on thorough feature testing with efficient test
+writing/execution. Consulted official Android testing strategy, what-to-test,
+test-double, local-test and Espresso synchronization guidance; Google testing
+articles on behavior and focused integration; and JUnit4 parameterization,
+timeouts and temporary-resource APIs. Saved cited findings and Sonora-specific
+recommendations in docs/research/JAVA-ANDROID-TESTING-2026-12-01.md. Linked the
+note from DEVELOPMENT and the v1.1 work map; updated today's requirements.
+
+Inspected representative loader, file-operation, Share-server and native harness
+tests plus Gradle/CI configuration. Existing controlled delivery/release races,
+real temp-file safety and local socket tests are useful exemplars. Identified
+fixed native readiness delays as an improvement candidate, while distinguishing
+deliberate gesture timing and existing bounded waits. This is a source review,
+not an exhaustive coverage audit or evidence that those tests freshly pass.
+
+Recommended smallest sufficient test scope, observable behavior contracts,
+deterministic worker/publication order, focused Android checks and separate
+visual/performance/hardware evidence. Proposed a measured single-check pilot
+before broad changes. Kept JUnit4/platform constraints; no dependency migration,
+production/test source edits, weakened checks or new speculative tickets.
+
+Verification: current local documentation links/anchors and whitespace checked;
+research sources opened during this session. No tests, Gradle builds or TV work
+run, because this pass produces research/docs only. No runtime, flake-rate or
+coverage improvement claimed. One local documentation commit; implementation
+and a measured testing baseline remain future work.
