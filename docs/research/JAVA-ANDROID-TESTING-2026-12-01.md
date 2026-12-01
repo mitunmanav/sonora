@@ -6,7 +6,7 @@ rewrite or a measured speed improvement. Java 17, JUnit 4.13.2, platform-only
 Android code, API 23 and WSL builds remain the current constraints.
 
 The owner subsequently requested concrete development rules. The adopted rules
-live in [Development](../DEVELOPMENT.md#testing-rules); this note retains the
+live in [Testing](../TESTING.md); this note retains the
 research rationale. Publishing rules does not mean existing tests were rewritten.
 
 ## Main finding
@@ -162,7 +162,7 @@ cleanup is part of the test's safety contract, after checking existing teardown.
    bug restored in an isolated/disposable check, then passes with the fix.
 4. During edits run the narrow test first. Before finishing shared code work,
    retain both JVM suites/release builds and relevant native/script checks from
-   DEVELOPMENT. Keep a small smoke journey set separate from the full screenshot
+   TESTING. Keep a small smoke journey set separate from the full screenshot
    inventory. Use a compatible optimized build for R8-sensitive paths and perf
    measurements; keep debug fixtures labelled separately.
 5. Accept a test improvement only if the original behavior remains covered,

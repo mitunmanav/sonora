@@ -17,9 +17,9 @@ workflow in `docs/DEVELOPMENT.md`. Keep worker state and cleanup with the featur
 Activities bind results and route input. Test request replacement/release at
 publication time. Log actionable failure categories without user data.
 
-Before writing or changing tests, follow `docs/DEVELOPMENT.md` sections
-`Testing rules` and `Verification and evidence`. Use the smallest test scope
-that proves the behavior; preserve failure detection when improving speed.
+Before writing or changing tests or claiming verification, follow
+`docs/TESTING.md`. Before changing docs or closing a session, follow
+`docs/DOCUMENTATION.md`; docs-sync loads that guide.
 
 ## Layout
 
@@ -29,7 +29,8 @@ that proves the behavior; preserve failure detection when improving speed.
 - `scripts/`: deploy, TV control and performance tools. `startup.py` records bounded
   computer-side startup evidence. `bench.py` runs the
   paired benchmark in `perf-ab.md`. Linux and WSL only.
-- `docs/`: `ARCHITECTURE.md` (what exists + the rules), `research/` (design and performance notes), `plans/` (running log
+- `docs/`: `DEVELOPMENT.md` (code workflow), `TESTING.md` (tests and verification),
+  `DOCUMENTATION.md` (doc management), `ARCHITECTURE.md` (what exists + the rules), `research/` (design and performance notes), `plans/` (running log
   and dated requirements), `perf/` (measured numbers and evidence), `agents/` (tracker/domain conventions).
 - `.scratch/`: open efforts only; start at its `README.md`. Historical measurement
   artifacts belong under `docs/perf/`, not among active tickets.
@@ -48,17 +49,7 @@ Give guarded pages an owner when pushing them; visible titles are display text.
 
 ## Build and test
 
-Build and test in WSL only (Windows has no Java). Gradle commands mirror `.github/workflows/ci.yml`; script tests are separate and not run in CI:
-
-- Unit tests: `./gradlew :app:testDebugUnitTest :files-core:testDebugUnitTest`
-- One test: `./gradlew :app:testDebugUnitTest --tests 'com.mitun.sonora.FooTest'`
-- Release build: `./gradlew :app:assembleRelease :files:assembleRelease`
-- Script tests (not CI): `python3 -m unittest discover -s scripts -p 'test_*.py'`
-
-No lint/format/typecheck task in CI: verification is unit tests + release build
-(+ `Sole author` commit check). Unit tests are JUnit4. The `perf` build
-(`./gradlew :app:assemblePerf`) is release signed with the debug key — for
-on-device measuring, not what CI runs.
+Follow `docs/TESTING.md` for WSL commands, required checks and evidence.
 
 ## Rules the code keeps
 
@@ -110,6 +101,5 @@ in both. The home screen wallpaper stays as it is in both.
   with its tests/docs; record dependencies and rollback limits in the effort.
 - **Triage labels**: the default strings, as `Status:` lines. See `docs/agents/triage-labels.md`.
 - **Domain docs**: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
-- **Documentation upkeep**: before finishing a session that changed code, docs or layout, follow
-  `.agents/skills/docs-sync/SKILL.md` — append the `PLAN.md` session entry, update a requirements
-  status table when an owner requirement's state changed, and record perf numbers when measured.
+- **Documentation upkeep**: use `.agents/skills/docs-sync/SKILL.md` to follow
+  `docs/DOCUMENTATION.md`; keep its rules there rather than duplicating them.

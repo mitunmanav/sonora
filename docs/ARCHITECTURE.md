@@ -178,7 +178,9 @@ Shared file mutation safety remains in `FileOps`.
 
 - `README.md` — human overview, build/test commands.
 - `AGENTS.md` — working rules; `CLAUDE.md` loads it.
-- `docs/DEVELOPMENT.md` — feature ownership, add/remove/debug workflow and checks.
+- `docs/DEVELOPMENT.md` — feature ownership, add/remove/debug workflow and commits.
+- `docs/TESTING.md` — test design, commands, verification gates and evidence.
+- `docs/DOCUMENTATION.md` — documentation ownership, upkeep checklist and style.
 - `GLOSSARY.md` — domain vocabulary.
 - `docs/plans/PLAN.md` — running session log, append-only.
 - `docs/plans/V1.1.md` — current work index: features, open requirements,
@@ -187,6 +189,6 @@ Shared file mutation safety remains in `FileOps`.
 - `docs/perf/` — measured numbers with method and device.
 - `docs/research/` — tvOS design research, platform performance research.
 - `docs/agents/` — issue-tracker and domain-doc conventions.
-- `.agents/skills/docs-sync/` — the doc-upkeep checklist every session ends with.
+- `.agents/skills/docs-sync/` — skill entry point loading `docs/DOCUMENTATION.md`.
 - `.scratch/` — one directory per open or recent effort (spec, plan, one ticket
   per issue). Finished efforts are deleted; git history keeps them.

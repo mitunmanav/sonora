@@ -2416,3 +2416,23 @@ checked; reviewed the rules against AGENTS, current test/build layout and the
 preceding research. No executable files changed and no app/script/device tests
 run for this documentation pass. One local reversible documentation commit;
 existing test migration and measured efficiency gains remain future work.
+
+## 66. Session: separate development, testing and documentation rules (2026-12-01)
+
+Owner requested three separate rule documents. DEVELOPMENT now owns code
+ownership, add/remove/debug workflows and commit completion. Moved test design,
+asynchronous checks, evidence gates and execution commands into TESTING. Moved
+the existing docs-sync ownership map/checklist/style into DOCUMENTATION; the
+skill now loads that guide instead of keeping a second copy of its rules.
+
+Updated AGENTS routing, README/architecture indexes, research and work-map links,
+and today's requirement status. CLAUDE still imports the same AGENTS file.
+Preserved existing test requirements, commands, docs checklist and skill metadata;
+this is a responsibility split, not new testing policy or implementation work.
+
+Verification: compared extracted test rules and commands with their pre-split
+content, allowing heading/reference changes only; all existing documentation
+checklist/style lines retained, skill frontmatter unchanged and target resolved.
+Current local links/anchors and whitespace checked before commit. No executable
+source changes, builds, app/script tests or device work. One local reversible
+documentation commit; append-only earlier session entries left intact.
