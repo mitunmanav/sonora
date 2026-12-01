@@ -2285,3 +2285,34 @@ snapshot byte-for-byte. Version 1's commit/tree and GitHub configuration remain
 unchanged. No device commands, installs, new captures or performance claims.
 The expanded screen-review harness compiles but its outstanding capture groups
 and image review remain unfinished; its spec/progress records say so.
+
+## 62. Session: organize the version 1.1 workspace for future work (2026-12-01)
+
+Owner requested a complete feature/work organization with clear structure and
+reversible commits, then clarified: organize first; no feature implementation.
+Added `docs/plans/V1.1.md` as the entry point for the existing feature inventory,
+unfinished owner requirements, seven planned product additions, recommended
+work order, current module boundaries and commit/removal/rollback rules. Linked
+it from README, DEVELOPMENT and ARCHITECTURE. Recorded the clarified request
+and its status in REQUIREMENTS-2026-12-01.md.
+
+Kept the existing ownership map and local tickets as sources of truth rather
+than duplicating their implementation details or promoting unscoped tickets to
+ready. Identified prior Sony Inputs, Sound, previews and Files as existing work,
+not new features to re-import. The map distinguishes historical verification,
+unfinished screen review, physical hardware gaps and future product decisions.
+No speculative feature tickets, new framework, package moves or source edits.
+
+Organization is one documentation-only commit. Future changes should separate
+refactors, behavior and optimizations, include tests/docs with their owning
+feature and record prerequisite/revert order. The existing consolidation at
+3613d77 remains intact; its mixed changes cannot be independently reverted by
+feature. Code rollback does not undo data migrations or device actions.
+
+Verification: 60 local Markdown links across the five new/updated current
+documents resolve; all seven indexed backlog statuses match their owning
+tickets. Final documentation diff and whitespace checked before commit. No
+Gradle/script tests, device commands, installs, new captures or performance
+measurement: executable source is unchanged. `main`, remote branches, CI and
+Pages are unchanged. Implementation, code restructuring and promotion remain
+future work, outside this pass.

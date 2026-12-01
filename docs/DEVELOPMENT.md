@@ -4,6 +4,11 @@ Start with the feature below. Follow its entry point to its owner and test;
 search every caller before changing a shared class. This map does not imply
 every platform behavior is covered on every TV.
 
+For the current feature inventory, open requirements, planned additions and
+commit/rollback boundaries, start with the [v1.1 work map](plans/V1.1.md).
+This file owns implementation locations and development workflows; the work
+map links to the tickets rather than replacing their status.
+
 ## Local versions
 
 This workspace has two local branches:

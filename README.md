@@ -29,6 +29,8 @@ Java against platform APIs only, and is built for low-memory TV sticks first.
 Local development uses `main` for the version 1.0 baseline and `codex/v1.1`
 for version 1.1 work. GitHub remains on `master`.
 See [local versions](docs/DEVELOPMENT.md#local-versions).
+Start planned work with the [v1.1 work map](docs/plans/V1.1.md): existing
+features, open requirements, future additions and rollback rules.
 
 ## Screenshots
 
@@ -205,6 +207,7 @@ See the [setup guide](docs/SETUP-GUIDE.md) for permissions and device-specific n
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | Modules, screens and the rules the code follows. |
 | [Development](docs/DEVELOPMENT.md) | Feature ownership, adding/removing features, debugging and verification. |
+| [v1.1 work map](docs/plans/V1.1.md) | Existing features, planned work, work order and reversible commits. |
 | [Setup guide](docs/SETUP-GUIDE.md) | Installation and permissions. |
 | [Performance](docs/perf/) | Measurements with method and device. |
 | [Research](docs/research/) | Design and performance research notes. |

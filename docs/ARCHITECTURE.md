@@ -181,6 +181,8 @@ Shared file mutation safety remains in `FileOps`.
 - `docs/DEVELOPMENT.md` — feature ownership, add/remove/debug workflow and checks.
 - `GLOSSARY.md` — domain vocabulary.
 - `docs/plans/PLAN.md` — running session log, append-only.
+- `docs/plans/V1.1.md` — current work index: features, open requirements,
+  planned additions, work order and rollback boundaries; links to owning tickets.
 - `docs/plans/REQUIREMENTS-*.md` — dated owner requirements with status.
 - `docs/perf/` — measured numbers with method and device.
 - `docs/research/` — tvOS design research, platform performance research.
