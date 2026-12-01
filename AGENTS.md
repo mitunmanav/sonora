@@ -17,6 +17,10 @@ workflow in `docs/DEVELOPMENT.md`. Keep worker state and cleanup with the featur
 Activities bind results and route input. Test request replacement/release at
 publication time. Log actionable failure categories without user data.
 
+Before writing or changing tests, follow `docs/DEVELOPMENT.md` sections
+`Testing rules` and `Verification and evidence`. Use the smallest test scope
+that proves the behavior; preserve failure detection when improving speed.
+
 ## Layout
 
 - `app/`: the launcher. Pure logic at the package root, views in `ui/`, screens in `tools/`.

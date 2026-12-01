@@ -5,6 +5,10 @@ Recommendations below are adapted to Sonora; they are not an implemented test
 rewrite or a measured speed improvement. Java 17, JUnit 4.13.2, platform-only
 Android code, API 23 and WSL builds remain the current constraints.
 
+The owner subsequently requested concrete development rules. The adopted rules
+live in [Development](../DEVELOPMENT.md#testing-rules); this note retains the
+research rationale. Publishing rules does not mean existing tests were rewritten.
+
 ## Main finding
 
 Choose the smallest test scope that can reliably detect the behavior's failure.

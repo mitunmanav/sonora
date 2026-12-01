@@ -2389,3 +2389,30 @@ research sources opened during this session. No tests, Gradle builds or TV work
 run, because this pass produces research/docs only. No runtime, flake-rate or
 coverage improvement claimed. One local documentation commit; implementation
 and a measured testing baseline remain future work.
+
+## 65. Session: adopt clear development and testing rules (2026-12-01)
+
+Owner requested concrete development rules after the testing research. Updated
+DEVELOPMENT rather than adding another policy document. Non-trivial changes
+record behavior, callers, checks and rollback/data implications in the existing
+effort; small corrections do not require a separate plan. Existing ownership,
+module, lifecycle and platform constraints remain in force.
+
+Added test-selection rules, readable behavior contracts, relevant edge/safety
+cases, regression reproduction, deterministic worker/publication ordering,
+bounded readiness waits, failure propagation and cleanup. Preserved intentional
+input timing and distinct visual/performance/hardware evidence. Added a
+change-specific verification table and explicit finish/commit criteria. Keep
+both JVM/release gates for production changes and the script suite for host
+changes/full release baselines; docs-only changes need documentation checks.
+
+AGENTS requires the testing/verification sections when tests change. CLAUDE's
+single @AGENTS.md import remains the common entry point. Linked the adopted
+rules from research and the work map; updated today's requirement status.
+These are working instructions, not new CI enforcement or a test-suite rewrite.
+
+Verification: current local documentation links/anchors and diff whitespace
+checked; reviewed the rules against AGENTS, current test/build layout and the
+preceding research. No executable files changed and no app/script/device tests
+run for this documentation pass. One local reversible documentation commit;
+existing test migration and measured efficiency gains remain future work.
