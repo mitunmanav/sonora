@@ -12,6 +12,6 @@ are not merged. If you have a fix, describe it in an issue and it will be made i
 
 ## Building
 
-Linux or WSL, JDK 17. The commands are in the [README](README.md#build-from-source). Read [`AGENTS.md`](AGENTS.md) for
-the rules the code keeps: no dependencies, no background work, no outbound network, `minSdk 23`, and a low-memory
+Linux or WSL, JDK 17. The commands are in the [README](README.md#build). Read [`AGENTS.md`](AGENTS.md) for
+the rules the code keeps: no dependencies, no background work, user-requested LAN access only, `minSdk 23`, and a low-memory
 answer for every costly effect.

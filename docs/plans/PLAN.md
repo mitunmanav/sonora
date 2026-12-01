@@ -2316,3 +2316,47 @@ Gradle/script tests, device commands, installs, new captures or performance
 measurement: executable source is unchanged. `main`, remote branches, CI and
 Pages are unchanged. Implementation, code restructuring and promotion remain
 future work, outside this pass.
+
+## 63. Session: clean tickets, stale efforts and agent entry points (2026-12-01)
+
+Owner asked to clean all tickets/stale folders/docs and update AGENTS/CLAUDE.
+Kept the organization-only scope. Added .scratch/README.md indexing four open
+efforts and their actual remaining work. Expanded seven product tickets with
+scope, existing entry points, unresolved decisions and acceptance/rollback
+considerations; preserved their triage state. Added parent/type/remaining checks
+to the open benchmark and HDMI-sleep tickets. Nine individual tickets remain.
+
+Removed completed benchmark ticket 01 after retaining its outcome in the current
+spec; the runner is already implemented. Removed the superseded screen-review
+draft, brief and rejected fixture proposal. Replaced contradictory old execution
+instructions with one current spec/plan/resume summary, preserving accepted
+fixture constraints, historical reports and inventory. Recorded that the named
+task-2 acceptance file was not retained; previous progress/history records the
+acceptance. No old controller, installation state or successful capture count is
+presented as a fresh observation. Remaining captures/image review are unfinished.
+
+Moved the evidence-only cloud-flicker and screen-polish directories out of
+.scratch into docs/perf/2026-11-30/. All 552 files, including ignored artifacts,
+were SHA256 checked before/after the moves. Preserved all 27 legacy startup
+helper files byte-for-byte locally under ignored
+app/build/retired-startup-tools-20261201/; removed the obsolete tracked helper
+folder's ignore-only entry. Added an evidence index with historical-tool and
+ignored-artifact recovery limits. A revert restores tracked paths; local ignored
+artifacts/helpers need their separately documented move-back. No evidence deleted.
+
+AGENTS now points to the v1.1/open-work indexes, local branch policy and ticket/
+commit upkeep. CLAUDE's existing @AGENTS.md import was verified and retained as
+its only content; fixed the current requirements table's incorrect symlink claim.
+Removed unused wayfinder state conventions and stale skill-command references.
+Fixed CONTRIBUTING's broken build anchor and obsolete no-outbound-network claim.
+Updated current requirement status and documentation links; old PLAN entries
+remain unchanged.
+
+Verification: 125 local Markdown paths/anchors resolve across 48 current
+Markdown files (bundled skills and append-only PLAN history excluded). All nine
+ticket states/types/parent pointers, four indexed effort directories, seven
+roadmap states, CLAUDE import and main's b67189d baseline checked. Staged diff
+has 150 exact tracked evidence renames and no executable/source content changes.
+Whitespace checked before commit. No Gradle/script tests or TV actions: this is
+documentation/record cleanup, with historical scripts moved unchanged. One local
+cleanup commit; no push, feature implementation, device or performance claim.

@@ -1,10 +1,16 @@
 # Sonora: working rules
 
-`CLAUDE.md` only loads this file. Edit this one.
+`CLAUDE.md` imports this file with `@AGENTS.md`; it is not a symlink.
+Keep working rules here and keep that import as CLAUDE's only content.
 
 Respond in caveman style, but use proper English.
 
 ## Development
+
+Before planning v1.1 work, read `docs/plans/V1.1.md` and `.scratch/README.md`.
+They index current requirements and open efforts; a backlog entry alone does
+not authorize implementation. Work on `codex/v1.1`; preserve the local `main`
+baseline and remote `master` unless the owner requests integration.
 
 Before adding, removing or debugging a feature, read its ownership row and
 workflow in `docs/DEVELOPMENT.md`. Keep worker state and cleanup with the feature;
@@ -20,7 +26,9 @@ publication time. Log actionable failure categories without user data.
   computer-side startup evidence. `bench.py` runs the
   paired benchmark in `perf-ab.md`. Linux and WSL only.
 - `docs/`: `ARCHITECTURE.md` (what exists + the rules), `research/` (design and performance notes), `plans/` (running log
-  and dated requirements), `perf/` (measured numbers), `agents/` (tracker/domain conventions).
+  and dated requirements), `perf/` (measured numbers and evidence), `agents/` (tracker/domain conventions).
+- `.scratch/`: open efforts only; start at its `README.md`. Historical measurement
+  artifacts belong under `docs/perf/`, not among active tickets.
 - `reference/`: vendor APKs for study. Git-ignored.
 - `site/`: the GitHub Pages site (`mitunmanav.github.io/sonora`), deployed from `master` by `.github/workflows/pages.yml`.
 - `.github/`: CI (tests, release build, `Sole author` check), Dependabot config, issue templates.
@@ -92,6 +100,10 @@ in both. The home screen wallpaper stays as it is in both.
 
 - **Subagents**: main agent orchestrates; never run subagents in fast mode. Building: `model` = `opencode/hy4-flash-free`, `reasoning_effort` = `high`. Reviewing: `model` = `opencode/gpt-6-luna`, `reasoning_effort` = `high` — not `gpt-6-luna-fast` or any `*-fast`/flex variant. If the exact model + `high` effort is unavailable, work in the current agent.
 - **Issues and specs**: markdown under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+- **Cleanup and commits**: keep ticket states factual, remove completed/superseded
+  instructions after recording their outcome, and repair current links. Keep
+  measured evidence and append-only session history. Commit one coherent change
+  with its tests/docs; record dependencies and rollback limits in the effort.
 - **Triage labels**: the default strings, as `Status:` lines. See `docs/agents/triage-labels.md`.
 - **Domain docs**: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
 - **Documentation upkeep**: before finishing a session that changed code, docs or layout, follow

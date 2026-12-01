@@ -1,5 +1,9 @@
 # Sonora screen-capture inventory — 2026-12-01
 
+Historical task-1 snapshot. Later corrections and remaining groups are in
+[progress.md](progress.md); follow [plan.md](plan.md) for resumption. This table
+does not imply its original gaps are all still current or newly verified.
+
 Task 1 only. No source edit, build, device command, TV control or Git mutation.
 This file maps routes to distinct reachable visual states and to the capture
 labels that already have evidence. A label counts as captured only when both

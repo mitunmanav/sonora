@@ -1,5 +1,10 @@
 # Root fixture acceptance — narrowed, with two additional safe seams
 
+This narrowed decision is the current fixture reference. The superseded proposal
+was removed during ticket cleanup; references to its rejected methods below
+explain the decision, not permitted entry points. Follow the current spec/plan
+and recheck source signatures before resuming.
+
 Approved: populated AppSwitcherView and empty/synthetic SearchOverlay on debug
 target only, using real renderers and no-op listeners. No real app launch or
 RecentApps mutation. Guard DEBUGGABLE at runtime; labels must say debug-fixture.

@@ -13,7 +13,7 @@ what was done session by session.
 | `files/` | Standalone Files app (`com.mitun.files`) — a thin shell around `files-core`. |
 | `scripts/` | `deploy.sh`, `perf.sh`, `tv.sh`, `bench.py`, `perf-ab.md`. Linux and WSL only. |
 | `docs/` | `plans/` (log + requirements), `perf/` (measured numbers), `research/` (design/perf notes), `agents/` (tracker/domain conventions), this file. |
-| `.scratch/` | Tracked efforts: one directory per feature, `spec.md` + `issues/`. |
+| `.scratch/` | Open efforts indexed by `README.md`: feature specs and individual issues. Historical measurement artifacts live in `docs/perf/`. |
 | `reference/` | Vendor APKs kept for study. Git-ignored. |
 
 ## The launcher, screen by screen

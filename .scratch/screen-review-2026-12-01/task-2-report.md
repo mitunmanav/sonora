@@ -1,6 +1,9 @@
 # Task 2 report — harness fix and focused verification
 
-Status: task 2 complete and root accepted in `task-2-root-acceptance.md`.
+Status: task 2 complete. Root acceptance was recorded in the prior progress
+ledger; the separately named acceptance file was not retained. This is a
+historical report, not a current controller/install-state assertion. Current
+resume state is in [progress.md](progress.md).
 All images were pulled before cleanup; generated exports were removed. Sole TV controller for this task. No production
 source, build file, Git state or standalone Files change. Optimized Sonora
 remains installed; only the test helper APK was rebuilt and installed.

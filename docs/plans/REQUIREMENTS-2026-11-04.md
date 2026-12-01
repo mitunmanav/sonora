@@ -15,7 +15,7 @@ Written down as asked ("please note all of these requirements").
 | 7 | Apple-styled file manager | Done — `files-core`, Finder-style grid/list, sheets, quick look. Rename/New Folder, USB drives and real thumbnails are built but not all seen on the TV. |
 | 8 | Separate app, also bundled | Done — `com.mitun.files` ships standalone and inside Sonora's Tools. |
 | 9 | Reorganize the folder | Done — `docs/`, `files/`, `files-core/`, `scripts/`; dead code removed 2026-11-05 (`SonoraProvider`, unused drawables and strings). |
-| 10 | AGENTS.md / CLAUDE.md linked | Done — `CLAUDE.md` is a symlink to `AGENTS.md`. Linux/WSL only. |
+| 10 | AGENTS.md / CLAUDE.md linked | Done — `CLAUDE.md` imports `AGENTS.md` with `@AGENTS.md`; the current tracked file is an import, not a symlink. Working rules have one owner. |
 
 ## Launcher
 

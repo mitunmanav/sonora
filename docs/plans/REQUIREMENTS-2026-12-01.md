@@ -17,3 +17,4 @@ future work. No feature implementation in this pass.
 | Neat commits and easy rollback | Organization kept as one documentation-only change; work map defines future commit boundaries, dependencies and data rollback limits. |
 | Add and improve features | Deferred by owner scope clarification; existing backlog retained with its actual triage state. |
 | Promote work to the main version | Not performed; local baseline and remote branch policy preserved. |
+| Clean all tickets, stale folders/docs, AGENTS.md and CLAUDE.md | Cleaned current ticket scope/status and screen-review handoff; retired one completed ticket and three superseded drafts; moved measured artifacts into docs/perf; added the open-work index. AGENTS points to current work and upkeep rules; CLAUDE retains its single-source import. No feature implementation. |

@@ -1,5 +1,10 @@
 # Remaining audit backlog
 
+Current product proposals, indexed by [open work](../README.md) and the
+[v1.1 work map](../../docs/plans/V1.1.md). Original ticket IDs are retained.
+Six tickets need product triage; signing needs an owner action. Each ticket
+records the remaining scope, entry points and checks; none starts automatically.
+
 Only open product work remains here after the 2026-12-01 local workspace cleanup.
 The original audit, completed tickets and obsolete branch/history instructions
 are in git history and the external recovery archive recorded in
