@@ -197,4 +197,38 @@ public class FileLogicTest {
                 FileLogic.crumbs(root, new File("/s/a/b")));
         assertEquals(Arrays.asList(new File("/other")), FileLogic.crumbs(root, new File("/other")));
     }
+
+    @Test
+    public void sameFileSeesThroughSpelling() throws IOException {
+        File dir = temp.newFolder();
+        File a = new File(dir, "a.txt");
+        assertTrue(a.createNewFile());
+        assertTrue(FileLogic.sameFile(a, new File(dir, "a.txt")));
+        assertTrue(FileLogic.sameFile(a, new File(dir, "sub/../a.txt")));
+        assertFalse(FileLogic.sameFile(a, new File(dir, "b.txt")));
+    }
+
+    @Test
+    public void pastedNameKeepsTheNameOnlyForAMoveInsideTheFolder() throws IOException {
+        File dir = temp.newFolder();
+        File other = temp.newFolder();
+        File source = new File(dir, "a.txt");
+        assertTrue(source.createNewFile());
+        // A move inside its own folder keeps its name; anywhere else it is
+        // named as a copy would be.
+        assertEquals("a.txt", FileLogic.pastedName(source, dir, true));
+        assertEquals("a.txt", FileLogic.pastedName(source, other, true));
+        assertEquals("a copy.txt", FileLogic.pastedName(source, dir, false));
+        assertEquals("a.txt", FileLogic.pastedName(source, other, false));
+        assertTrue(new File(other, "a.txt").createNewFile());
+        assertEquals("a copy.txt", FileLogic.pastedName(source, other, true));
+    }
+
+    @Test
+    public void ellipsizedKeepsBothEndsAndWholeCharacters() {
+        assertEquals("short.txt", FileLogic.ellipsized("short.txt"));
+        assertEquals("a very l…name.txt", FileLogic.ellipsized("a very long file name.txt"));
+        String emoji = "abcdefg" + "😀" + "0123456789XYZ";
+        assertEquals("abcdefg…" + emoji.substring(14), FileLogic.ellipsized(emoji));
+    }
 }

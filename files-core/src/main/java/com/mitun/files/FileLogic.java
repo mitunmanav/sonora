@@ -173,6 +173,22 @@ public final class FileLogic {
         return count == 1 ? "1 item" : count + " items";
     }
 
+    static String ellipsized(String name) {
+        if (name.length() <= 18) {
+            return name;
+        }
+        // A surrogate pair is kept whole rather than cut in half.
+        int head = 8;
+        while (head > 0 && Character.isHighSurrogate(name.charAt(head - 1))) {
+            head--;
+        }
+        int tail = name.length() - 8;
+        while (tail < name.length() && Character.isLowSurrogate(name.charAt(tail))) {
+            tail++;
+        }
+        return name.substring(0, head) + "…" + name.substring(tail);
+    }
+
     /** Compares names as people read them, so "Part 2" comes before "Part 10". */
     public static int compareNatural(String a, String b) {
         int i = 0;
@@ -372,6 +388,22 @@ public final class FileLogic {
             candidate = stem + " copy " + n + extension;
         }
         return candidate;
+    }
+
+    /** Whether two paths arrive at the same file, however they were written. */
+    static boolean sameFile(File a, File b) {
+        try {
+            return a.getCanonicalPath().equals(b.getCanonicalPath());
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** The name a paste lands under, picked the way FileOps.transfer picks it. */
+    static String pastedName(File source, File into, boolean move) {
+        File parent = source.getParentFile();
+        boolean same = parent != null && sameFile(parent, into);
+        return move && same ? source.getName() : freeName(source.getName(), into, same);
     }
 
     /** The folders from a location down to here, for the path bar. */

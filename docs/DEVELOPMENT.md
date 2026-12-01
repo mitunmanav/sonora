@@ -4,6 +4,26 @@ Start with the feature below. Follow its entry point to its owner and test;
 search every caller before changing a shared class. This map does not imply
 every platform behavior is covered on every TV.
 
+## Local versions
+
+This workspace has two local branches:
+
+- `main`: version 1.0 at `b67189d`, the committed baseline before consolidation.
+- `codex/v1.1`: version 1.1, containing the formerly loose Home/Files controller
+  splits, launch/accessibility cleanup and unfinished screen-capture work.
+  Both installable apps use versionCode 2 and versionName 1.1 here.
+
+The 2026-12-01 cleanup is local only. GitHub still uses `master`; remote branches,
+CI and Pages triggers stay as they are. `main` tracks `origin/master` for that
+reason. Do new work on `codex/v1.1`; do not merge it into the version 1 baseline
+as part of workspace cleanup.
+
+Old local branch/tag histories and the pre-cleanup working files are recoverable
+from `D:/Workspaces/backups/sonora-before-v1.1-20261201/`. Its `history.bundle`
+contains all original refs; `workspace.tar` contains tracked and untracked files.
+Retired scratch material lives beside them. Measured evidence, current owner
+requirements and unfinished screen-review records remain in this workspace.
+
 ## Feature map
 
 Class paths start at `app/src/main/java/com/mitun/sonora/`, unless marked
@@ -11,23 +31,23 @@ Class paths start at `app/src/main/java/com/mitun/sonora/`, unless marked
 
 | Feature | Entry points and implementation | Lifetime and verification |
 |---|---|---|
-| Home grid and focus | `HomeActivity`, `Grid`, `ui/AppTileView`, `ui/FocusGlassView` | Activity owns layout/input. `GridTest`; native `screens`/transition checks. |
-| Installed apps/artwork | `HomeActivity.loadApps`, `AppRepository`, `AppChanges`, `AppOrdering` | Repository owns artwork cache/invalidation; Home binds results. Ordering/change JVM tests; native `apps`. |
-| Wallpaper | `HomeActivity.applyWallpaper`, `ui/WallpaperLoader`, `ui/WallpaperCache` | Loader owns decode requests, full-image reuse and worker; release invalidates delivery, close stops worker. `WallpaperLoaderTest`; native `apps` cache race, `screens`/cache. |
+| Home grid and focus | `HomeActivity`, `HomeLayout`, `HomeGrid`, `HomeScroll`, `HomeInput`, `HomeArrange`, `Grid`, `ui/AppTileView`, `ui/FocusGlassView` | Activity owns lifecycle and shared hooks; controllers own their part. `GridTest`; native `screens`/transition checks. |
+| Installed apps/artwork | `HomeGrid.loadApps`, `AppRepository`, `AppChanges`, `AppOrdering` | Repository owns artwork cache/invalidation; Home binds results. Ordering/change JVM tests; native `apps`. |
+| Wallpaper | `HomeBackdrop.applyWallpaper`, `ui/WallpaperLoader`, `ui/WallpaperCache` | Loader owns decode requests, full-image reuse and worker; release invalidates delivery, close stops worker. `WallpaperLoaderTest`; native `apps` cache race, `screens`/cache. |
 | Wallpaper picker | `tools/Pickers`, `ui/ChoiceOverlay`, `ui/WallpaperPreview` | Preview owns one decode worker; picker alone saves the choice. Native `screens`/wallpaper checks cancel and both appearances. |
-| Glass/backdrops | `HomeActivity.bakeGlass`, `ui/GlassLens`, `ui/BackdropView`, `ui/GlassDrawable` | Home owns baking lifetime/geometry; blur shared by key. Lens/blur JVM tests; native transition checks. |
-| Search | `HomeActivity.openSearch`, `ui/SearchOverlay`, `ui/SearchKeyboard`, `AppSearch`, `SearchKeys` | Home attaches overlay; overlay owns input. Search/key JVM tests; native Home captures. |
-| App switcher | `HomeActivity.openAppSwitcher`, `ui/AppSwitcherView`, `RecentApps` | Home rejects stale loads. Recent-app JVM tests; native Home checks. |
-| Screensaver | `HomeActivity`, `dream/SonoraDreamService`, `ui/ScreensaverView`, `PhotoLoader`, `SaverTiming`, `SaverKeys`, `SceneChoice` | View owns visible timers/decoding. Timing/key/choice JVM tests and native `screensaver`. |
+| Glass/backdrops | `HomeBackdrop.bakeGlass`, `ui/GlassLens`, `ui/BackdropView`, `ui/GlassDrawable` | Home owns baking lifetime/geometry; blur shared by key. Lens/blur JVM tests; native transition checks. |
+| Search | `HomeOverlays.openSearch`, `ui/SearchOverlay`, `ui/SearchKeyboard`, `AppSearch`, `SearchKeys` | Home attaches overlay; overlay owns input. Search/key JVM tests; native Home captures. |
+| App switcher | `HomeOverlays.openAppSwitcher`, `ui/AppSwitcherView`, `RecentApps` | Home rejects stale loads. Recent-app JVM tests; native Home checks. |
+| Screensaver | `HomeScreensaver`, `dream/SonoraDreamService`, `ui/ScreensaverView`, `PhotoLoader`, `SaverTiming`, `SaverKeys`, `SceneChoice` | View owns visible timers/decoding. Timing/key/choice JVM tests and native `screensaver`. |
 | Settings/navigation | `tools/ToolActivity`, `tools/SettingsPanel`, `ui/ScreenStack`, `ui/SettingRow`, `ui/Theme`, `Prefs` | Host owns stack; pages own work. Native `apps` identity check; native `screens`, both appearances. |
 | Sound | `ui/ControlCenter`, `tools/QuickPanel`, `tools/SoundPanel` | Host refreshes actual media level. Native `sound`; fixed-volume behavior needs suitable hardware. |
-| Sony Inputs | `HomeActivity.runControl`, `tools/QuickPanel`, `tools/ToolActivity.openInputs`, `tools/InputsPanel`, `tools/SonyTv`, `tools/SonyPairing`, `SonyInputs` | Panel owns requests/dialogs; leaving/stopping cancels. `SonyInputsTest`, native `inputs`; live checks require a dedicated TV window. |
+| Sony Inputs | `HomeOverlays.runControl`, `tools/QuickPanel`, `tools/ToolActivity.openInputs`, `tools/InputsPanel`, `tools/SonyTv`, `tools/SonyPairing`, `SonyInputs` | Panel owns requests/dialogs; leaving/stopping cancels. `SonyInputsTest`, native `inputs`; live checks require a dedicated TV window. |
 | App management/debloat | `tools/AppPanel`, `tools/DebloatPanel`, `AppManager`, `PackageActions` | Panels own displayed state; system mutations keep confirmations. Native `apps`; screenshots do not verify destructive operations. |
 | Setup/diagnostics | `tools/SetupGuide`, `tools/SetupWizard`, `tools/DebugPanel`, `SystemInfo` | Visible screens own bounded reads. Process results have request-specific identities. Native `screens`; read logs on demand. |
-| Folder browsing | `files-core`: `FilesActivity`, `Places`, `FolderLoader`, `FileLogic` | Activity binds UI; loader owns requested/listed state and stale-result checks on the existing serial file worker. `FolderLoaderTest`, `FileLogicTest`; native Files captures. |
+| Folder browsing | `files-core`: `FilesActivity`, `FilesBrowser`, `FilesWindow`, `FilesSidebar`, `FilesKeys`, `FilesItemAdapter`, `Places`, `FolderLoader`, `FileLogic` | Activity owns lifecycle and shared hooks; controllers own their part. Loader owns requested/listed state and stale-result checks on the existing serial file worker. `FolderLoaderTest`, `FileLogicTest`; native Files captures. |
 | File thumbnails | `files-core`: `Thumbnails`, `ItemCell` | Own decoder, 6 MiB cache and binding lifetime; LOW skips. Clear/close rejects late results. Native `apps` thumbnail checks. |
-| File writes | `files-core`: `FilesActivity` jobs, `FileOps`, `Sheets` | Existing serial jobs/progress/cancellation. `FileOpsTest`; never infer write safety from screenshots. |
-| Preview/open/share | `files-core`: `QuickLook`, `FilesProvider`; launcher `tools/ShareActivity`, `FileServer` | Preview owns decoder; visible Share screen owns server. `FileServerTest`, native Files/Share captures; preserve URI grants/path validation. |
+| File writes | `files-core`: `FilesEdits`, `FileOps`, `Sheets` | Existing serial jobs/progress/cancellation. `FileOpsTest`; never infer write safety from screenshots. |
+| Preview/open/share | `files-core`: `FilesMenus`, `QuickLook`, `FilesProvider`; launcher `tools/ShareActivity`, `FileServer` | Preview owns decoder; visible Share screen owns server. `FileServerTest`, native Files/Share captures; preserve URI grants/path validation. |
 | Host tooling | `scripts/deploy.sh`, `tv.sh`, `perf.sh`, `bench.py`, `startup.py` | Computer-side tools; Python tests. Measurement method: `scripts/perf-ab.md`. |
 
 ## Add or change a feature

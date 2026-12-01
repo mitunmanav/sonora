@@ -254,6 +254,10 @@ public final class SearchOverlay extends FrameLayout {
             note.setText(empty ? "There are no apps on this TV to search."
                     : "No apps match “" + query.trim() + "”");
             note.setVisibility(VISIBLE);
+        } else if (empty) {
+            // No text field means a phone remote's keyboard cannot reach this screen.
+            note.setText("A phone remote cannot type here; the on-screen keyboard works.");
+            note.setVisibility(VISIBLE);
         } else if (matches.size() > shown) {
             note.setText("Showing " + shown + " of " + matches.size() + ". Type more to narrow it.");
             note.setVisibility(VISIBLE);

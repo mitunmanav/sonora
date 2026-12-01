@@ -24,9 +24,11 @@ does all of it.
 
 ## Gaps Sonora can close
 
-Tracked as tickets 25–32 in `.scratch/audit-2026-11-27/issues/`: a signed
-release, TV inputs, folders, layout backup, translations, TalkBack, an app
-lock, a QR code for the share address.
+The remaining [audit backlog](../../.scratch/audit-2026-11-27/spec.md) covers
+a signed release, native TV inputs, folders, layout backup, translations,
+an app lock and a QR code for the share address. Sony LAN Inputs and basic
+spoken control names have since been implemented; full accessibility coverage
+and other TV-input hardware remain separate checks.
 
 ## Gaps that stay closed
 

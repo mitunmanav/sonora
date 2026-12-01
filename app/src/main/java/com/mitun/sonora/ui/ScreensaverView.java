@@ -254,6 +254,8 @@ public final class ScreensaverView extends FrameLayout {
         addView(overlay, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         setFocusable(true);
         setFocusableInTouchMode(true);
+        // The saver takes the keys while it is up, so TalkBack should say what it is.
+        setContentDescription("Screen Saver");
         // The full scene list scans storage, which does not belong on the
         // thread that starts the dream — and must not queue ahead of the
         // first scene decode, or the panel stays black while it walks.

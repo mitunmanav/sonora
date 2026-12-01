@@ -15,7 +15,7 @@ Reviewed the local checkout of Clean Your TV 3.6 at
 - Its ambient light stretches a 480×270 alpha texture and tints it on focus.
   Sonora already stretches a 96×54 blur. The applicable idea is to draw its
   tint with the texture in the grid rather than blend a separate full-screen
-  rectangle for the scrim. The [grid composition spec](../../.scratch/grid-backdrop/spec.md)
+  rectangle for the scrim. The [grid composition spec](https://github.com/mitunmanav/sonora/blob/016374b/.scratch/grid-backdrop/spec.md)
   keeps the wallpaper crossfade and records the GPU and memory tradeoff.
   [Ambient texture and tint](https://github.com/Gathin23/cleanyourtv/blob/be6087056a1c7d4f08f3f1cc778d92374d86ef27/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java#L2142-L2196)
 - Clean Your TV keeps artwork across a normal app switch. When a memory trim

@@ -22,9 +22,13 @@ Center, an app switcher and an aerial screensaver. It is written in plain
 Java against platform APIs only, and is built for low-memory TV sticks first.
 
 - **Lightweight.** Uses about a fifth of the memory of the stock Google TV launcher on the same device.
-- **Private.** No ads, no analytics and no outbound connections.
+- **Private.** No ads or analytics. LAN access runs only when requested for sharing or Sony TV control.
 - **Dependency-free.** No AndroidX, Compose or Kotlin runtime; JUnit is the only test dependency.
 - **A real home app.** Registers as the home activity. It needs no accessibility service and runs no background services or receivers.
+
+Local development uses `main` for the version 1.0 baseline and `codex/v1.1`
+for version 1.1 work. GitHub remains on `master`.
+See [local versions](docs/DEVELOPMENT.md#local-versions).
 
 ## Screenshots
 

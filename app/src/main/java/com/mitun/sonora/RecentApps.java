@@ -176,8 +176,7 @@ public final class RecentApps {
                                      int iconSize) {
         try {
             if (context.getPackageName().equals(pkg)
-                    || pm.getLeanbackLaunchIntentForPackage(pkg) == null
-                            && pm.getLaunchIntentForPackage(pkg) == null) {
+                    || AppEntry.launchIntent(pm, pkg) == null) {
                 return null;
             }
             ApplicationInfo info = pm.getApplicationInfo(pkg, 0);

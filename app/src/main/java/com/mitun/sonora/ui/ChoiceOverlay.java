@@ -137,6 +137,7 @@ public final class ChoiceOverlay extends FrameLayout {
         final RowDrawable bg = new RowDrawable(context);
         line.setBackground(bg);
         line.setFocusable(true);
+        line.setContentDescription(checked ? text + ", selected" : text);
 
         TextView label = new TextView(context);
         label.setText(text);

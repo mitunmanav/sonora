@@ -3,6 +3,7 @@ package com.mitun.sonora;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 
 /** One launchable app, with pre-rendered art kept small enough to be cheap. */
@@ -26,6 +27,15 @@ public final class AppEntry {
         this.settings = settings;
     }
 
+    /** The TV launch intent for a package, or the phone one when it has no TV entry. */
+    static Intent launchIntent(PackageManager pm, String packageName) {
+        Intent intent = pm.getLeanbackLaunchIntentForPackage(packageName);
+        if (intent == null) {
+            intent = pm.getLaunchIntentForPackage(packageName);
+        }
+        return intent;
+    }
+
     public boolean launch(Context context) {
         if (settings) {
             return false;
@@ -33,10 +43,7 @@ public final class AppEntry {
         Intent intent = null;
         try {
             if (packageName != null) {
-                intent = context.getPackageManager().getLeanbackLaunchIntentForPackage(packageName);
-                if (intent == null) {
-                    intent = context.getPackageManager().getLaunchIntentForPackage(packageName);
-                }
+                intent = launchIntent(context.getPackageManager(), packageName);
             }
             if (intent == null && component != null) {
                 intent = new Intent(Intent.ACTION_MAIN)

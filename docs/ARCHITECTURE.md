@@ -8,8 +8,8 @@ what was done session by session.
 
 | Path | What it is |
 |---|---|
-| `app/` | The launcher (`com.mitun.sonora`). Pure logic at the package root, views in `ui/`, screens in `tools/`, screensaver in `dream/`. |
-| `files-core/` | Android library: the whole Files file manager, shared by both apps. |
+| `app/` | The launcher (`com.mitun.sonora`). Pure logic at the package root, views in `ui/`, screens in `tools/`, screensaver in `dream/`. The home screen's `Home*` controllers sit at the package root too, package-private, so moved code can still reach the activity's state without a public API. |
+| `files-core/` | Android library: the whole Files file manager, shared by both apps. The screen's `Files*` controllers sit beside `FilesActivity`, package-private, so moved code can still reach the activity's state without a public API. |
 | `files/` | Standalone Files app (`com.mitun.files`) — a thin shell around `files-core`. |
 | `scripts/` | `deploy.sh`, `perf.sh`, `tv.sh`, `bench.py`, `perf-ab.md`. Linux and WSL only. |
 | `docs/` | `plans/` (log + requirements), `perf/` (measured numbers), `research/` (design/perf notes), `agents/` (tracker/domain conventions), this file. |
@@ -18,10 +18,13 @@ what was done session by session.
 
 ## The launcher, screen by screen
 
-- **Home screen** (`HomeActivity`): hero wallpaper, glass dock, app tiles,
+- **Home screen** (`HomeActivity` + `HomeLayout`, `HomeBackdrop`, `HomeGrid`,
+  `HomeScroll`, `HomeOverlays`, `HomeScreensaver`, `HomeAppActions`,
+  `HomeArrange`, `HomeInput`): hero wallpaper, glass dock, app tiles,
   top shelf (title, search pill, clock pill), chevron. The grid opens from a
   bottom dock into a full-screen scroll, one scroll value driving dock,
-  rows, wallpaper and glass together.
+  rows, wallpaper and glass together. The activity keeps the lifecycle and
+  small hooks used by more than one controller; each controller owns its part.
 - **Control Center** (`ui/ControlCenter`): tvOS 26 panel — large Screen
   Saver tile, Wi-Fi/Bluetooth/Sound/Display/Inputs pills, round Search/Apps/Quick
   settings/Settings buttons. Every tile does something the TV can really do.
@@ -162,9 +165,13 @@ measured graphics cost. Alignment correctness is not a frame-rate improvement.
 
 Files keeps filesystem reads in pure `FolderLoader`: requested/listed state,
 sorting/filtering and stale-result publication. It uses the existing serial
-worker shared with mutations; FilesActivity binds results and owns navigation.
-`Thumbnails` owns image sampling, the 6 MiB cache, binding lifetime and its
-worker. LOW still skips thumbnails. Clear/close invalidate in-flight delivery.
+worker shared with mutations; `FilesBrowser` binds results and owns navigation.
+`FilesActivity` keeps the lifecycle and the hooks used by more than one
+controller; `FilesWindow` owns the view tree, `FilesSidebar` the places list,
+`FilesMenus` the sheets, `FilesEdits` the mutations and jobs, `FilesKeys` the
+key routing and `FilesItemAdapter` the cells. `Thumbnails` owns image sampling,
+the 6 MiB cache, binding lifetime and its worker. LOW still skips thumbnails.
+Clear/close invalidate in-flight delivery.
 Shared file mutation safety remains in `FileOps`.
 
 ## Docs map

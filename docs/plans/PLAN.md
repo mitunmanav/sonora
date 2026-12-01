@@ -2118,3 +2118,170 @@ Owner asked to delete stale docs. Removed finished `.scratch/` efforts:
 stay. Raw evidence from the 2026-11-30 efforts and all `docs/` files stay.
 Older PLAN sections still link the removed paths; git history has them.
 `ARCHITECTURE.md` no longer names the removed folders. No code change.
+
+## 57. Session: launch helper, search typing note, spoken names (2026-11-30)
+
+The leanback-then-phone launch lookup was repeated in `AppEntry`,
+`PackageActions` and `RecentApps`; it now lives once in
+`AppEntry.launchIntent(pm, packageName)` and all four sites call it. The
+search screen now says a phone remote cannot type there and the on-screen
+keyboard works, since there is no text field for a phone keyboard to reach.
+TalkBack gained two names it was missing: the screen saver speaks "Screen
+Saver" (home and dream paths share the view) and the choice picker rows
+speak their option, with ", selected" on the ticked one. Every interactive
+control the audit named — tiles, Control Center tiles, both pills, the
+dock's search button — already had a description, so nothing changed there.
+`:app:testDebugUnitTest` 135/135, `:files-core:testDebugUnitTest` 55/55,
+`:app:assembleRelease` green. No device run.
+
+## 58. Session: HomeActivity split into Home* controllers (2026-11-30)
+
+Split the 2,121-line `HomeActivity` into nine package-private controllers at
+the package root: `HomeBackdrop` (wallpaper + glass bake), `HomeScreensaver`
+(idle watch + saver), `HomeOverlays` (Control Center, app switcher, search,
+choice/setup overlays), `HomeLayout` (view tree + metrics + `ChevronView`),
+`HomeScroll` (dock/grid ride, focus glass, row label), `HomeGrid` (app list,
+tiles, shelf, rows), `HomeAppActions` (launch + tile menu), `HomeArrange`
+(arrange mode) and `HomeInput` (key dispatch, D-pad walk, BACK, search key).
+The activity keeps the lifecycle callbacks and package-private hooks used by
+more than one controller (`overlayOpen`, `endEditing`, `openSearch`,
+`dispatchToSuper`, `goHome`, `gridMetrics`, `labelSpacePx`, `showChevron`,
+`restoreFocus`, `updateSuppressIdle`, `closeAppSwitcher`, `dismissChoice`).
+
+Moved bodies are verbatim except reference renames (`this` to `host`,
+`DOCK_RADIUS_DP` to `HomeActivity.DOCK_RADIUS_DP`, `super.dispatchKeyEvent` to
+the `dispatchToSuper` hook); a brace-matched diff against HEAD confirms it,
+and field/method accounting found one dropped override (`onNewIntent`), since
+restored. A few long lines picked up extra wrapping where `host.` prefixes
+pushed them past the width. `onDestroy` close order is unchanged
+(`backdrop.close()` still runs `wallpapers.close()` then
+`glassBaker.shutdownNow()`, then `appChanges.stop()`). No new deps, threads or
+bitmaps. `:app:testDebugUnitTest`, `:files-core:testDebugUnitTest`,
+`:app:assembleRelease`, `:app:assemblePerf` and
+`:app:assembleDebugAndroidTest` all pass offline.
+
+Open: the TV went offline ("no route to host") before the baseline dark+light
+home screenshots could be captured, so deploy, the native
+screens/apps/screensaver suites, the screenshot diff and the D-pad walk are
+unrun and pending the device returning.
+
+## 59. Session: FilesActivity split into Files* controllers (2026-11-30)
+
+Split the 1,469-line `FilesActivity` into seven package-private controllers in
+`com.mitun.files`: `FilesItemAdapter` (the list/grid cells), `FilesSidebar`
+(places + `SideRow`), `FilesWindow` (the view tree), `FilesBrowser` (which
+folder is open, loading, storage access), `FilesMenus` (item/sort menus, view
+and appearance, Quick Look, info, share), `FilesEdits` (new folder, rename,
+delete, clipboard, jobs) and `FilesKeys` (key routing + focus moves). The
+activity keeps the lifecycle, the serial `lister`, the shared prefs/state and
+package-private hooks used by more than one controller (`load`, `openEntry`,
+`backToItems`, `positionOf`, `showSelectedMenu`, `refocus`, `focusContent`,
+`focusToolbar`, `rtl`). The pure helpers `sameFile`, `pastedName` and
+`ellipsized` moved into `FileLogic` package-private — no public API added —
+with `FileLogicTest` covering them.
+
+Moved bodies are verbatim except reference renames (`this` to `host`,
+controller-qualified fields); a brace-matched diff against HEAD confirms it.
+Some lines re-wrapped where `host.` prefixes pushed them past the width, and
+`FilesSidebar.SideRow` is qualified where the type name crossed the class
+boundary. `onDestroy` close order is unchanged. No new deps, threads, bitmaps
+or executors. `:app:testDebugUnitTest` 135/135,
+`:files-core:testDebugUnitTest` 58/58, `:app:assembleRelease`,
+`:files:assembleRelease`, `:app:assemblePerf`, `:app:assembleDebugAndroidTest`
+all green offline.
+
+Open: the TV stayed unreachable ("no route to host"), so the bundled-Files
+baseline captures, deploy, after-captures and pixel diffs are unrun and
+pending the device returning.
+
+## 60. Session: review and verify the Home/Files splits on TV (2026-12-01)
+
+Owner asked whether the splits are clean, to install them and check the TV.
+Reviewed the uncommitted controllers, their callers, lifecycle, result guards,
+shared helpers and both Files hosts. Compared method bodies against HEAD with
+comments/whitespace and controller reference changes normalized: 100/102 Home
+bodies match; the two remaining changes construct/close HomeBackdrop, preserving
+wallpaper-loader then glass-worker then AppChanges close order. All 74 Files
+bodies are accounted for; 71 match directly and three change callback receivers.
+HomeActivity is 313 lines, FilesActivity 296. No split regression found. These
+remain cooperating controllers sharing Activity state, not independent modules.
+No production or test source changed in this session; no commit or push.
+
+Fresh WSL verification: reran all 135 app and 58 files-core JVM tests, with zero
+failures/errors/skips. Both release builds, launcher perf/debug and test APK
+builds pass; all 15 host script tests pass. Diff whitespace checked. The required
+review subagent model was unavailable, so review stayed in the current agent.
+
+The 2 GB Mi TV Stick was reachable. Its installed launcher and helper already
+matched the current perf/test APK hashes. Backed up both APKs locally, installed
+debug and ran apps (six checks), screensaver (nine), sound and offline Inputs:
+all report PASS with instrumentation result -1. Sound restores starting volume.
+Reinstalled the optimized perf build with scripts/deploy.sh and refreshed the
+already-present helper. Settings and user files retained; standalone Files was
+not installed or changed.
+
+Against the optimized APK, Home captures (18), Files/Share (30), wallpaper (10),
+transition (12) and corrupt-cache recovery pass. Both appearances are covered;
+transition also covers normal/reduced motion. Each completed capture group reports
+zero clipped-help/focus errors. Reviewed contact sheets. The saved earlier Files
+baseline/after pairs also compare: 20 pixel-identical Settings/Files pairs, five
+Home/Control Center pairs differ only inside clock text bounds. Those older pairs
+are supporting evidence, not a fresh old-version install in this session.
+
+Full audit and focused Tools capture both stopped when UiAutomation.takeScreenshot
+returned null, on Clock and Home Screen respectively. These are failed/incomplete
+capture runs, not a passing whole-app audit; root cause remains unproven. Guarded
+remote navigation independently opened Settings, Home Screen, Clock and
+Tools -> Files successfully and captured them using adb. Grid movement, return,
+Control Center and saver entry/Back also work. The existing saver-info capture
+sends Up, which wakes the saver; its name does not prove clock-overlay coverage.
+Destructive actions, a live HDMI switch, standalone runtime, long soak, physical
+1 GB hardware and new performance benchmarks were not checked.
+
+Pulled all 73 gallery exports (70 from completed groups and three partial Tools
+captures), then removed those exports with the app-scoped cleanup suite. Local
+logs/APK backups/captures/contact sheets are under the git-ignored
+app/build/split-verification-2026-12-01/. Appearance, mode, motion, Files view and
+volume restored by suites. Final package flags have no DEBUGGABLE/PROFILEABLE
+flag; Sonora Home has focus. Crash-buffer timestamps show no new Sonora crash
+during this run (older instrumentation failures predate it).
+
+## 61. Session: consolidate the local workspace into versions 1 and 1.1 (2026-12-01)
+
+Owner requested two branches and cleanup before further feature work, then
+explicitly limited the change to the local workspace. Renamed `master` to
+`main`, preserving the exact version 1 commit/tree at `b67189d`. Created
+`codex/v1.1` from that baseline and gathered all formerly uncommitted Java,
+tests, ownership docs and unfinished screen-review records there. Both apps
+now declare versionName 1.1 and versionCode 2. GitHub branches/default, CI,
+Pages and the installed TV remain unchanged.
+
+Inventory found one worktree, no stashes and five older local backup/setup
+branches. Every Android source/test blob on those branches already occurs in
+main's history. Their only source blobs outside that history are superseded
+benchmark/site revisions and a hard-coded TV address. The old EdgeCasesTest
+was deliberately retired earlier; its surviving AppEntry assertion already
+lives in AppEntryTest. Do not merge old snapshots over the newer loading,
+request-lifetime, permissions and file-operation fixes. Retire the five old
+local branches and local backup tags after saving their full histories.
+
+Recovery is outside the repository at
+`D:/Workspaces/backups/sonora-before-v1.1-20261201/`: verified `history.bundle`
+with all original refs, `workspace.tar` with tracked/untracked working files,
+original status/ref inventories and retired scratch material. Removed finished
+Home/Files split, organization, audio, blur and audit plans; retired obsolete
+history-rewrite instructions, the old screen-polish handoff and completed
+basic accessibility/phone-typing tickets. Replaced the broad old audit spec
+with its remaining product backlog. Preserved measured raw evidence and dated
+requirements. Fixed historical experiment links and the README's stale network
+claim. Local branch policy/recovery location live in DEVELOPMENT.md.
+
+Fresh WSL verification: 135 app and 58 files-core JVM tests, zero failures,
+errors or skips; both release builds and the debug Android test APK build
+pass after version changes. All 15 script tests pass. Current README/docs
+relative links resolve (append-only historical PLAN links excluded), diff
+whitespace passes, and all 134 pre-cleanup Java files match the recovery
+snapshot byte-for-byte. Version 1's commit/tree and GitHub configuration remain
+unchanged. No device commands, installs, new captures or performance claims.
+The expanded screen-review harness compiles but its outstanding capture groups
+and image review remain unfinished; its spec/progress records say so.

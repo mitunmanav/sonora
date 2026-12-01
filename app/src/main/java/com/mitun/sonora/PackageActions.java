@@ -75,8 +75,7 @@ public final class PackageActions {
                 }
                 // The state is read back: a launcher that still resolves
                 // means the device ignored the request.
-                if (pm.getLeanbackLaunchIntentForPackage(packageName) != null
-                        || pm.getLaunchIntentForPackage(packageName) != null) {
+                if (AppEntry.launchIntent(pm, packageName) != null) {
                     return new Result(false, "This device did not hide the app");
                 }
                 return new Result(true, "Hidden from the home screen");
@@ -101,10 +100,7 @@ public final class PackageActions {
                         PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
                         PackageManager.DONT_KILL_APP);
             }
-            Intent restored = pm.getLeanbackLaunchIntentForPackage(packageName);
-            if (restored == null) {
-                restored = pm.getLaunchIntentForPackage(packageName);
-            }
+            Intent restored = AppEntry.launchIntent(pm, packageName);
             if (restored != null || !isOff(pm, packageName, null)) {
                 return new Result(true, "Restored");
             }
@@ -294,10 +290,7 @@ public final class PackageActions {
         try {
             PackageManager pm = context.getPackageManager();
             // The TV entry comes first, the way the grid launches the app.
-            Intent intent = pm.getLeanbackLaunchIntentForPackage(packageName);
-            if (intent == null) {
-                intent = pm.getLaunchIntentForPackage(packageName);
-            }
+            Intent intent = AppEntry.launchIntent(pm, packageName);
             if (intent == null) {
                 return new Result(false, "This app cannot be started");
             }
