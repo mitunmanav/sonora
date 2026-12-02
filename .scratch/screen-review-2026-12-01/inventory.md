@@ -1,5 +1,9 @@
 # Sonora screen-capture inventory — 2026-12-01
 
+Current offline reconciliation: [2026-12-02 report](screen-review.md),
+[image ledger](captures.csv) and [coverage gaps](coverage-gaps.csv). The tables
+below are historical and must not override those reviewed results.
+
 Historical task-1 snapshot. Later corrections and remaining groups are in
 [progress.md](progress.md); follow [plan.md](plan.md) for resumption. This table
 does not imply its original gaps are all still current or newly verified.

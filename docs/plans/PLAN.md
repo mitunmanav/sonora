@@ -2436,3 +2436,28 @@ checklist/style lines retained, skill frontmatter unchanged and target resolved.
 Current local links/anchors and whitespace checked before commit. No executable
 source changes, builds, app/script tests or device work. One local reversible
 documentation commit; append-only earlier session entries left intact.
+
+## 70. Session: review saved screen captures offline (2026-12-02)
+
+Owner has no physical TV and authorized review of existing captures only.
+Inspected 266 distinct nonempty PNG contents across two saved capture folders:
+479 PNG files, 478 nonempty, 212 additional identical copies and one zero-byte
+invalid file. Opened each distinct image individually; first 18 at original
+size, remaining images as separate 960 x 540 review copies. Preserved originals.
+Added captures.csv with hashes/aliases/log links, coverage-gaps.csv and ranked
+screen-review.md; generated a local ignored gallery. Three product findings:
+light wallpaper-overlay contrast, Files input buttons behind the keyboard,
+and white app labels on the light full-grid surface. No production fixes.
+
+Reconciled later saved Settings/Home group logs (34/24 captures, code -1).
+Files extended group failed at Share, code 0; ten completed labels lack named
+local exports. App-detail transition overlap and absent visible focus remain
+evidence gaps, not diagnosed persistent production defects. Updated current
+resume links, work map and screenshot requirement; historical reports retained.
+
+Verification: original-file hashes/copy counts, ledger/gallery references,
+local documentation links and whitespace. No app tests/builds, new captures,
+TV access, installation, preferences or file mutations on a device. Full
+screen review, missing runtime/hardware checks and all fixes remain open.
+Documentation has no runtime/stored-data dependency; reverting it cannot undo
+any historical device action. Original evidence remains local and ignored.

@@ -3,6 +3,11 @@
 Spec: [screen review](spec.md). Resume state: [progress](progress.md).
 No step runs as part of the workspace-cleanup pass.
 
+2026-12-02 offline pass completed the saved-image portion of steps 1 and 5:
+see [report](screen-review.md), [ledger](captures.csv) and
+[coverage gaps](coverage-gaps.csv). Owner has no TV; remaining capture/runtime
+steps are unrun. Use reconciled evidence before scheduling any rerun.
+
 1. Establish current device/build/controller state. Inspect existing logs/images
    and reconcile their actual paths with the inventory. Reuse only evidence that
    still exists and matches the claimed build/state; do not rerun passing groups

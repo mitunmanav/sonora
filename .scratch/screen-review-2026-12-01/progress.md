@@ -1,5 +1,24 @@
 # Screen review resume state
 
+## Offline review — 2026-12-02
+
+Owner has no physical TV available. [Offline report](screen-review.md),
+[image ledger](captures.csv) and [coverage gaps](coverage-gaps.csv) are the
+current resume point. Reviewed all 266 distinct nonempty PNG contents from 479
+saved files (212 additional identical copies; one zero-byte file excluded).
+Three ranked visual findings: light wallpaper-overlay contrast, Files keyboard
+occlusion of input buttons, and light full-grid app-label contrast. No fixes.
+
+Later saved logs extend the older handoff: settings-ext reports 34 captures,
+home-ext 24, both code -1. Files-ext fails at dark-files-share-route, code 0;
+ten earlier completed labels have no matching named saved export. Full review
+remains incomplete. App-detail transitions and absent visible focus cannot be
+accepted as settled layout/focus proof. No fresh tests, builds, captures, device
+actions or restoration claims. Gallery and original images remain ignored local
+build artifacts. Missing states need future Android-runtime/device evidence.
+
+## Previous handoff — historical
+
 Snapshot cleaned on 2026-12-01; no new captures or device checks in this cleanup.
 This file records the last handoff, not a running agent or current TV controller.
 Follow [spec](spec.md), [plan](plan.md), [inventory](inventory.md) and

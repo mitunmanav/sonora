@@ -7,7 +7,7 @@ Use the [v1.1 work map](../docs/plans/V1.1.md) for the whole feature inventory.
 | Effort | Remaining work | State / resume point |
 |---|---|---|
 | [Product backlog](audit-2026-11-27/spec.md) | Seven proposed additions: signing, native inputs, folders, layout backup, translations, app lock, Share QR | Six `needs-triage`; signing `ready-for-human`. Original numbers retained. |
-| [Screen review](screen-review-2026-12-01/spec.md) | Remaining capture groups, complete image ledger and image-based findings | `ready-for-agent` within its review-only scope; read current plan/progress first. |
+| [Screen review](screen-review-2026-12-01/spec.md) | Saved-image review complete; missing captures/runtime checks remain; three ranked visual findings | [Offline report](screen-review-2026-12-01/screen-review.md) and current progress own the resume point. No physical TV available. |
 | [Release benchmark](release-benchmark/spec.md) | Full loaded/default release blocks and missing hardware evidence | One open ticket, `02-release-workloads.md`; runner implementation is already done. |
 | [HDMI sleep investigation](efficiency-2026-11-28/spec.md) | Identify the HDMI event if the sleep problem repeats | `needs-info`; no confirmed launcher defect. |
 
