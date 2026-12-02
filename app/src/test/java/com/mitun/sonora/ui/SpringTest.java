@@ -97,6 +97,30 @@ public class SpringTest {
     }
 
     @Test
+    public void finalFrameSnapsToTheExactTargetBeforePublication() {
+        Spring spring = new Spring(0f);
+        spring.setTarget(100f, 1f, 0.4f);
+        for (int frames = 0; frames < 180; frames++) {
+            if (spring.advanceFrame(FRAME)) {
+                assertEquals(100f, spring.value(), 0f);
+                assertEquals(0f, spring.velocity(), 0f);
+                return;
+            }
+        }
+        throw new AssertionError("The spring did not settle");
+    }
+
+    @Test
+    public void aBackwardsFrameCannotFreezeLaterFrames() {
+        Spring spring = new Spring(0f);
+        spring.setTarget(100f, 1f, 0.4f);
+        spring.step(Float.NEGATIVE_INFINITY);
+        spring.step(FRAME);
+
+        assertTrue("the spring did not recover", spring.value() > 0f);
+    }
+
+    @Test
     public void aLongStallDoesNotExplode() {
         Spring spring = new Spring(0f);
         spring.setTarget(100f, 1f, 0.4f);

@@ -23,9 +23,8 @@ public class GridTest {
     public void every16by9ScreenGetsTheSameTvOSColumnCount() {
         // tvOS proportions are scale-invariant: a 16:9 screen always shows six
         // icons whatever its resolution or density.
-        int expected = Grid.compute(960).columns;
         for (int width : new int[]{853, 960, 1280, 1920}) {
-            assertEquals("width " + width, expected, Grid.compute(width).columns);
+            assertEquals("width " + width, 6, Grid.compute(width).columns);
         }
     }
 
@@ -91,9 +90,9 @@ public class GridTest {
     @Test
     public void aStoredColumnCountOverridesTheAutomaticOne() {
         Grid.Metrics auto = Grid.compute(960);
-        Grid.Metrics fixed = Grid.resolve(960, auto.columns);
-        assertEquals(auto.columns, fixed.columns);
-        assertEquals(auto.tileWidthDp, fixed.tileWidthDp);
+        Grid.Metrics fixed = Grid.resolve(960, 4);
+        assertEquals(4, fixed.columns);
+        assertTrue("fewer columns must produce wider tiles", fixed.tileWidthDp > auto.tileWidthDp);
     }
 
     @Test

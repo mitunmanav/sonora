@@ -11,15 +11,12 @@ import android.view.View;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /** Which folder is open, loading and showing it, and getting storage access. */
 final class FilesBrowser {
     private final FilesActivity host;
-    /** The item that was selected in each folder, so going back lands where you left. */
-    final Map<String, String> lastSelected = new HashMap<>();
+    final FolderSelections selections = new FolderSelections();
     Places.Place place;
     File folder;
     List<FileLogic.Entry> entries = new ArrayList<>();
@@ -64,7 +61,7 @@ final class FilesBrowser {
     void rememberSelection() {
         Object selected = host.window.itemsView.getSelectedItem();
         if (selected instanceof FileLogic.Entry) {
-            lastSelected.put(folder.getPath(), ((FileLogic.Entry) selected).name);
+            selections.remember(folder, ((FileLogic.Entry) selected).name);
         }
     }
 
@@ -106,16 +103,8 @@ final class FilesBrowser {
         } else {
             host.window.message.setVisibility(View.GONE);
             host.window.itemsView.setVisibility(View.VISIBLE);
-            String wanted = result.select != null ? result.select
-                    : lastSelected.get(result.folder.getPath());
-            int position = 0;
-            for (int i = 0; wanted != null && i < list.size(); i++) {
-                if (wanted.equals(list.get(i).name)) {
-                    position = i;
-                    break;
-                }
-            }
-            host.window.itemsView.setSelection(position);
+            host.window.itemsView.setSelection(
+                    selections.position(result.folder, result.select, list));
         }
         if (hadFocus && list.isEmpty()) {
             host.focusToolbar();

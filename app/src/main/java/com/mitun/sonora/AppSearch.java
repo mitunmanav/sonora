@@ -3,6 +3,7 @@ package com.mitun.sonora;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * Finds the apps that match what the user typed.
@@ -11,52 +12,86 @@ import java.util.Locale;
  * asks the network what an app is called.
  */
 public final class AppSearch {
+    private static final Pattern MARKS = Pattern.compile("\\p{M}+");
+
     private AppSearch() {
     }
 
-    /**
-     * The apps that match the query, best match first.
-     *
-     * Four passes, in the order a person would guess them: the name starts
-     * with what was typed, the initials of the name do ("yt" finds YouTube),
-     * a word in the name starts with it, or the name contains it.
-     *
-     * An empty query returns everything: the search screen is also the
-     * quickest way to see everything there is.
-     */
     public static List<AppEntry> filter(List<AppEntry> apps, String query) {
-        List<AppEntry> out = new ArrayList<>();
-        if (apps == null) {
-            return out;
+        return index(apps).filter(query);
+    }
+
+    /** The overlay keeps one snapshot for its lifetime, never a global cache. */
+    public static Index index(List<AppEntry> apps) {
+        return new Index(apps);
+    }
+
+    public static final class Index {
+        private final List<AppEntry> apps = new ArrayList<>();
+        private List<IndexedApp> indexed;
+
+        private Index(List<AppEntry> source) {
+            if (source != null) {
+                for (AppEntry app : source) {
+                    if (app != null) {
+                        apps.add(app);
+                    }
+                }
+            }
         }
-        String needle = fold(query == null ? "" : query.trim());
-        if (needle.isEmpty()) {
-            out.addAll(apps);
+
+        /** Prefix, initials, word prefix, then substring. Preserve order within each tier. */
+        public List<AppEntry> filter(String query) {
+            String needle = fold(query == null ? "" : query.trim());
+            if (needle.isEmpty()) {
+                return new ArrayList<>(apps);
+            }
+
+            List<AppEntry> out = new ArrayList<>();
+            List<AppEntry> initials = new ArrayList<>();
+            List<AppEntry> words = new ArrayList<>();
+            List<AppEntry> contains = new ArrayList<>();
+            for (IndexedApp candidate : indexedApps()) {
+                if (candidate.label.startsWith(needle)) {
+                    out.add(candidate.app);
+                } else if (candidate.initials.startsWith(needle)) {
+                    initials.add(candidate.app);
+                } else if (wordStartsWith(candidate.label, needle)) {
+                    words.add(candidate.app);
+                } else if (candidate.label.contains(needle)) {
+                    contains.add(candidate.app);
+                }
+            }
+            out.addAll(initials);
+            out.addAll(words);
+            out.addAll(contains);
             return out;
         }
 
-        List<AppEntry> initials = new ArrayList<>();
-        List<AppEntry> words = new ArrayList<>();
-        List<AppEntry> contains = new ArrayList<>();
-        for (AppEntry entry : apps) {
-            if (entry == null || entry.label == null) {
-                continue;
+        private List<IndexedApp> indexedApps() {
+            if (indexed == null) {
+                // A blank search never has to normalize every app on open.
+                indexed = new ArrayList<>();
+                for (AppEntry app : apps) {
+                    if (app.label != null) {
+                        indexed.add(new IndexedApp(app));
+                    }
+                }
             }
-            String label = fold(entry.label);
-            if (label.startsWith(needle)) {
-                out.add(entry);
-            } else if (fold(initials(entry.label)).startsWith(needle)) {
-                initials.add(entry);
-            } else if (wordStartsWith(label, needle)) {
-                words.add(entry);
-            } else if (label.contains(needle)) {
-                contains.add(entry);
-            }
+            return indexed;
         }
-        out.addAll(initials);
-        out.addAll(words);
-        out.addAll(contains);
-        return out;
+    }
+
+    private static final class IndexedApp {
+        final AppEntry app;
+        final String label;
+        final String initials;
+
+        IndexedApp(AppEntry app) {
+            this.app = app;
+            label = fold(app.label);
+            initials = fold(initials(app.label));
+        }
     }
 
     /**
@@ -86,8 +121,8 @@ public final class AppSearch {
      * query and the name go through it.
      */
     static String fold(String text) {
-        String plain = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "");
+        String decomposed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD);
+        String plain = MARKS.matcher(decomposed).replaceAll("");
         return plain.toLowerCase(Locale.ROOT);
     }
 
@@ -95,8 +130,7 @@ public final class AppSearch {
     private static boolean wordStartsWith(String label, String needle) {
         int index = label.indexOf(needle);
         while (index > 0) {
-            char before = label.charAt(index - 1);
-            if (before == ' ' || before == '-' || before == '(' || before == '&' || before == '.') {
+            if (!Character.isLetterOrDigit(label.codePointBefore(index))) {
                 return true;
             }
             index = label.indexOf(needle, index + 1);

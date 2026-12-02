@@ -80,6 +80,9 @@ public final class Spring {
             accumulator = 0f;
             return;
         }
+        if (dt <= 0f) {
+            return;
+        }
         if (dt > 0.1f) {
             // A long stall must not turn into a huge step.
             dt = 0.1f;
@@ -91,6 +94,20 @@ public final class Spring {
             velocity += acceleration * STEP;
             value += velocity * STEP;
         }
+    }
+
+    /** Produces the single value to publish this frame, snapping before publication. */
+    boolean advanceFrame(float dt) {
+        step(dt);
+        if (!atRest()) {
+            return false;
+        }
+        if (!Float.isNaN(target) && !Float.isInfinite(target)) {
+            value = target;
+        }
+        velocity = 0f;
+        accumulator = 0f;
+        return true;
     }
 
     /**

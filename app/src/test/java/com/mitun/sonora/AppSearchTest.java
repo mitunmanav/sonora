@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -74,6 +75,25 @@ public class AppSearchTest {
     public void aNullListIsNotAFailure() {
         assertTrue(AppSearch.filter(null, "net").isEmpty());
         assertTrue(AppSearch.filter(Collections.emptyList(), "net").isEmpty());
+    }
+
+    @Test
+    public void punctuationStartsAWordWithoutPromotingAnInteriorMatch() {
+        AppEntry interior = app("com.interior", "MySupernet");
+        AppEntry word = app("com.word", "Movies/Netflix");
+        AppEntry prefix = app("com.prefix", "Netflix");
+        assertEquals(Arrays.asList(prefix, word, interior),
+                AppSearch.filter(Arrays.asList(interior, word, prefix), "net"));
+    }
+
+    @Test
+    public void indexKeepsOneSnapshotAndBlankQueriesNeverReturnNullRows() {
+        List<AppEntry> source = new ArrayList<>(Arrays.asList(APPS.get(0), null, APPS.get(1)));
+        AppSearch.Index index = AppSearch.index(source);
+        source.clear();
+        assertEquals(Arrays.asList(APPS.get(0), APPS.get(1)), index.filter(""));
+        assertEquals(Collections.singletonList(APPS.get(1)), index.filter("yt"));
+        assertEquals(Collections.singletonList(APPS.get(0)), index.filter("net"));
     }
 
     @Test

@@ -2708,3 +2708,51 @@ native UI, standalone build and release safety remain open in the effort.
 Skill setup has no runtime/data dependency. The companion bridge and phone
 source are one feature; removal must reach the routes, provider and consumers
 listed in its effort. Source rollback cannot undo device mutations.
+
+## 81. Session: Home focus and verification phases
+
+Moved the Home grid/shelf focus rules into `HomeFocus`; `HomeInput`
+retains Android event routing and applies focus. Strengthened the stored
+column test and added shelf, empty-grid, RTL and edge cases. Deliberately
+breaking the shelf key and ignoring the saved column count each caused the
+relevant tests to fail. No change to preferences, UI design or dependencies.
+
+Added the feature and test templates and a host-only quick/medium/full
+runner. `python3 scripts/verify.py full` passed with JDK 17: 147 launcher
+JVM tests, 58 Files JVM tests and 22 Python tests; both release APKs and the
+launcher instrumentation APK built. No phone project test, device test,
+deployment or runtime performance claim. Revert the focus adapter, policy
+and related tests together; no data migration is needed.
+
+## 82. Session: bounded Files selection and one spring write per frame
+
+Files keeps selection history in FolderSelections, bounded to 64 folders.
+The existing saved-state map key is unchanged; restore validates the entries
+before loading the folder. No change to storage access, file reads or writes.
+
+Motion publishes one value per track per frame, including the final frame.
+Spring snaps before publication and ignores backwards elapsed time. This
+reduces a redundant write; it does not establish smoother rendering on a TV.
+
+Host full verification passed: 149 launcher JVM tests, 62 Files JVM tests,
+22 Python tests, both release APKs and the launcher test APK. Removing the
+selection cap or the backwards-time guard failed its corresponding test.
+No TV, phone or emulator work. The launcher comparison prioritizes local
+layout backup, then Home folders; neither was implemented here.
+
+## 83. Session: search snapshots and companion layout edges
+
+The TV search panel owns a lazy label index for its app snapshot. It still
+works offline and retains ranking tiers; punctuation marks a word boundary
+and null entries cannot become result cards. No change to focus restoration.
+
+The phone layout draft owns its edit rules and saved fields. Only apps in
+the current inventory are editable. On save, preferences for unavailable
+apps remain available for a future reinstall. The launcher bridge, wire
+format, package administration and phone build boundary are unchanged.
+
+Host gates passed: 151 launcher and 62 Files JVM tests, 22 host-script tests,
+and both release APKs and the launcher test APK. The companion independently
+passed 12 JVM tests and built its release/test APKs. Reversing the punctuation
+and unavailable-app changes failed their corresponding regressions. No
+device use, pairing, deployment or measured TV speed claim.

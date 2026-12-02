@@ -9,7 +9,6 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.text.DateFormat;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -115,11 +114,14 @@ public class FilesActivity extends Activity {
             state.putString("clipboard", edits.clipboard.getAbsolutePath());
             state.putBoolean("move", edits.clipboardMove);
         }
-        state.putSerializable("last", new HashMap<>(browser.lastSelected));
+        state.putSerializable("last", browser.selections.snapshot());
     }
 
-    @SuppressWarnings("unchecked")
     private void restore(Bundle state) {
+        Object last = state.getSerializable("last");
+        if (last instanceof Map) {
+            browser.selections.restore((Map<?, ?>) last);
+        }
         String at = state.getString("place");
         if (at != null) {
             for (Places.Place candidate : sidebar.places) {
@@ -135,10 +137,6 @@ public class FilesActivity extends Activity {
         String held = state.getString("clipboard");
         if (held != null) {
             edits.setClipboard(new File(held), state.getBoolean("move"));
-        }
-        Object last = state.getSerializable("last");
-        if (last instanceof Map) {
-            browser.lastSelected.putAll((Map<String, String>) last);
         }
     }
 

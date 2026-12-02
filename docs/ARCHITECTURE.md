@@ -30,6 +30,8 @@ resolution. Neither project includes the other or shares runtime libraries.
   bottom dock into a full-screen scroll, one scroll value driving dock,
   rows, wallpaper and glass together. The activity keeps the lifecycle and
   small hooks used by more than one controller; each controller owns its part.
+  `HomeInput` bridges Android key events and focus; `HomeFocus` owns the
+  grid/shelf navigation decisions and delegates tile math to `Grid`.
 - **Control Center** (`ui/ControlCenter`): tvOS 26 panel — large Screen
   Saver tile, Wi-Fi/Bluetooth/Sound/Display/Inputs pills, round Search/Apps/Quick
   settings/Settings buttons. Every tile does something the TV can really do.

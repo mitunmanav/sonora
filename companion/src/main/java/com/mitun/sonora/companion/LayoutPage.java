@@ -25,7 +25,7 @@ final class LayoutPage {
         refresh(host,list,draft,labels);
         PhoneUi.button(page,"Save layout",() -> {
             JSONObject patch=new JSONObject();
-            try { patch.put("order",LayoutDraft.lines(draft.order)).put("favourites",LayoutDraft.lines(draft.favourites)).put("hidden",new JSONArray(draft.hidden)); }
+            try { patch.put("order",draft.savedOrder()).put("favourites",draft.savedFavourites()).put("hidden",new JSONArray(draft.savedHidden())); }
             catch(JSONException e) { host.message("Could not prepare layout"); return; }
             host.work("Saving layout…",() -> new SonoraClient(host.requireAdb()).save(snapshot,patch),r -> { SettingsPage.show(host); host.message("Layout saved"); });
         });
@@ -33,11 +33,11 @@ final class LayoutPage {
     }
     private static void refresh(MainActivity host,ListView list,LayoutDraft draft,Map<String,String> labels) {
         List<String> rows=draft.rows(); List<String> text=new ArrayList<>();
-        for(String pkg:rows) text.add((labels.containsKey(pkg)?labels.get(pkg):pkg)+(draft.favourites.contains(pkg)?" · Favourite":"")+(draft.hidden.contains(pkg)?" · Hidden":""));
+        for(String pkg:rows) text.add((labels.containsKey(pkg)?labels.get(pkg):pkg)+(draft.isFavourite(pkg)?" · Favourite":"")+(draft.isHidden(pkg)?" · Hidden":""));
         list.setAdapter(new ArrayAdapter<>(host,android.R.layout.simple_list_item_1,text));
         list.setOnItemClickListener((parent,view,position,id) -> {
             String pkg=rows.get(position);
-            new AlertDialog.Builder(host).setTitle(labels.containsKey(pkg)?labels.get(pkg):pkg).setItems(new String[]{"Move up","Move down",draft.favourites.contains(pkg)?"Remove favourite":"Make favourite",draft.hidden.contains(pkg)?"Show in Sonora":"Hide from Sonora"},(dialog,choice) -> {
+            new AlertDialog.Builder(host).setTitle(labels.containsKey(pkg)?labels.get(pkg):pkg).setItems(new String[]{"Move up","Move down",draft.isFavourite(pkg)?"Remove favourite":"Make favourite",draft.isHidden(pkg)?"Show in Sonora":"Hide from Sonora"},(dialog,choice) -> {
                 if(choice<2) draft.move(pkg,choice==0?-1:1); else if(choice==2) draft.favourite(pkg); else draft.hide(pkg);
                 refresh(host,list,draft,labels);
             }).setNegativeButton("Cancel",null).show();

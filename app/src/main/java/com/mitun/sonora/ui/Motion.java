@@ -97,10 +97,7 @@ public final class Motion {
                 if (track == null) {
                     continue;
                 }
-                track.spring.step(dt);
-                track.property.set(track.spring.value());
-                if (track.spring.atRest()) {
-                    track.property.set(track.spring.target());
+                if (track.spring.advanceFrame(dt)) {
                     tracks[i] = null;
                     Runnable callback = track.onSettled;
                     track.onSettled = null;
@@ -113,11 +110,11 @@ public final class Motion {
                 } else {
                     busy = true;
                 }
+                track.property.set(track.spring.value());
             }
             if (!busy) {
-                // A settle callback may have aimed a new spring at this view;
-                // those tracks arrived after the scan above, so look again
-                // before the clock stops.
+                // A property setter can start new work for a slot we already
+                // visited, so check before stopping the clock.
                 for (int i = 0; i < tracks.length; i++) {
                     if (tracks[i] != null) {
                         busy = true;

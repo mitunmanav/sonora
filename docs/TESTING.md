@@ -62,6 +62,31 @@ coverage-percentage or layer-ratio target replaces behavior coverage.
   runs require expected PASS results and no FAIL/crash/unknown-suite result;
   an adb command's successful exit alone is not test success.
 
+## Verification phases
+
+Use the [test template](templates/TEST.md) when adding or revising a contract.
+Run from a configured JDK 17 and Android SDK environment for Java and APK checks.
+The host runner never contacts a device.
+
+| Phase | When | What runs |
+|---|---|---|
+| Quick | While editing one contract | One named JVM class or one Python test file. |
+| Medium | Before handing back edits spanning features or shared tests | All root launcher/Files JVM tests plus host script tests. |
+| Full | Release candidates and shared production refactors | Medium plus both release APK builds and launcher instrumentation APK compilation. Release sign-off also needs relevant native runs on authorized hardware and any performance measurements the change claims. |
+
+```sh
+python3 scripts/verify.py quick app com.mitun.sonora.HomeFocusTest
+python3 scripts/verify.py quick files-core com.mitun.files.FolderLoaderTest
+python3 scripts/verify.py quick scripts test_startup.py
+python3 scripts/verify.py medium
+python3 scripts/verify.py full
+```
+
+Match the phase to changed behavior using the completion table below. A green
+full **host** run isn't a green native run. Keep unknown or unavailable
+hardware checks open. The independent phone app has its own gates below;
+the runner does not build or test it.
+
 ## Verification and evidence
 
 For sources and examples behind the testing rules, read
@@ -113,21 +138,18 @@ on-device measuring, not what CI runs.
 
 The root build and CI cover launcher/Files only. `companion/` has its own
 settings, wrapper and dependency repositories; root `:companion:*` tasks no
-longer exist. From the repository root in WSL/JDK 17, future commands are:
+longer exist. Run these host checks from the independent project with JDK 17:
 
 ```bash
 cd companion
 bash ./gradlew testDebugUnitTest
-bash ./gradlew assembleRelease
-bash ./gradlew assembleDebug assembleDebugAndroidTest lintDebug
+bash ./gradlew assembleRelease assembleDebugAndroidTest
+bash ./gradlew lintDebug
 ```
 
-These are documented commands, not results from the separated build.
 SDK configuration is local to this project (`companion/local.properties`,
-ignored, or the WSL SDK environment). Native compilation alone proves no
-pairing, administration, file safety or TV interoperability.
-
-Owner stopped app testing and all phone/TV/emulator use on 2026-12-02.
-Do not execute these checks until the owner resumes that work. Read the
-[companion effort](../.scratch/phone-companion/spec.md) for historical evidence,
-lint limits and remaining release gates. Local file/diff/link checks remain allowed.
+ignored, or the SDK environment). The native test APK is a compile check,
+not proof of pairing, administration, file safety or TV interoperability.
+The phone, TV and emulator stay off until the owner authorizes device runs.
+See the [companion effort](../.scratch/phone-companion/spec.md) for historical
+evidence and release gates.

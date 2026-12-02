@@ -50,7 +50,7 @@ public final class SearchOverlay extends FrameLayout {
     private final ScrollView scroller;
     private final LinearLayout results;
     private final Listener listener;
-    private final List<AppEntry> apps;
+    private final AppSearch.Index search;
     private final List<ResultCard> cards = new ArrayList<>();
     private final int cardWidth;
     private final int cardHeight;
@@ -65,7 +65,7 @@ public final class SearchOverlay extends FrameLayout {
     public SearchOverlay(Context context, List<AppEntry> apps, int cardWidth, int cardHeight,
                          int gap, int columns, int marginPx, Bitmap blurred, Listener listener) {
         super(context);
-        this.apps = apps;
+        this.search = AppSearch.index(apps);
         this.listener = listener;
         this.cardWidth = cardWidth;
         this.cardHeight = cardHeight;
@@ -234,7 +234,7 @@ public final class SearchOverlay extends FrameLayout {
         queryView.setText(query.isEmpty() ? "Search apps" : query);
         queryView.setTextColor(query.isEmpty() ? Theme.inkTertiary() : Theme.ink());
 
-        List<AppEntry> matches = AppSearch.filter(apps, query);
+        List<AppEntry> matches = search.filter(query);
         int focusedIndex = focusedCard();
         AppEntry focusedEntry = focusedIndex >= 0 ? cards.get(focusedIndex).entry() : null;
         String focusedName = focusedEntry == null ? null : focusedEntry.packageName;

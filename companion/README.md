@@ -31,8 +31,8 @@ Leaving the phone app disconnects, including opening a document picker; reconnec
 explicitly to send the selected file. No automatic replay of actions.
 
 These instructions describe source behavior. Real TV pairing and operations
-have not been verified. Owner stopped testing/device use on 2026-12-02; leave
-the existing phone installation untouched. See the
+have not been verified in the independent build. Device testing remains
+paused; leave the existing phone installation untouched. See the
 [current effort and evidence](../.scratch/phone-companion/spec.md).
 
 ## Build
@@ -49,10 +49,10 @@ bash ./gradlew assembleRelease
 ```
 
 Outputs belong under `companion/build/outputs/apk/`. Release signing needs owner
-setup; this project supplies no release signing configuration. Existing files in
-`build/` are historical module-build outputs and do not verify the separated
-project. No Gradle command was run for this separation. Testing commands and the
-current execution stop live in [Testing](../docs/TESTING.md#independent-phone-project).
+setup; this project supplies no release signing configuration. Use fresh
+outputs from the independent build, not artifacts from the former root module.
+See [Testing](../docs/TESTING.md#independent-phone-project) for host commands
+and device limits.
 
 ## Ownership
 
@@ -68,7 +68,7 @@ Java sources are under `src/main/java/com/mitun/sonora/companion/`.
 | `AdbClient`, `ConnectionTunnel`, `Identity`, `Endpoint` | Pair/connect, deadlines/cancellation, bounded forwarding and receive cap, encrypted no-backup identity, numeric LAN endpoint validation. |
 | `Commands`, `TvApps` | Fixed validated commands, protected packages, APK administration, state readback and local outcomes. |
 | `AdbSync`, `TvFiles` | Accessible shared-storage browsing, streamed temporary uploads, bounded downloads and regular-file actions. Folder mutations remain incomplete. |
-| `SonoraClient`, `LayoutDraft` | Shell content-provider calls, explicit server errors, configuration revision/conflict handling and draft layout rules. |
+| `SonoraClient`, `LayoutDraft` | Shell content-provider calls, explicit server errors, configuration revision/conflict handling and draft layout rules. The editor shows only available apps and preserves unavailable apps’ saved preferences. |
 | `History` | At most 100 phone-local outcomes; no PINs, paths or cookies. |
 
 Keep worker state, cancellation and publication guards with the feature.

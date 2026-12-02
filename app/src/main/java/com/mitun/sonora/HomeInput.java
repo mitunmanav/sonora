@@ -95,64 +95,50 @@ final class HomeInput {
      * before they are turned into a grid position.
      */
     int dpadKey(int key) {
-        if (host.getResources().getConfiguration().getLayoutDirection()
-                != View.LAYOUT_DIRECTION_RTL) {
-            return key;
-        }
-        switch (key) {
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-                return KeyEvent.KEYCODE_DPAD_RIGHT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                return KeyEvent.KEYCODE_DPAD_LEFT;
-            default:
-                return key;
-        }
+        return HomeFocus.horizontalKey(key, isMirrored());
     }
 
-    /**
-     * Moves the focus the way tvOS does: along the row, then between the
-     * rows, with the clock above the first one.
-     *
-     * @return true when the grid handled the key. False means something else
-     *         has the focus and the key belongs to it.
-     */
+    private boolean isMirrored() {
+        return host.getResources().getConfiguration().getLayoutDirection()
+                == View.LAYOUT_DIRECTION_RTL;
+    }
+
+    /** Routes D-pad input owned by Home; foreground overlays get their own keys. */
     boolean moveFocus(int key) {
-        // The grid belongs to whatever covers it: while an overlay or the
-        // saver holds the screen (even mid-fade), the arrows are theirs.
         if (host.overlayOpen() || host.saver.screensaver != null) {
             return false;
         }
         View focused = host.getCurrentFocus();
+        int count = host.grid.tiles.size();
+        int target;
         if (focused == host.searchPill) {
-            // The search pill is the one stop on the shelf: DOWN goes back to
-            // the grid, UP opens Control Center. OK is the pill's own click.
-            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                if (!host.grid.tiles.isEmpty()) {
-                    host.grid.tiles.get(0).requestFocus();
-                }
-            } else if (key == KeyEvent.KEYCODE_DPAD_UP) {
-                host.overlays.openControlCenter();
-            }
-            return true;
-        }
-        if (focused instanceof AppTileView) {
+            target = HomeFocus.target(HomeFocus.SEARCH_PILL, 0, count, key, false);
+        } else if (focused instanceof AppTileView) {
             int index = host.grid.tiles.indexOf(focused);
             if (index < 0) {
                 return false;
             }
-            int columns = host.gridMetrics().columns;
-            int row = index / columns;
-            int target = Grid.moveTarget(index, columns, host.grid.tiles.size(), dpadKey(key));
-            if (target >= 0) {
-                host.grid.tiles.get(target).requestFocus();
-            } else if (key == KeyEvent.KEYCODE_DPAD_UP && row == 0) {
-                // UP from the first row lands on the search pill; UP again
-                // opens Control Center.
-                host.searchPill.requestFocus();
-            }
-            return true;
+            target = HomeFocus.target(index, host.gridMetrics().columns, count, key, isMirrored());
+        } else {
+            return false;
         }
-        return false;
+
+        switch (target) {
+            case HomeFocus.PASS:
+                return false;
+            case HomeFocus.CONTROL_CENTER:
+                host.overlays.openControlCenter();
+                break;
+            case HomeFocus.SEARCH_PILL:
+                host.searchPill.requestFocus();
+                break;
+            case HomeFocus.STAY:
+                break;
+            default:
+                host.grid.tiles.get(target).requestFocus();
+                break;
+        }
+        return true;
     }
 
     /** Handles BACK. Returns true when something consumed it. */

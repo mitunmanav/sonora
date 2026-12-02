@@ -26,6 +26,12 @@ public final class Grid {
     /** Gutter between icons, as a fraction of the screen width. */
     public static final float GAP_RATIO = 0.0255f;
 
+    // Android KeyEvent values; named here to keep navigation rules JVM-only.
+    static final int UP = 19;
+    static final int DOWN = 20;
+    static final int LEFT = 21;
+    static final int RIGHT = 22;
+
     public static final int MIN_COLUMNS = 4;
     public static final int MAX_COLUMNS = 8;
     /** Below this icon width the labels stop being readable, so drop a column. */
@@ -91,25 +97,23 @@ public final class Grid {
         if (index < 0 || columns < 1 || index >= count) {
             return -1;
         }
-        // KeyEvent key codes, kept as numbers so this class stays Android-free.
-        // 21 LEFT, 22 RIGHT, 19 UP, 20 DOWN.
         int row = index / columns;
         int column = index % columns;
         switch (keyCode) {
-            case 21:
+            case LEFT:
                 if (column > 0) {
                     return index - 1;
                 }
                 return row > 0 ? Math.min(row * columns - 1, count - 1) : -1;
-            case 22:
+            case RIGHT:
                 if (column + 1 < columns && index + 1 < count) {
                     return index + 1;
                 }
                 int nextRow = (row + 1) * columns;
                 return nextRow < count ? nextRow : -1;
-            case 19:
+            case UP:
                 return row > 0 ? index - columns : -1;
-            case 20:
+            case DOWN:
                 if (index + columns < count) {
                     return index + columns;
                 }
