@@ -72,7 +72,8 @@ the required checks by changed behavior:
 
 | Change | Completion checks |
 |---|---|
-| Android production code or shared refactor | Both JVM suites and both release builds; relevant native behavior checks for affected platform paths. |
+| Launcher/Files production code or shared refactor | Both root JVM suites and both release builds; relevant native behavior checks for affected platform paths. |
+| Phone companion production code/build | Its independent JVM suite and release build; relevant native checks for affected platform paths. Bridge changes also require the launcher gates. Current owner stop overrides execution; record unrun checks. |
 | JVM tests only | Changed suite/module; both JVM suites when shared test support or cross-module behavior is affected. |
 | Native harness/fixtures | Build the helper and compatible target; execute affected groups on the stated device/build. Compilation alone leaves device verification open. |
 | Host scripts | Python script suite; Android checks too if Android source changed. |
@@ -107,3 +108,26 @@ No lint/format/typecheck task in CI: verification is unit tests + release build
 (+ `Sole author` commit check). Unit tests are JUnit4. The `perf` build
 (`./gradlew :app:assemblePerf`) is release signed with the debug key — for
 on-device measuring, not what CI runs.
+
+## Independent phone project
+
+The root build and CI cover launcher/Files only. `companion/` has its own
+settings, wrapper and dependency repositories; root `:companion:*` tasks no
+longer exist. From the repository root in WSL/JDK 17, future commands are:
+
+```bash
+cd companion
+bash ./gradlew testDebugUnitTest
+bash ./gradlew assembleRelease
+bash ./gradlew assembleDebug assembleDebugAndroidTest lintDebug
+```
+
+These are documented commands, not results from the separated build.
+SDK configuration is local to this project (`companion/local.properties`,
+ignored, or the WSL SDK environment). Native compilation alone proves no
+pairing, administration, file safety or TV interoperability.
+
+Owner stopped app testing and all phone/TV/emulator use on 2026-12-02.
+Do not execute these checks until the owner resumes that work. Read the
+[companion effort](../.scratch/phone-companion/spec.md) for historical evidence,
+lint limits and remaining release gates. Local file/diff/link checks remain allowed.

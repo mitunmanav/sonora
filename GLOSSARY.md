@@ -33,6 +33,11 @@ synonyms.
 
 ## Apps and data
 
+- **Phone companion** — the independent Android phone app in `companion/`.
+  Uses explicit foreground ADB access; separate from the TV launcher build.
+- **Companion session** — the launcher's visible opt-in for Sonora-specific
+  phone calls. Ends when access is stopped or Sonora is hidden; distinct from
+  the phone's Android administration connection.
 - **AppEntry** — one launchable app: label, package, component, icon,
   banner, accent colour.
 - **Banner** — an Android TV app's 320x180 artwork, drawn inside the 5:3

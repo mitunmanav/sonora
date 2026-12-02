@@ -11,6 +11,7 @@ This guide owns documentation management. Code-change rules live in
 | File | Owns | Rule |
 |---|---|---|
 | `README.md` | Human overview: modules, build/test commands, doc map | Update when modules, build files or top-level layout change |
+| `companion/README.md` | Independent phone project setup, build boundary, ownership and limits | Link current work to the companion effort; keep test policy in `docs/TESTING.md` |
 | `AGENTS.md` | Agent working rules | Update when a rule, layout path or convention changes |
 | `docs/DEVELOPMENT.md` | Code ownership, add/remove/debug workflow and commits | Update when implementation boundaries or development rules change |
 | `docs/TESTING.md` | Test design, commands, required checks and evidence | Update when test policy or verification commands change |

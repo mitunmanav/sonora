@@ -1,0 +1,37 @@
+Sonora Companion third-party notices
+
+The launcher does not link these dependencies. They are confined to the phone APK.
+
+LibADB Android 3.1.1
+Copyright 2021 Muntashir Al-Islam.
+Used under the Apache License 2.0 option of its dual licence.
+Source: https://github.com/MuntashirAkon/libadb-android/tree/3.1.1
+Licence: Apache-2.0.txt
+
+SPAKE2-Java / spake2-android 2.2.1
+Copyright Muntashir Al-Islam and the upstream contributors identified in its source.
+GNU Lesser General Public License version 3; incorporates GPL version 3.
+Source and exact build: https://github.com/MuntashirAkon/spake2-java/tree/2.2.1
+Licences: SPAKE2-LGPL-3.0.txt and GPL-3.0.txt
+The native implementation incorporates BoringSSL; see the source's native licence notices.
+
+Bouncy Castle bcprov-jdk15to18 1.81
+Copyright The Legion of the Bouncy Castle Inc.
+Source: https://github.com/bcgit/bc-java/tree/r1rv81
+Licence: Bouncy-Castle.txt
+
+Conscrypt Android 2.5.3
+Copyright The Android Open Source Project and Conscrypt contributors.
+Source: https://github.com/google/conscrypt/tree/2.5.3
+Licence: Conscrypt.txt (Apache License 2.0); native third-party notices also apply.
+
+This application places no additional restriction on modification or reverse
+engineering for debugging modifications to the LGPL library. Complete application
+source and build scripts are supplied with this checkout. To use a modified
+SPAKE2 library, build its 2.2.1 source, publish the modified AAR to a local Maven
+repository, replace that coordinate in the phone dependency resolution, and
+rebuild :companion:assembleDebug or :companion:assembleRelease with JDK 17.
+Signing your own APK permits installation after removing a differently signed
+copy; removing the old copy deletes its saved phone identity/history.
+
+No upstream library was modified. The pairing stack has not had a security audit.

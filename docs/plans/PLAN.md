@@ -2562,3 +2562,149 @@ remote focus, request cancellation and 1 GB performance remain unverified.
 Full screen review and F1–F8 implementation stay open. Documentation-only work;
 no runtime/data migration dependency. Existing unrelated skill/configuration
 changes and prior session edits remain preserved.
+
+## 73. Session: separate phone project and record companion state (2026-12-02)
+
+Owner approved Android companion implementation and the phone-only ADB/crypto
+exception, then chose ADB for all features instead of a second Sonora listener.
+Earlier work added the phone source and launcher visible-session provider;
+all remain uncommitted. Historical build/native results and unfinished release
+gates are recorded in .scratch/phone-companion/spec.md, not inferred from this
+cleanup. Owner subsequently stopped app testing and all phone/device use.
+
+Kept companion/ inside this repository, on codex/v1.1, as an independent Android
+project. Removed its root module/repository registration, pinned its own Android
+plugin, added independent settings and copied the existing Gradle 8.13 wrapper
+and properties. Launcher/Files retain their root build. The launcher owns the
+TV bridge; ADB/crypto remain phone-only. No production Java/tests changed in
+this separation. Added companion/README.md and updated overview, working rules,
+ownership, architecture, testing commands, glossary and work indexes. Corrected
+the stale companion class name and superseded testing/permission instructions.
+
+Only local source/configuration, wrapper copies, documentation links/anchors and
+diff whitespace are checked in this pass. No Gradle invocation, app test,
+adb/phone/TV action, installation, capture or emulator work. Standalone build,
+lint correction, actual TV operations, lifecycle/file safety, licence obligations
+and physical memory/performance remain unverified. Phone app/helper left as-is.
+
+No new repository/worktree, push, deployment or main/master integration. Current
+work remains uncommitted with earlier companion source; unrelated skill/config
+changes and previous session/document edits are preserved. No stored-data
+migration. Removing source cannot undo phone/TV mutations; bridge consumers
+must be removed before prerequisites, as recorded in the effort.
+
+## 74. Session: prototype companion UI directions (2026-12-02)
+
+Owner invoked the Matt Pocock prototype skill and requested HTML companion
+mockups with animations/effects. Added companion/prototype outside Android src:
+one self-contained HTML route with three structural directions, shareable
+variant query parameter, floating switcher and memory-only sample interactions.
+Quiet remote uses a directional ring; Scene uses original landscape artwork
+and a swipe surface; Utility starts with a numbered app list and compact controls.
+System fonts and original SVGs only. No dependencies or production Android edits.
+
+Added press/ripple feedback, entry/sheet transitions, transfer progress,
+wallpaper choices, reduced-motion CSS, state display and explicit simulation
+wording. Included remote/media/volume, app action confirmations, file actions,
+connection form and Sonora setting examples. One Node command serves it on
+loopback; the HTML can also open directly. Nothing contacts a TV or reads owner
+files. Corrected the initial short-viewport preview to keep navigation visible.
+
+Browser-only checks exercised variants, tabs, app disable confirmation (Cancel
+starts focused), sample transfer and clock switch; no browser console errors
+were observed. This is prototype evidence, not Android/native verification.
+No app tests/builds, phone, adb, emulator or TV work. No design winner selected;
+owner comparison and verdict remain open. The prototype skill's capture branch
+and production translation follow selection; neither is implied by these mocks.
+Changes remain uncommitted on codex/v1.1 with unrelated work preserved. No push,
+publication, integration or stored-data change. Removing this prototype only
+removes the HTML preview and its loopback server; no Android rollback dependency.
+
+## 75. Session: select companion design and add phone preferences (2026-12-02)
+
+Owner selected Option A and requested configurable remote layouts from B/C plus
+dark/light appearance. Recorded the accepted decision in the owning companion
+effort. Captured the original three HTML directions in local commit 47de49d on
+codex/prototype-companion-directions, using a temporary index; current checkout
+and normal staging remain untouched. No other dirty work entered that commit.
+
+Kept A's app-wide visual design in the working HTML. Added independent Ring,
+Touchpad and Buttons choices with light/dark appearance, available through
+phone controls and the preview bar. Appearance applies to pages, controls and
+sheets. Choices work disconnected and use URL parameters across reloads;
+no local storage or TV settings writes. Removed original full-app direction
+switching and unused direction rendering/styles from the current preview.
+
+Browser checks exercised Ring/Dark, Touchpad/Dark, Buttons/Light, page navigation
+and URL reload; no console errors observed. Inline JavaScript syntax and local
+diff/link checks are separate from Android verification. Original phone/device
+testing stop remains in force. No Android source changes, app builds/tests,
+adb, phone, TV or emulator work. Native UI translation and device validation
+remain open. Current prototype/docs changes remain uncommitted on codex/v1.1;
+unrelated source, skill/config changes and history are preserved. No push,
+publication or main/master integration. No stored-data or runtime dependency.
+
+## 76. Session: make companion dark mode neutral black (2026-12-02)
+
+Owner rejected green-tinted dark mode and requested an adjustable slider within
+the chosen design language. Changed only the HTML prototype's dark palette to
+neutral black/grey, including ring, touchpad, buttons, surfaces and accents.
+Added Dark surface control from true black to charcoal. Layout and light/dark
+choices remain independent; the shade is reflected in URL/state and survives
+page rendering. Light mode keeps A's existing palette.
+
+Browser checks exercised slider endpoints: background rgb(0, 0, 0) at 0% and
+rgb(32, 32, 32) at 100%; surface channels also stayed equal. Reviewed black
+remote rendering; no console errors observed. Inline JavaScript syntax and diff
+whitespace checked. Updated accepted requirement and prototype guide. No Android
+changes/builds/tests, phone, TV, adb or emulator work. No native rendering or
+performance claim. Current changes remain uncommitted; original prototype
+capture branch and unrelated workspace changes retained. No publication or
+main/master integration. No real device brightness or stored-data changes.
+
+## 77. Session — prototype companion Settings and brainstorm features (2026-12-02)
+
+Added a Settings tab to the HTML companion, with shortcuts from Remote and the
+header. It owns remote layout, appearance, the dark surface slider and access to
+the connection sheet. Recorded proposed features in .scratch/phone-companion/ideas.md.
+Checked inline JavaScript syntax and diff whitespace. Scope is the HTML preview
+and product notes. Native UI and device verification remain open.
+
+## 78. Session: begin native companion UI (2026-12-02)
+
+Owner requested the selected mockup in the Android companion. Added phone-local
+appearance and remote layout settings, neutral palettes, grouped remote buttons,
+a swipe input, and accessible labels/status. Existing operations remain in place.
+The visual Ring and Buttons designs, remaining page styling, motion and TalkBack
+coverage are unfinished. No Android build, app tests, phone, TV or emulator use
+under the existing stop. Source is unverified and remains uncommitted. No push
+or integration. Preferences are stored in the phone-only phone_ui file.
+## 79. Session: continue companion interface (2026-12-02)
+
+Refined the native remote surface, direction labels, accessible touchpad select,
+page title/navigation and phone settings arrangement. Styled Apps and Files rows,
+shortened page introductions and added a brief native page fade. Existing actions
+and foreground connection ownership remain. Source comparison and whitespace
+check only. Build, visual, interaction and TalkBack checks remain open under the
+owner's testing stop. Further mockup fidelity work remains, including layouts,
+dialogs and accessible focus. Changes remain uncommitted.
+
+## 80. Session: prepare v1.1 branch for GitHub (2026-12-03)
+
+Owner authorised committing the pending work and pushing codex/v1.1. Kept
+project skill setup separate from the companion source, bridge, prototype and
+owning documentation. Preserved local main, remote master, CI/Pages triggers
+and the separate prototype capture branch. No merge, release or deployment.
+
+Local checks: diff whitespace, owner author/no co-author history, companion
+wrapper equality, pending-file inventory and private-key/GitHub/AWS token
+patterns. Checked 118 local documentation links/anchors across 14 changed
+documents; only two existing retired-effort links in historical PLAN sessions
+were missing. Kept those append-only records. No generated APKs, SDK settings
+or signing files are included. No new app verification claim: app builds/tests,
+phone, TV and emulator work remain stopped by owner instruction. Companion
+native UI, standalone build and release safety remain open in the effort.
+
+Skill setup has no runtime/data dependency. The companion bridge and phone
+source are one feature; removal must reach the routes, provider and consumers
+listed in its effort. Source rollback cannot undo device mutations.

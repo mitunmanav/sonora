@@ -182,6 +182,13 @@ public final class SearchOverlay extends FrameLayout {
                 Motion.DAMPING_CRITICAL, Motion.RESPONSE_PANEL);
     }
 
+    /** Explicit companion submission uses the same local results as the on-screen keys. */
+    public void setQuery(String text) {
+        if (dismissed || text == null || text.length() > 256) return;
+        query = text;
+        showResults();
+    }
+
     private void onKeyPressed(String key) {
         if (dismissed) {
             return;

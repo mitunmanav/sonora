@@ -21,10 +21,12 @@ This workspace has two local branches:
 - `main`: version 1.0 at `b67189d`, the committed baseline before consolidation.
 - `codex/v1.1`: version 1.1, containing the formerly loose Home/Files controller
   splits, launch/accessibility cleanup and unfinished screen-capture work.
-  Both installable apps use versionCode 2 and versionName 1.1 here.
+  Launcher and standalone Files use versionCode 2 and versionName 1.1 here.
+  The separate phone project is version 0.1; see [its guide](../companion/README.md).
 
-The 2026-12-01 cleanup is local only. GitHub still uses `master`; remote branches,
-CI and Pages triggers stay as they are. `main` tracks `origin/master` for that
+The 2026-12-01 cleanup was local only. Owner authorised pushing `codex/v1.1`
+on 2026-12-03. GitHub still uses `master`; CI and Pages triggers stay as they are.
+`main` tracks `origin/master` for that
 reason. Do new work on `codex/v1.1`; do not merge it into the version 1 baseline
 as part of workspace cleanup.
 
@@ -52,6 +54,8 @@ Class paths start at `app/src/main/java/com/mitun/sonora/`, unless marked
 | Settings/navigation | `tools/ToolActivity`, `tools/SettingsPanel`, `ui/ScreenStack`, `ui/SettingRow`, `ui/Theme`, `Prefs` | Host owns stack; pages own work. Native `apps` identity check; native `screens`, both appearances. |
 | Sound | `ui/ControlCenter`, `tools/QuickPanel`, `tools/SoundPanel` | Host refreshes actual media level. Native `sound`; fixed-volume behavior needs suitable hardware. |
 | Sony Inputs | `HomeOverlays.runControl`, `tools/QuickPanel`, `tools/ToolActivity.openInputs`, `tools/InputsPanel`, `tools/SonyTv`, `tools/SonyPairing`, `SonyInputs` | Panel owns requests/dialogs; leaving/stopping cancels. `SonyInputsTest`, native `inputs`; live checks require a dedicated TV window. |
+| Phone companion bridge | `tools/QuickPanel`, `tools/CompanionPanel`, `CompanionAccess`, `CompanionSession`, `CompanionProvider`, `CompanionConfiguration`; Home/Tool lifecycle and `ui/SearchOverlay.setQuery` | Launcher owns visible opt-in, shell UID + DUMP permission gate, bounded configuration and publication guards. No listener. Configuration/session JVM tests exist; live TV behavior remains unverified. |
+| Phone companion app | Separate `companion/` project: `MainActivity`, feature pages, `AdbClient`, `ConnectionTunnel`, `Identity`, `Commands`, `TvApps`, `AdbSync`, `TvFiles`, `SonoraClient`, `History` | Phone feature owners keep bounded work, cancellation and foreground cleanup. Own Gradle build/dependencies; no launcher module dependency. [Ownership and limits](../companion/README.md); [current effort](../.scratch/phone-companion/spec.md). Testing stopped by owner. |
 | App management/debloat | `tools/AppPanel`, `tools/DebloatPanel`, `AppManager`, `PackageActions` | Panels own displayed state; system mutations keep confirmations. Native `apps`; screenshots do not verify destructive operations. |
 | Setup/diagnostics | `tools/SetupGuide`, `tools/SetupWizard`, `tools/DebugPanel`, `SystemInfo` | Visible screens own bounded reads. Process results have request-specific identities. Native `screens`; read logs on demand. |
 | Folder browsing | `files-core`: `FilesActivity`, `FilesBrowser`, `FilesWindow`, `FilesSidebar`, `FilesKeys`, `FilesItemAdapter`, `Places`, `FolderLoader`, `FileLogic` | Activity owns lifecycle and shared hooks; controllers own their part. Loader owns requested/listed state and stale-result checks on the existing serial file worker. `FolderLoaderTest`, `FileLogicTest`; native Files captures. |

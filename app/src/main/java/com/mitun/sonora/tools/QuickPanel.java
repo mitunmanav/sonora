@@ -30,6 +30,7 @@ public final class QuickPanel {
 
     public static List<SettingRow> rows(ToolActivity host) {
         List<SettingRow> rows = new ArrayList<>();
+        rows.add(SettingRow.push("Phone companion","Off until allowed",() -> CompanionPanel.show(host)));
         rows.add(SettingRow.push("Wi-Fi", wifiName(host),
                 () -> openWifi(host)));
         rows.add(SettingRow.push("Bluetooth", "",

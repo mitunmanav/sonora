@@ -1,0 +1,10 @@
+<resources>
+    <style name="CompanionTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#A9D8C3</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#111715</item>
+        <item name="android:colorControlHighlight">#3A5147</item>
+    </style>
+</resources>

@@ -99,6 +99,11 @@
             android:launchMode="singleTask"
             android:screenOrientation="landscape" />
 
+        <provider android:name=".CompanionProvider"
+            android:authorities="com.mitun.sonora.companion"
+            android:exported="true" android:grantUriPermissions="false"
+            android:permission="android.permission.DUMP" />
+
         <service
             android:name=".dream.SonoraDreamService"
             android:exported="true"

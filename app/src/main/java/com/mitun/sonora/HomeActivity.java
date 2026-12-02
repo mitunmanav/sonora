@@ -157,6 +157,11 @@ public class HomeActivity extends Activity {
         overlays.openSearch();
     }
 
+    void companionSearch(String text) {
+        overlays.openSearch();
+        if (overlays.searchOverlay != null) overlays.searchOverlay.setQuery(text);
+    }
+
     Grid.Metrics gridMetrics() {
         return layout.gridMetrics();
     }
@@ -195,6 +200,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        CompanionAccess.visible(this);
         resumed = true;
         Theme.load(this);
         if (Theme.isLight() != builtLight || DeviceTier.get(this) != builtTier) {
@@ -277,6 +283,7 @@ public class HomeActivity extends Activity {
 
     @Override
     protected void onStop() {
+        CompanionAccess.stopped(this);
         super.onStop();
         // Settings opens over this screen on a TV that has nothing to spare.
         if (DeviceTier.get(this) == DeviceTier.LOW) {

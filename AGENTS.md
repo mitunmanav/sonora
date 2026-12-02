@@ -26,6 +26,9 @@ Before writing or changing tests or claiming verification, follow
 - `app/`: the launcher. Pure logic at the package root, views in `ui/`, screens in `tools/`.
 - `files/`: the standalone Files app. A thin shell around `files-core/`.
 - `files-core/`: the file manager itself, bundled into both apps.
+- `companion/`: independent phone Android project in this repository, with its
+  own Gradle settings and wrapper. See `companion/README.md` before changing it.
+  The launcher owns its TV-side bridge in `app/`; neither build includes the other.
 - `scripts/`: deploy, TV control and performance tools. `startup.py` records bounded
   computer-side startup evidence. `bench.py` runs the
   paired benchmark in `perf-ab.md`. Linux and WSL only.
@@ -53,12 +56,17 @@ Follow `docs/TESTING.md` for WSL commands, required checks and evidence.
 
 ## Rules the code keeps
 
-- **Zero dependencies.** Platform APIs only, which is why `ui/Spring.java` solves the spring by hand.
+- **Zero launcher dependencies.** Launcher and Files use platform APIs only,
+  which is why `ui/Spring.java` solves the spring by hand. The phone project has
+  one owner-approved ADB library and necessary crypto support; keep them there.
 - **No background work.** No Service except the DreamService, no receivers, no alarms. Timers
   stop when their window is hidden. The LAN server dies with its screen.
 - **No network** unless the transfer client is switched on or the owner opens
   Inputs for Sony TV control. Inputs uses bounded LAN requests, cancelled on
   leave/stop; no polling, wake-up or cloud traffic. No analytics, ever.
+  The companion may use an explicit foreground ADB connection on the same LAN.
+  Sonora-specific calls also require the launcher's visible opt-in session;
+  the launcher adds no listener for this bridge.
 - **`minSdk 23`.** Check the API level of anything new.
 - **Pure logic lives outside the Activity** and is unit-tested.
 - **Say what a device cannot do** in the UI. Never ship a fake feature.

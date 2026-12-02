@@ -9,7 +9,7 @@
 [![CI](https://github.com/mitunmanav/sonora/actions/workflows/ci.yml/badge.svg)](https://github.com/mitunmanav/sonora/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 ![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B-3ddc84.svg)
-![Dependencies: none](https://img.shields.io/badge/dependencies-none-success.svg)
+![Launcher dependencies: none](https://img.shields.io/badge/launcher_dependencies-none-success.svg)
 
 [Website](https://mitunmanav.github.io/sonora) · [Setup guide](docs/SETUP-GUIDE.md) · [Architecture](docs/ARCHITECTURE.md)
 
@@ -29,6 +29,9 @@ Java against platform APIs only, and is built for low-memory TV sticks first.
 Local development uses `main` for the version 1.0 baseline and `codex/v1.1`
 for version 1.1 work. GitHub remains on `master`.
 See [local versions](docs/DEVELOPMENT.md#local-versions).
+The unfinished [Android phone companion](companion/README.md) lives in this
+repository as a separate Gradle project. It has its own APK and approved
+ADB/crypto dependencies; root launcher builds do not include it.
 Start planned work with the [v1.1 work map](docs/plans/V1.1.md): existing
 features, open requirements, future additions and rollback rules.
 
@@ -107,6 +110,9 @@ half-size wallpaper, frosted rather than live glass, and no card shadows.
 
 ### Build
 
+These commands build the launcher and Files. For the separate phone project,
+see [companion build and status](companion/README.md#build).
+
 ```bash
 ./gradlew :app:testDebugUnitTest :files-core:testDebugUnitTest   # unit tests
 ./gradlew :app:assembleRelease :files:assembleRelease            # release builds
@@ -177,8 +183,9 @@ See the [setup guide](docs/SETUP-GUIDE.md) for permissions and device-specific n
 | Path | Contents |
 |---|---|
 | [`app/`](app) | The launcher (`com.mitun.sonora`): home, dock, search, settings, screensaver, tools. |
-| [`files-core/`](files-core) | The file manager as an Android library, shared by both apps. |
+| [`files-core/`](files-core) | The file manager as an Android library, shared by launcher and standalone Files. |
 | [`files/`](files) | The standalone Files app (`com.mitun.files`). |
+| [`companion/`](companion/README.md) | Separate phone Android project and build; unfinished. The TV-side bridge stays in `app/`. |
 | [`scripts/`](scripts) | Deployment, profiling and benchmark scripts. |
 | [`docs/`](docs) | Architecture, research notes, plans and performance records. |
 | [`site/`](site) | The project website, deployed to GitHub Pages. |

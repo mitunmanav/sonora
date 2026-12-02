@@ -6,11 +6,16 @@ what was done session by session.
 
 ## Modules
 
+The root Gradle build owns launcher and Files. The phone project stays in this
+repository under `companion/`, with independent settings, wrapper and dependency
+resolution. Neither project includes the other or shares runtime libraries.
+
 | Path | What it is |
 |---|---|
 | `app/` | The launcher (`com.mitun.sonora`). Pure logic at the package root, views in `ui/`, screens in `tools/`, screensaver in `dream/`. The home screen's `Home*` controllers sit at the package root too, package-private, so moved code can still reach the activity's state without a public API. |
 | `files-core/` | Android library: the whole Files file manager, shared by both apps. The screen's `Files*` controllers sit beside `FilesActivity`, package-private, so moved code can still reach the activity's state without a public API. |
 | `files/` | Standalone Files app (`com.mitun.files`) — a thin shell around `files-core`. |
+| `companion/` | Independent phone Android project; owns its Gradle build and ADB/crypto dependencies. [Guide](../companion/README.md). |
 | `scripts/` | `deploy.sh`, `perf.sh`, `tv.sh`, `bench.py`, `perf-ab.md`. Linux and WSL only. |
 | `docs/` | `plans/` (log + requirements), `perf/` (measured numbers), `research/` (design/perf notes), `agents/` (tracker/domain conventions), this file. |
 | `.scratch/` | Open efforts indexed by `README.md`: feature specs and individual issues. Historical measurement artifacts live in `docs/perf/`. |
@@ -62,7 +67,30 @@ what was done session by session.
   Inputs or stopping the activity. Switching hides Sonora: stick Home may return
   through BRAVIA Sync; TV remote Input is the fallback. No WOL or Remote Start.
 
-## Rules the code keeps
+## Phone companion boundary
+
+`companion/` owns phone UI, ADB identity/pairing, bounded foreground operations,
+Android administration, file transfers and local history. All features use the
+explicit ADB connection. No second Sonora network listener or pairing code exists.
+Leaving the phone Activity disconnects; a document picker requires reconnect.
+
+The launcher owns `CompanionAccess`, `CompanionSession`, `CompanionProvider`,
+`CompanionConfiguration` and `tools/CompanionPanel`. Quick settings opens the
+visible opt-in. The provider requires DUMP permission and shell UID 2000, a
+current visible session and guarded publication. Home/Tool lifecycle hooks
+release access on stop. Search uses the existing local overlay. Configuration
+uses a whitelist and revision check and excludes secrets/setup flags.
+
+This source is unfinished. A provider declaration and small Activity hooks
+do not establish zero startup/idle memory cost. Physical TV interoperability,
+1 GB/connected memory and release safety remain open in the
+[owning effort](../.scratch/phone-companion/spec.md).
+
+## Launcher and Files rules
+
+The independent phone APK has the owner's narrow ADB/crypto exception,
+described in [its guide](../companion/README.md). Other engineering rules apply
+to both, with the phone's explicit foreground ADB connection described above.
 
 - **Zero dependencies.** Platform APIs only — `ui/Spring` solves springs by
   hand, no AndroidX, no Compose.
@@ -189,6 +217,7 @@ Shared file mutation safety remains in `FileOps`.
 - `docs/perf/` — measured numbers with method and device.
 - `docs/research/` — tvOS design research, platform performance research.
 - `docs/agents/` — issue-tracker and domain-doc conventions.
-- `.agents/skills/docs-sync/` — skill entry point loading `docs/DOCUMENTATION.md`.
+- `.codex/config.toml` — project skill selection: Matt Pocock and Ponytail.
+- `.agents/disabled-skills/` — parked local skills, outside skill discovery.
 - `.scratch/` — one directory per open or recent effort (spec, plan, one ticket
   per issue). Finished efforts are deleted; git history keeps them.

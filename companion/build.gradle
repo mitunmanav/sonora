@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+android {
+    namespace 'com.mitun.sonora.companion'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.mitun.sonora.companion'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+        testInstrumentationRunner 'com.mitun.sonora.companion.CompanionChecks'
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation('com.github.MuntashirAkon:libadb-android:3.1.1') {
+        exclude group: 'androidx.annotation'
+    }
+    implementation 'org.conscrypt:conscrypt-android:2.5.3'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation('com.github.MuntashirAkon.spake2-java:spake2-android:2.2.1') {
+        exclude group: 'androidx.annotation'
+    }
+}

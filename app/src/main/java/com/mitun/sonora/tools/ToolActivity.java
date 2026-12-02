@@ -137,6 +137,10 @@ public final class ToolActivity extends Activity {
             openInputs();
         } else if ("apps".equals(screen)) {
             AppPanel.show(this);
+        } else if ("files".equals(screen)) {
+            ToolsPanel.openFiles(this);
+        } else if ("saver".equals(screen)) {
+            SettingsPanel.openScreenSaver(this);
         } else {
             SettingsPanel.show(this);
             String page = getIntent().getStringExtra(EXTRA_PAGE);
@@ -269,6 +273,19 @@ public final class ToolActivity extends Activity {
     public void openInputs() {
         if (inputsPanel == null) inputsPanel = new InputsPanel(this);
         inputsPanel.show();
+    }
+
+    public void openCompanionScreen(String screen) {
+        switch (screen) {
+            case "inputs": openInputs(); break;
+            case "sound": SoundPanel.show(this); break;
+            case "quick": QuickPanel.show(this); break;
+            case "apps": AppPanel.show(this); break;
+            case "saver": SettingsPanel.openScreenSaver(this); break;
+            case "files": ToolsPanel.openFiles(this); break;
+            case "wizard": new SetupWizard(this).start(); break;
+            default: SettingsPanel.show(this); break;
+        }
     }
 
     /** Opens a tvOS-style picker over the current screen. */
@@ -531,6 +548,7 @@ public final class ToolActivity extends Activity {
 
     @Override
     protected void onStop() {
+        com.mitun.sonora.CompanionAccess.stopped(this);
         if (inputsPanel != null) inputsPanel.stop();
         super.onStop();
     }
@@ -547,6 +565,7 @@ public final class ToolActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            com.mitun.sonora.CompanionAccess.visible(this);
             Ui.immersive(this);
             // A screen that was built while the activity was starting could not
             // take the focus, so the window getting it is the moment to ask
