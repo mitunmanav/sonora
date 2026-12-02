@@ -19,7 +19,7 @@ publication time. Log actionable failure categories without user data.
 
 Before writing or changing tests or claiming verification, follow
 `docs/TESTING.md`. Before changing docs or closing a session, follow
-`docs/DOCUMENTATION.md`; docs-sync loads that guide.
+`docs/DOCUMENTATION.md`.
 
 ## Layout
 
@@ -93,6 +93,9 @@ in both. The home screen wallpaper stays as it is in both.
 
 ## Agent skills
 
+- **Enabled skills**: Matt Pocock and Ponytail only. Project-scoped skill overrides
+  live in `.codex/config.toml`; global settings and other projects stay unchanged.
+  Local skills are parked in `.agents/disabled-skills/`, outside skill discovery.
 - **Subagents**: main agent orchestrates; never run subagents in fast mode. Building: `model` = `opencode/hy4-flash-free`, `reasoning_effort` = `high`. Reviewing: `model` = `opencode/gpt-6-luna`, `reasoning_effort` = `high` — not `gpt-6-luna-fast` or any `*-fast`/flex variant. If the exact model + `high` effort is unavailable, work in the current agent.
 - **Issues and specs**: markdown under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
 - **Cleanup and commits**: keep ticket states factual, remove completed/superseded
@@ -101,5 +104,5 @@ in both. The home screen wallpaper stays as it is in both.
   with its tests/docs; record dependencies and rollback limits in the effort.
 - **Triage labels**: the default strings, as `Status:` lines. See `docs/agents/triage-labels.md`.
 - **Domain docs**: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
-- **Documentation upkeep**: use `.agents/skills/docs-sync/SKILL.md` to follow
-  `docs/DOCUMENTATION.md`; keep its rules there rather than duplicating them.
+- **Documentation upkeep**: follow `docs/DOCUMENTATION.md`; keep its rules there
+  rather than duplicating them.

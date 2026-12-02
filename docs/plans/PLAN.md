@@ -2437,6 +2437,54 @@ Current local links/anchors and whitespace checked before commit. No executable
 source changes, builds, app/script tests or device work. One local reversible
 documentation commit; append-only earlier session entries left intact.
 
+## 67. Session: repair project skill configuration (2026-12-01)
+
+Owner reported the Codex/skills setup was broken. The previous cleanup wrote
+19 plugin table names with embedded newlines into .codex/config.toml. Codex
+could not parse the project configuration: line 13, unclosed table, expected
+closing bracket. The setup chat also recorded workspace-requirements failures.
+
+Repaired only the malformed table headers. Preserved Matt Pocock and Ponytail,
+all existing disable choices, parked local skills and global configuration.
+The original config backup is in the troubleshooting chat's work directory.
+
+Verification: codex --no-daemon -C D:/Workspaces/projects/sonora debug prompt-input
+failed with exit 1 before repair and passed with exit 0 afterward. The generated
+skill catalog contains the 11 Matt Pocock and six Ponytail skills; Superpowers
+and the parked Android skills are absent. Checked diff whitespace. No Android
+source changed; no app builds or TV checks. Desktop composer retry remains a
+user-visible check. Existing cleanup changes remain uncommitted.
+
+## 68. Session: check desktop skill picker (2026-12-01)
+
+Owner still could not see skills through slash commands after the config repair.
+Reproduced the desktop composer result: /ponytail shows No commands. Replaced
+only the draft query with $ponytail: the picker visibly listed six Ponytail
+skills. Queried $code-review and saw Code Review from Mattpocock Skills. Left
+that picker open without submitting a message. The desktop skill picker uses
+the dollar prefix for these installed skills; no further config repair needed.
+
+Verification: observed actual desktop picker results for both plugins. No
+configuration, app source, tests or global settings changed. The picker also
+listed Superpowers review suggestions despite the project disable setting;
+this check establishes skill visibility, not project filtering enforcement.
+No Android builds or TV checks run. Existing cleanup changes remain untouched.
+
+## 69. Session: inspect Matt Pocock skill setup (2026-12-01)
+
+Owner invoked setup-matt-pocock-skills. Inspected repository remotes, root
+working rules, existing tracker/triage/domain documents, glossary and open-effort
+index. Existing setup already selects local markdown under .scratch, the five
+default triage Status strings and a single root glossary with docs/adr consumer
+rules. The installed plugin includes triage. Kept those established choices;
+no reset, duplicate Agent skills block, GitHub labels or remote changes needed.
+CLAUDE remains only the @AGENTS.md import, as required by the owner.
+
+Verification: checked the existing setup documents and referenced paths against
+the installed seed templates. No configuration or working-rule edits. Appended
+this inspection record only; no Android tests, builds or device work. Existing
+uncommitted skill-cleanup changes remain outside this inspection.
+
 ## 70. Session: review saved screen captures offline (2026-12-02)
 
 Owner has no physical TV and authorized review of existing captures only.
