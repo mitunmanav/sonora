@@ -10,6 +10,12 @@ fixture proposal were removed; Git history retains them.
 
 ## Result
 
+Owner extended the review on 2026-12-02 to presentation details: Sony PIN versus
+address entry, dialogs, type, spacing, focus, action meaning and official tvOS
+design/licence research. See [presentation findings](screen-review.md#presentation-sweep--2026-12-02)
+and [research](../../docs/research/TVOS-26-PRESENTATION-2026-12-02.md). This pass
+reviews and scopes improvements; no production changes or TV actions.
+
 Capture safe representative states across Home, overlays, settings, tools,
 setup, wallpaper, screensaver, bundled Files and Share, including pickers,
 confirmation cancellation and reproducible empty/error/denied states. Cover

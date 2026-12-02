@@ -18,3 +18,4 @@
 "lower scroll states; populated recents; aerial options","incomplete","inventory.md; screen-review.md","Representative existing images do not cover these states","Future explicitly scoped Android runtime or hardware check; keep gap open"
 "DreamService activation","hardware-or-runtime-unverified","inventory.md","Shared saver images do not prove service activation","Future explicitly scoped Android runtime or hardware check; keep gap open"
 "Sony switching; fixed-volume audio; physical 1 GB; actual boot","hardware-blocked","owner: 2026-12-02","No physical TV available","Future explicitly scoped Android runtime or hardware check; keep gap open"
+"Sony PIN entry and actual numeric IME","missing-visual-runtime-evidence","InputsPanel.prompt; captures I029/I092 show address only","Numeric masked input requested in source; no saved PIN keyboard capture","Synthetic Android runtime check with masked fixture digits; no live pairing or credentials"

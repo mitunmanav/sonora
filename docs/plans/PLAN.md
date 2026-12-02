@@ -2461,3 +2461,31 @@ TV access, installation, preferences or file mutations on a device. Full
 screen review, missing runtime/hardware checks and all fixes remain open.
 Documentation has no runtime/stored-data dependency; reverting it cannot undo
 any historical device action. Original evidence remains local and ignored.
+
+## 71. Session: inspect presentation details and tvOS references (2026-12-02)
+
+Owner broadened the saved-image review to Sony pairing entry, dialogs, type,
+spacing and subtle presentation details, and requested official Apple tvOS 26
+references and asset-licence research. Added one cited research note under
+docs/research and F4-F8 to the screen review, retaining F1-F3. Reopened twelve
+targeted saved images and inspected their source owners. Annotated seventeen
+ledger images and recorded missing PIN/IME coverage; no new captures.
+
+Confirmed source requests numeric masked PIN entry already; saved Sony dialogs
+show address entry, not the PIN keyboard. Recorded native form inconsistency,
+invalid-entry dismissal, action/selection checkmarks, immediate Reset app order
+affordance, Search footer overlap and inconsistent setup page marks. Proposed
+bounded changes and native acceptance limits; no production code changed.
+
+Apple's published font/design-kit licences do not cover Android embedding or
+Android mockup use under those grants. Recorded original Sonora design direction,
+Android platform fonts and independently drawn assets; no legal clearance or
+claim that cosmetic differentiation prevents litigation. No Apple assets added.
+Updated current effort/work-map/requirement links. Exact review subagent model
+is unavailable, so research used the current agent per repository fallback.
+
+Verification: current local document/evidence links, cited primary web sources,
+CSV shape/original hashes and diff whitespace. No app tests, builds, TV actions,
+network discovery, pairing, preference writes or installed-app changes. Full
+hardware/runtime evidence and all implementation remain open. Documentation-only
+change; no runtime/data migration or rollback dependency.

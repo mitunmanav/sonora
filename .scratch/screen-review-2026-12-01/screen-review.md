@@ -156,3 +156,132 @@ current local Markdown links and diff whitespace. No app builds or tests were
 run for this documentation-only review. No device actions or new captures.
 This report/ledger has no runtime or stored-data dependency; removing the
 documentation does not undo a device action. Original artifacts remain local.
+
+## Presentation sweep — 2026-12-02
+
+Owner expanded the review beyond F1–F3: dialogs, Sony input, typography,
+spacing, action meaning and an independently designed tvOS-informed experience.
+Reopened I029/I092, I130, I139, I033, I046, I159/I253 and I018/I020/I049/I055
+individually and checked their source owners. This is a targeted second pass on
+the existing 266-image corpus, not new captures or a fresh device test.
+[Apple guidance and licence research](../../docs/research/TVOS-26-PRESENTATION-2026-12-02.md)
+owns external evidence and the asset-use assessment. F1–F3 remain open.
+
+### F4 — P2: Sony forms need consistent presentation and correction
+
+I029/I092 show a rectangular native address dialog with small all-caps
+Cancel/Connect actions, a field aligned closer to the edge than its heading,
+and no white focus highlight. Compared with Sonora's larger rounded controls,
+it reads as a different form system. Focus behavior remains unproven, not
+diagnosed broken. See [dark address dialog](../../app/build/screen-review-2026-12-01/exports/SonoraScreens/dark-input-address.png).
+
+Source: `InputsPanel.prompt` uses a native `AlertDialog`/`EditText`; its recursive
+theming changes colours but does not apply the `Type` scale or shared spacing.
+Both the address and PIN forms use this method. **The PIN already requests
+numeric masked input.** The address requests URI text; its valid data is private
+IPv4, so a digits-and-dots input treatment is the appropriate candidate.
+No saved image establishes PIN/number-pad appearance. Do not describe the
+address screenshot as a photographed pairing PIN failure.
+
+There is a separate source-backed correction issue: the native positive button
+dismisses before the PIN/address callback rejects malformed values. Invalid PIN
+length sends the user back to “Pair again to retry”. Keep invalid values in the
+form with inline feedback and no network request. Prefer a labelled single PIN
+field (masked, 4–8 digits, leading zero preserved), explicit Pair and Cancel,
+consistent padding and a visible focus target. Do not hardcode six boxes or
+auto-submit at four digits. A dedicated numeric pad is conditional on actual
+IME evidence; do not add a second keyboard merely because the saved image is
+missing. Address entry must retain dots and the current private-address check.
+
+Owner: `InputsPanel`, `SonyInputs`, host dialog/worker lifecycle. Smallest
+implementation boundary is this form and its validation behavior, not a new
+global modal framework or Sony transport rewrite. LOW/API 23: platform text,
+simple surfaces and property motion only. Acceptance needs local validation
+checks plus an Android runtime showing PIN/address input, actions, keyboard,
+Back/Cancel, invalid correction, duplicate submission and cleanup. No real
+TV connection, live PIN or stored credential replacement for synthetic checks.
+
+### F5 — P3: action dialogs display preference-selection checkmarks
+
+I139/I170 show a tick beside `Turn it on` while the file manager is still off;
+I046/I107 show a tick beside `Cancel` in Reset all settings. These are actions,
+not saved choices. The same check is meaningful in I033's App names picker.
+Evidence: [enable Files](../../app/build/screen-review-2026-12-01/root-batch1/SonoraScreens/dark-files-off-gate.png),
+[reset](../../app/build/screen-review-2026-12-01/exports/SonoraScreens/dark-reset-confirm.png).
+
+Source: `ToolsPanel.openFiles` and `SettingsPanel.confirmReset` pass a selected
+index into `host.choose`; `ChoiceOverlay` uses it for both the tick and initial
+focus. Separate initial focus from selected value for action prompts. Keep
+ticks for stored selections and use clear action labels/danger treatment.
+Check every `choose` caller before changing the shared contract. LOW/API 23:
+no new effect. Verify safe focus, no activation on open, Back, selection ticks
+and both appearances; never exercise real Reset just to capture a screenshot.
+
+### F6 — P2: Reset app order looks like an ordinary immediate action
+
+I130/I162 show an ordinary white focused `Reset app order` row, without a
+warning or explanation. Current `SettingsPanel.appsRows` clears saved order
+immediately and shows a toast; it has no confirmation or undo. This is a
+source-backed risk of accidental loss of arrangement, not a mutation performed
+by this review. Evidence: [reset-order row](../../app/build/screen-review-2026-12-01/root-batch1/SonoraScreens/dark-apps-reset-order-row.png).
+
+Use a destructive action presentation with a concise confirmation and Cancel
+focused. Proposed wording: `Reset app order?` / `Your custom arrangement will
+be removed.` / `Cancel` and `Reset order`. Owner: `SettingsPanel` plus existing
+`Prefs` order contract. Check current persisted fields before promising which
+other settings survive. LOW/API 23: existing simple confirmation components.
+Test only with isolated preference fixtures, including Cancel unchanged; the
+standing rule against activating this control on owner data remains in force.
+
+### F7 — P3: Search help shares space with the results
+
+I159/I189/I220/I253 put the bottom phone-keyboard hint through the beginning
+of the third result row. The images show a visual collision; they do not prove
+results are unreachable. Evidence: [Search](../../app/build/split-verification-2026-12-01/exports/light-search.png).
+
+`SearchOverlay` adds the note as a bottom sibling over a full-height content
+column; the scroller has focus padding but no separate measured footer region.
+Reserve the hint's measured height or put it in the vertical layout, rather
+than relying on fixed bottom padding. Keep the truthful phone-remote limitation.
+Verify zero, few and many matches, last-row focus and larger font settings.
+LOW/API 23: ordinary layout only. Do not redesign the keyboard to fix a footer.
+
+### F8 — P3 polish: semantic page marks differ between setup and settings
+
+I018/I055 Wallpaper and I020 setup Screen saver use a generic gear; I049
+Screen Saver settings uses the appropriate scene mark. `ToolActivity` chooses
+marks by display-title strings and falls back to GEAR; capitalization also
+differs across those visible headings. This is a consistency opportunity,
+not evidence of broken navigation. Use the same independently drawn semantic
+mark and title style across the same task. Owner: `SetupWizard`, `ToolActivity`
+and existing glyph routing. Inspect all title callers; retain explicit screen
+owners for lifecycle guards. LOW/API 23: reuse existing vector drawing.
+
+### Typography and material direction
+
+Retain Android sans-serif; importing SF Pro is not covered by Apple's published
+font licence for Android. Sonora already has semantic `Type` styles. Apply those
+roles consistently to entry forms and confirmations before changing every size.
+Keep important help and validation readable; shorten/wrap secondary descriptions
+where required, while preserving technical identifiers in diagnostic views.
+No claim about couch-distance readability can be closed without appropriate
+display/runtime evidence. See research for Apple pt versus Android sp limits.
+
+Unify content alignment, action spacing, focus indication and error placement.
+Use glass only where it clarifies hierarchy, with a simple LOW answer. Keep
+Sonora's own glyph geometry, utility grouping, colour choices and wording.
+Replacing all rows with expensive glass or copying Apple's Control Center
+layout is neither necessary for clarity nor established as legally safe.
+
+### Revised work order
+
+1. Fix F1–F3 and the functional presentation defects F4/F6/F7 in bounded changes,
+   preserving their separate rollback and native verification limits.
+2. Correct F5's action-versus-selection semantics; inspect shared callers first.
+3. Apply consistent type, spacing and semantic marks (F8) using our own assets.
+4. Reconcile new runtime evidence with E1–E3; never count missing PIN captures
+   or synthetic Sony results as live pairing success.
+
+This section records review outcomes and a proposed order. It does not claim
+the UI changes are implemented. No production source, tests, captures or TV
+state changed in this presentation/research pass.

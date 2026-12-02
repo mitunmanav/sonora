@@ -2,6 +2,13 @@
 
 ## Offline review — 2026-12-02
 
+Presentation follow-up: owner requested subtle interaction/visual details and
+Apple tvOS references. The [presentation sweep](screen-review.md#presentation-sweep--2026-12-02)
+adds F4–F8 alongside the initial three findings; [research](../../docs/research/TVOS-26-PRESENTATION-2026-12-02.md)
+records official guidance, font/kit licence restrictions and an independent
+Sonora design direction. PIN source already requests numeric masked input;
+saved Sony images show the address form, not PIN keyboard coverage. No fixes.
+
 Owner has no physical TV available. [Offline report](screen-review.md),
 [image ledger](captures.csv) and [coverage gaps](coverage-gaps.csv) are the
 current resume point. Reviewed all 266 distinct nonempty PNG contents from 479
