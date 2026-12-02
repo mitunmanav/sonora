@@ -1,5 +1,19 @@
 # Screen review resume state
 
+## Presentation design interview — 2026-12-02
+
+Design interview complete for this pass. Owner accepted D1–D14: visual character, task-specific dialog patterns,
+typography roles, direct wording, a limited OpenMono candidate role, alignment
+and task-dependent focus/Back. The [decision record](screen-review.md#presentation-decisions--2026-12-02)
+owns these agreements and deferred work. Inspected OpenMono's upstream
+description/OFL text; final adoption awaits visual comparison.
+No font assets downloaded. Design only; no implementation or device work.
+Sony correction/progress, destructive-action meaning, missing-opener focus
+recovery, draft spacing/overflow, submitted-request cancellation limits and
+exact settings-reset copy are also agreed. Full review and all fixes remain
+open. A future design comparison can apply these rules to representative forms,
+pickers and confirmations; no such mockups or runtime checks were made here.
+
 ## Offline review — 2026-12-02
 
 Presentation follow-up: owner requested subtle interaction/visual details and

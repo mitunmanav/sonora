@@ -285,3 +285,111 @@ layout is neither necessary for clarity nor established as legally safe.
 This section records review outcomes and a proposed order. It does not claim
 the UI changes are implemented. No production source, tests, captures or TV
 state changed in this presentation/research pass.
+
+## Presentation decisions — 2026-12-02
+
+Status: design interview complete for this pass. Owner accepted D1–D14 below. These are
+design decisions, not implementation authorization or runtime verification.
+Use existing source and saved screenshots; no TV access, deployment or asset
+downloads. Record further agreed decisions here. No new domain term or
+hard-to-reverse architectural trade-off currently warrants a glossary/ADR edit.
+
+### Accepted foundation
+
+- **D1 — Visual character.** Quiet rounded surfaces, clear text and selective
+  glass. Keep wallpaper prominent on Home. Forms/settings need stable readable
+  backing. Focus stays white with dark ink in both appearances. LOW uses simple
+  surfaces. This is a target presentation, not a measured performance result.
+- **D2 — Task patterns.** A picker chooses a saved value and marks the current
+  value. A confirmation explains the consequence and offers an explicit action
+  and Cancel, without selection checkmarks. An entry form has a labelled field,
+  nearby instruction/error, explicit submission and Cancel. Sony address and PIN
+  use compact forms; malformed input stays editable. Geometry must reserve room
+  for the keyboard. Actual IME presentation remains unverified.
+- **D3 — Typography.** Standardise heading/body/secondary roles before changing
+  overall sizes. Android sans-serif and the current size scale are the starting
+  point. Essential instructions/errors use body text and allow wrapping. No
+  viewing-distance readability claim. D5 records the later OpenMono proposal.
+- **D4 — Wording.** Short, direct, sentence-case text. Name actions specifically,
+  for example Pair, Connect and Reset order. Explain recovery in errors. Remove
+  unnecessary all-caps text and vague action labels such as Reset everything.
+- **D5 — Font candidate.** Consider normal-width Regular OpenMono for TV
+  addresses and diagnostic values. Keep headings, buttons and explanatory text
+  in Android sans-serif. Decide adoption after visual comparison; no asset
+  download or bundling authorized. PIN remains masked. Future bundling must
+  respect the licence and reconcile the repo's platform-only rule.
+- **D6 — Spacing/alignment.** Align a form's title, instruction, field and error
+  to one left edge. Keep related items close and leave a larger gap before
+  actions. Allow wrapping/content growth. Exact dimensions follow layout
+  examples; no pixel scale or keyboard fit has been validated.
+- **D7 — Focus and Back.** Pickers start on the saved value. Forms start in the
+  field. Destructive confirmations start on Cancel. Dismissal restores focus to
+  the opening control when it still exists. Back dismisses the open keyboard
+  first, then cancels the form. These are target behaviours, not native results.
+- **D8 — Sony entry and correction.** Address instruction: Enter the TV's private
+  IPv4 address from its network settings. PIN instruction: Enter the PIN shown
+  on your TV. Keep the PIN masked, accept 4–8 ASCII digits and preserve leading
+  zeroes. Submit only through Pair, never automatically at a digit count. Keep
+  invalid input editable, show the error nearby and send no request. Preserve
+  the current private IPv4 validator and dots in address entry.
+- **D9 — Working/failure states.** Submission shows Connecting… or Pairing…
+  as appropriate and prevents duplicate requests. Keep Cancel available.
+  Distinguish malformed input from connection failure; claim Incorrect PIN only
+  when evidence establishes that cause. Retry requires an explicit action.
+- **D10 — Destructive actions.** Reset app order confirmation: Reset app order?
+  / Your custom app order will be removed. / Cancel and Reset order. Cancel
+  starts focused. Use a warning label/mark alongside colour; focused actions
+  remain white with dark ink. Settings reset wording names Sonora explicitly
+  and respects the source's preservation of mode and setup completion.
+- **D11 — Focus recovery and cancelled edits.** If the opener disappears, focus
+  goes to the nearest meaningful surviving control, never behind the dialog or
+  onto a removed control. Cancelling discards only this form's unsubmitted input,
+  without undoing settings already saved elsewhere. D13 states the limits after
+  submission.
+- **D12 — Layout defaults and overflow.** Start with an 8 dp spacing rhythm:
+  24 dp form padding, 8 dp between related text and 24 dp before actions. These
+  are draft layout dimensions, not validated Android geometry. Keep essential
+  instructions, errors and action labels fully readable. Allow wrapping and
+  scrolling within available space; stack actions when needed. Reserve measured
+  space for the keyboard and Search footer rather than overlaying content.
+- **D13 — Cancel after submission.** Cancel stops local waiting/work and rejects
+  late results. It cannot promise to undo a request already received by the TV.
+  Before submission, discard the entry. After submission, when the outcome is
+  unknown, use: Request stopped. Refresh to check the TV.
+- **D14 — Settings reset copy.** Title: Reset Sonora settings? Body: Restores
+  Sonora preferences to defaults, including app order and favourites. Your mode
+  stays the same, and setup will not run again. Actions: Cancel and Reset settings.
+  Cancel starts focused. Source check: Prefs.reset clears its preference file
+  while restoring mode and welcome; Sony pairing is stored separately. This
+  confirmation describes preference reset, not device reset or credential
+  revocation. No reset was performed.
+
+### OpenMono source evidence
+
+Owner likes [OpenMono](https://openmono.com/) and asked whether it is useful.
+The [upstream project](https://github.com/anomalyco/openmono) describes a
+monospace family for code/terminals, with upright/italic and multiple widths and
+weights. Its [OFL 1.1 licence](https://github.com/anomalyco/openmono/blob/cef5e350b758c1118013e67a68dde0717c37c79d/OFL.txt)
+permits embedding/bundling with software subject to its conditions, including
+retaining copyright and licence notices. This differs from the Apple font grant
+examined in the research note. Font assets have not been downloaded or added.
+
+Owner accepted the limited candidate role in D5; final font adoption stays open.
+Equal character widths suit aligned technical data; their visual character alone
+does not establish better TV readability. No visible-code proposal is implied.
+
+### Closeout and deferred work
+
+Owner confirmed all fourteen proposed decisions in the interview. This closes
+the agreed presentation-rule pass, not the broader screen review or any F1–F8
+implementation. Next useful design work is a comparison of representative form,
+picker and confirmation layouts against the saved evidence. It is a separate
+deliverable, not started by this record.
+
+Final OpenMono adoption and rendered dimensions/readability remain deferred.
+No font download or whole-app font replacement is authorized. Android IME,
+remote focus, cancellation and physical 1 GB performance remain unverified.
+No production changes, tests, builds or device actions in this interview.
+This documentation has no runtime/data migration dependency; removing it
+does not restore settings or undo remote actions. Prior historical reports and
+the unrelated local skill/configuration changes are preserved.

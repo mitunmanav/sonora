@@ -2489,3 +2489,28 @@ CSV shape/original hashes and diff whitespace. No app tests, builds, TV actions,
 network discovery, pairing, preference writes or installed-app changes. Full
 hardware/runtime evidence and all implementation remain open. Documentation-only
 change; no runtime/data migration or rollback dependency.
+
+## 72. Session: agree presentation rules without TV access (2026-12-02)
+
+Owner invoked grill-with-docs for a design-only discussion. Recorded fourteen
+accepted decisions in the existing screen-review effort: visual character,
+picker/confirmation/form patterns, semantic typography, wording, a limited
+OpenMono candidate role, alignment, focus/Back, Sony validation and progress,
+destructive-action meaning, focus recovery, draft spacing/overflow, cancellation
+limits and exact settings-reset copy. Updated resume state and the existing
+screenshot/polish requirement. No new glossary term or ADR warranted.
+
+Read existing source and reopened saved Sony-address/reset images. Inspected
+OpenMono's upstream description and OFL 1.1 text; bundling permits app use with
+the required notices, but adoption awaits comparison and reconciliation with
+the platform-only rule. No font assets downloaded. Accepted spacing is a draft,
+not measured geometry. Source preserves mode/welcome on preference reset and
+stores Sony pairing separately. No reset or pairing request performed.
+
+Verification: checked changed local documentation links/anchors, decision IDs,
+diff whitespace and final documentation diff. No app tests/builds, new captures,
+TV access, deployment or production changes. Physical readability, native IME,
+remote focus, request cancellation and 1 GB performance remain unverified.
+Full screen review and F1–F8 implementation stay open. Documentation-only work;
+no runtime/data migration dependency. Existing unrelated skill/configuration
+changes and prior session edits remain preserved.
