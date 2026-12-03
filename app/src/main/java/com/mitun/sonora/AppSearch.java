@@ -12,7 +12,10 @@ import java.util.regex.Pattern;
  * asks the network what an app is called.
  */
 public final class AppSearch {
-    private static final Pattern MARKS = Pattern.compile("\\p{M}+");
+    // Decomposed accents, not all Unicode marks: Tamil and Devanagari vowel signs
+    // are meaningful parts of a name, not just alternate ways to type an accent.
+    private static final Pattern ACCENTS =
+            Pattern.compile("[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF]+");
 
     private AppSearch() {
     }
@@ -117,12 +120,12 @@ public final class AppSearch {
     }
 
     /**
-     * Lower case with the accents taken off, so "cafe" finds "Café". Both the
-     * query and the name go through it.
+     * Lower case with common decomposed accents removed, so "cafe" finds "Café".
+     * Preserve script-specific spelling marks. Apply the same rule to name and query.
      */
     static String fold(String text) {
         String decomposed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD);
-        String plain = MARKS.matcher(decomposed).replaceAll("");
+        String plain = ACCENTS.matcher(decomposed).replaceAll("");
         return plain.toLowerCase(Locale.ROOT);
     }
 
@@ -130,7 +133,8 @@ public final class AppSearch {
     private static boolean wordStartsWith(String label, String needle) {
         int index = label.indexOf(needle);
         while (index > 0) {
-            if (!Character.isLetterOrDigit(label.codePointBefore(index))) {
+            int before = label.codePointBefore(index);
+            if (!Character.isLetterOrDigit(before) && !isMark(before)) {
                 return true;
             }
             index = label.indexOf(needle, index + 1);
@@ -146,20 +150,29 @@ public final class AppSearch {
      */
     private static String initials(String label) {
         StringBuilder sb = new StringBuilder();
-        boolean start = true;
-        for (int i = 0; i < label.length(); i++) {
-            char c = label.charAt(i);
-            if (!Character.isLetterOrDigit(c)) {
-                start = true;
+        int previous = -1;
+        for (int i = 0; i < label.length();) {
+            int codePoint = label.codePointAt(i);
+            i += Character.charCount(codePoint);
+            if (isMark(codePoint)) {
                 continue;
             }
-            if (start) {
-                sb.append(c);
-                start = false;
-            } else if (Character.isUpperCase(c) && Character.isLetter(label.charAt(i - 1))) {
-                sb.append(c);
+            if (!Character.isLetterOrDigit(codePoint)) {
+                previous = -1;
+                continue;
             }
+            if (previous == -1
+                    || (Character.isUpperCase(codePoint) && Character.isLetter(previous))) {
+                sb.appendCodePoint(codePoint);
+            }
+            previous = codePoint;
         }
         return sb.toString().toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isMark(int codePoint) {
+        int type = Character.getType(codePoint);
+        return type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK
+                || type == Character.ENCLOSING_MARK;
     }
 }

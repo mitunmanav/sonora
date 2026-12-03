@@ -67,4 +67,13 @@ public class DeviceTierTest {
         assertEquals(250, DeviceTier.artworkWidth(DeviceTier.LOW, 250, 1.22f));
         assertEquals(305, DeviceTier.artworkWidth(DeviceTier.MID, 250, 1.22f));
     }
+
+    @Test
+    public void foregroundDegradationRequiresRunningCriticalPressure() {
+        assertTrue(DeviceTier.shouldDegradeForeground(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL));
+        assertFalse(DeviceTier.shouldDegradeForeground(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW));
+        assertFalse(DeviceTier.shouldDegradeForeground(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN));
+        assertFalse(DeviceTier.shouldDegradeForeground(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND));
+        assertFalse(DeviceTier.shouldDegradeForeground(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE));
+    }
 }

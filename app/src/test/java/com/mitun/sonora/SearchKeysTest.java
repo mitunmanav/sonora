@@ -89,4 +89,21 @@ public class SearchKeysTest {
         assertEquals(-1, SearchKeys.move(0, 1, 0));
         assertEquals(-1, SearchKeys.move(3, -1, 0));
     }
+
+    @Test
+    public void supplementaryCharacterCanBeTypedAndDeletedWithoutSplittingIt() {
+        String letter = new String(Character.toChars(0x10428));
+        assertEquals("a" + letter, SearchKeys.apply("a", letter));
+        assertEquals("a", SearchKeys.apply("a" + letter, SearchKeys.DELETE));
+    }
+
+    @Test
+    public void queryCapacityNeverAdmitsHalfOfASupplementaryCharacter() {
+        String letter = new String(Character.toChars(0x10428));
+        String roomForTwo = "abcdefghijklmnopqrstuvwxyz012345678901";
+        String roomForOne = roomForTwo + "2";
+        assertEquals(roomForTwo + letter, SearchKeys.apply(roomForTwo, letter));
+        assertEquals(roomForOne, SearchKeys.apply(roomForOne, letter));
+        assertEquals("a", SearchKeys.apply("a", "\uD801"));
+    }
 }

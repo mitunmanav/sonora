@@ -256,7 +256,7 @@ public class HomeActivity extends Activity {
         if (resumed) {
             // On screen, the picture is what the user is looking at, so it stays.
             // Only a real emergency changes it, for the lightest one there is.
-            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+            if (DeviceTier.shouldDegradeForeground(level)
                     && DeviceTier.get(this) != DeviceTier.LOW) {
                 DeviceTier.degrade();
                 backdrop.applyWallpaper();
@@ -315,6 +315,8 @@ public class HomeActivity extends Activity {
         if (hasFocus) {
             Ui.immersive(this);
             grid.focusFirstTile();
+        } else {
+            input.cancelBackPress();
         }
     }
 }

@@ -5,7 +5,9 @@ import argparse
 from collections import defaultdict
 import csv
 import datetime
+import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -111,15 +113,89 @@ def metric_spread(values):
     return len(known), statistics.median(known), min(known), max(known)
 
 
-def compare(directories):
+DEVICE_EVIDENCE = (
+    "model", "build", "sdk", "display-size", "display-density", "display-refresh-ns",
+    "window_animation_scale", "transition_animation_scale", "animator_duration_scale",
+)
+
+
+def navigation_samples(config):
+    return {f"{name}-{trial:02}" for name in config["workloads"]
+            for trial in range(1, config["trials"] + 1)}
+
+
+def declared_samples(config):
+    names = navigation_samples(config)
+    if not config.get("skip_idle"):
+        names.add("idle")
+        for package in config.get("app", []):
+            names.add(f"{package}-warmup")
+            names.update(f"{package}-{trial:02}" for trial in range(1, config["trials"] + 1))
+        if config["profile"] == "loaded":
+            cycles = 1 if config.get("loaded_smoke") else 6
+            for option, name in (("video", "playback"), ("files", "files")):
+                if config.get(option):
+                    names.update(f"{name}-{trial:02}" for trial in range(1, cycles + 1))
+    return names
+
+
+def checked_samples(directory, config, rows, strict):
+    if not rows or rows[-1] != {"sample": "run", "status": "ok"}:
+        raise ValueError(f"{directory} is incomplete")
+    seen = {}
+    for row in rows[:-1]:
+        name = row["sample"]
+        if name in seen:
+            raise ValueError(f"Duplicate sample {name} in {directory}")
+        if row.get("status") != "ok":
+            raise ValueError(f"Sample {name} in {directory} did not finish successfully")
+        if any(isinstance(v, float) and not math.isfinite(v) for v in row.values()):
+            raise ValueError(f"Sample {name} in {directory} contains a non-finite metric")
+        seen[name] = row
+    expected = declared_samples(config)
+    if seen.keys() != expected:
+        missing = ", ".join(sorted(expected - seen.keys())) or "none"
+        extra = ", ".join(sorted(seen.keys() - expected)) or "none"
+        raise ValueError(f"{directory} has missing samples: {missing}; unexpected: {extra}")
+    if strict:
+        for name in sorted(navigation_samples(config)):
+            folder = directory / name
+            raw = frame_metrics((folder / "frames.txt").read_text())
+            for key in ("frames", "p99_ms", "deadline_misses"):
+                if raw[key] is None or raw[key] != seen[name].get(key):
+                    raise ValueError(f"{folder} lacks matching raw {key}")
+            if raw["frames"] <= 0 or raw["p99_ms"] <= 0:
+                raise ValueError(f"{folder} has no valid navigation frames")
+            for screenshot in ("start.png", "end.png"):
+                with (folder / screenshot).open("rb") as stream:
+                    if stream.read(8) != b"\x89PNG\r\n\x1a\n":
+                        raise ValueError(f"{folder / screenshot} is not a PNG")
+    return rows[:-1]
+
+
+def read_device_evidence(directory, strict):
+    evidence = {}
+    for field in DEVICE_EVIDENCE:
+        path = directory / (field + ".txt")
+        value = path.read_text().strip() if path.is_file() else None
+        if strict and not value:
+            raise ValueError(f"Missing device evidence {field} in {directory}")
+        evidence[field] = value or None
+    refresh = evidence["display-refresh-ns"]
+    if refresh is not None and (not refresh.isdecimal() or int(refresh) <= 0):
+        raise ValueError(f"Invalid display refresh period in {directory}")
+    return evidence
+
+
+def compare(directories, strict=False):
     groups = defaultdict(dict)
     for directory in directories:
         config = json.loads((directory / "run.json").read_text())
         if not all(config.get(field) for field in ("block", "side", "slot")):
             raise ValueError(f"{directory} needs --block, --side and --slot")
         rows = [json.loads(line) for line in (directory / "results.jsonl").read_text().splitlines()]
-        if not rows or rows[-1] != {"sample": "run", "status": "ok"}:
-            raise ValueError(f"{directory} is incomplete")
+        evidence = read_device_evidence(directory, strict)
+        rows = checked_samples(directory, config, rows, strict)
         key = (config["serial"], config["profile"], config["block"])
         if config["slot"] in groups[key]:
             raise ValueError(f"Duplicate slot {config['slot']} in {key}")
@@ -128,18 +204,26 @@ def compare(directories):
             raise ValueError(f"{directory} has no APK hash")
         fixtures = tuple(sorted(line for option in ("video", "files") if config.get(option)
                                 for line in (directory / f"{option}-sha256.txt").read_text().splitlines()))
-        groups[key][config["slot"]] = config, rows[:-1], checksums, fixtures
+        groups[key][config["slot"]] = config, rows, checksums, fixtures, evidence
 
-    report = csv.writer(sys.stdout)
+    # Wait until every slot has passed validation before emitting a report.
+    buffer = io.StringIO()
+    report = csv.writer(buffer)
     report.writerow(("device", "profile", "block", "order", "workload", "metric",
                      "A_n", "A_median", "A_min", "A_max", "B_n", "B_median", "B_min",
                      "B_max", "B_minus_A_slot_median"))
     for key, slots in sorted(groups.items()):
+        if set(slots) != {1, 2, 3, 4}:
+            raise ValueError(f"Expected slots 1 through 4 in {key}")
         order = block_order(slots[n][0]["side"] for n in sorted(slots))
         reference = slots[1][0]
         hashes = {}
         workload_slots = defaultdict(lambda: defaultdict(list))
-        for slot, (config, rows, checksums, fixtures) in sorted(slots.items()):
+        for slot, (config, rows, checksums, fixtures, evidence) in sorted(slots.items()):
+            reference_evidence = slots[1][4]
+            for field in DEVICE_EVIDENCE:
+                if evidence[field] != reference_evidence[field]:
+                    raise ValueError(f"Slot {slot} in {key} differs in {field}")
             for field in ("trials", "workloads", "idle_seconds", "gap", "settle", "skip_idle",
                           "app", "video", "files", "files_dir", "loaded_smoke"):
                 if config.get(field) != reference.get(field):
@@ -164,6 +248,7 @@ def compare(directories):
                 medians[side] = metric_spread(metric_spread(group)[1] for group in values)[1]
             delta = medians["B"] - medians["A"] if None not in medians.values() else None
             report.writerow((*key, order, workload, metric, *spreads["A"], *spreads["B"], delta))
+    sys.stdout.write(buffer.getvalue())
 
 
 class Capture:
@@ -216,12 +301,17 @@ class Capture:
             "build": ("getprop", "ro.build.fingerprint"),
             "sdk": ("getprop", "ro.build.version.sdk"),
             "display": ("dumpsys", "display"),
+            "display-size": ("wm", "size"),
+            "display-density": ("wm", "density"),
             "packages": ("pm", "list", "packages", "-f"),
             "launcher-build": ("dumpsys", "package", self.args.pkg),
             "thermal-before": ("dumpsys", "thermalservice"),
             "processes-before": ("ps", "-A"),
         }.items():
             self.shell(*command, name=name + ".txt", optional=name == "thermal-before")
+        latency = self.shell("dumpsys", "SurfaceFlinger", "--latency", optional=True).splitlines()
+        if latency and latency[0].strip().isdecimal() and int(latency[0].strip()) > 0:
+            (self.directory / "display-refresh-ns.txt").write_text(latency[0].strip() + "\n")
         paths = self.shell("pm", "path", self.args.pkg).splitlines()
         if not paths or any(not line.startswith("package:") for line in paths):
             raise RuntimeError("Could not resolve installed APKs")
@@ -423,6 +513,8 @@ class Capture:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare", nargs="+", type=Path, help="Compare complete ABBA or BAAB run directories")
+    parser.add_argument("--strict-evidence", action="store_true",
+                        help="With --compare, require matched device and raw navigation evidence")
     parser.add_argument("--pkg", default="com.mitun.sonora")
     parser.add_argument("--activity", default=".HomeActivity")
     parser.add_argument("--label")
@@ -450,10 +542,12 @@ def main():
     args = parser.parse_args()
     if args.compare:
         try:
-            compare(args.compare)
+            compare(args.compare, strict=args.strict_evidence)
         except (ValueError, OSError, KeyError) as error:
             parser.error(str(error))
         return 0
+    if args.strict_evidence:
+        parser.error("--strict-evidence requires --compare")
     if not args.serial:
         parser.error("Specify --serial or SONORA_TV")
     args.label = args.label or args.pkg.rsplit(".", 1)[-1]

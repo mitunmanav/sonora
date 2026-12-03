@@ -423,8 +423,7 @@ public final class ToolActivity extends Activity {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             // Only the release of a press this window saw start: a cancelled
             // or orphan up must not pop a screen.
-            if (backPress.released(event.getAction() == KeyEvent.ACTION_UP,
-                    event.getRepeatCount(), event.isCanceled())) {
+            if (backPress.released(event)) {
                 if (choiceOverlay != null) {
                     dismissChoice();
                     return true;
@@ -574,6 +573,8 @@ public final class ToolActivity extends Activity {
             if (choiceOverlay == null) {
                 stack.focusTop();
             }
+        } else {
+            backPress.cancel();
         }
     }
 }

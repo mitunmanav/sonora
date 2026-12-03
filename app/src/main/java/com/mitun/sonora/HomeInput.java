@@ -17,6 +17,10 @@ final class HomeInput {
         this.host = host;
     }
 
+    void cancelBackPress() {
+        backPress.cancel();
+    }
+
     boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             host.saver.lastInteraction = SystemClock.elapsedRealtime();
@@ -46,8 +50,7 @@ final class HomeInput {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             // BACK is a breadcrumb, never a toggle and never a dialog. It acts
             // on the release of a press this window saw start.
-            if (backPress.released(event.getAction() == KeyEvent.ACTION_UP,
-                    event.getRepeatCount(), event.isCanceled())) {
+            if (backPress.released(event)) {
                 handleBack();
             }
             return true;

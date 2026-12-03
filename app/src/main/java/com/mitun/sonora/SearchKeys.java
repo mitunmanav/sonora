@@ -42,7 +42,12 @@ public final class SearchKeys {
 
     /** True for a key that puts a character in the query. */
     public static boolean types(String key) {
-        return key.length() == 1;
+        if (key == null || key.isEmpty()) {
+            return false;
+        }
+        int codePoint = key.codePointAt(0);
+        return key.length() == Character.charCount(codePoint)
+                && (codePoint < Character.MIN_SURROGATE || codePoint > Character.MAX_SURROGATE);
     }
 
     /** The query after a key. PAGE and VOICE do not change it. */
@@ -57,7 +62,7 @@ public final class SearchKeys {
             return query.isEmpty() || query.endsWith(" ") || query.length() >= MAX_QUERY
                     ? query : query + " ";
         }
-        if (types(key) && query.length() < MAX_QUERY) {
+        if (types(key) && query.length() + key.length() <= MAX_QUERY) {
             return query + key;
         }
         return query;

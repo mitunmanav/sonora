@@ -133,4 +133,28 @@ public class AppSearchTest {
         assertEquals("com.tele", AppSearch.filter(apps, "tele").get(0).packageName);
         assertEquals("com.cafe", AppSearch.filter(apps, "CAFÉ").get(0).packageName);
     }
+
+    @Test
+    public void tamilAndDevanagariVowelSignsDistinguishNames() {
+        AppEntry shortTamil = app("com.tamil.short", "கல்");
+        AppEntry longTamil = app("com.tamil.long", "கால்");
+        AppEntry shortHindi = app("com.hindi.short", "कल");
+        AppEntry longHindi = app("com.hindi.long", "काल");
+        AppSearch.Index index = AppSearch.index(
+                Arrays.asList(shortTamil, longTamil, shortHindi, longHindi));
+
+        assertEquals(Collections.singletonList(longTamil), index.filter("கால்"));
+        assertEquals(Collections.singletonList(shortTamil), index.filter("கல்"));
+        assertEquals(Collections.singletonList(longHindi), index.filter("काल"));
+        assertEquals(Collections.singletonList(shortHindi), index.filter("कल"));
+    }
+
+    @Test
+    public void canonicalTamilSpellingsStillMatch() {
+        String name = "கௌ";
+        String decomposed = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD);
+        AppEntry entry = app("com.canonical", name);
+        assertEquals(Collections.singletonList(entry),
+                AppSearch.filter(Collections.singletonList(entry), decomposed));
+    }
 }

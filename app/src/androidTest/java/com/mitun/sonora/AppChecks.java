@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,10 +33,12 @@ public final class AppChecks {
         int failures = 0;
         Check[] checks = {() -> invalidation(instrumentation), () -> hiddenLauncher(instrumentation),
                 () -> filterInk(instrumentation), () -> screenIdentity(instrumentation),
+                () -> backAfterWindowBlur(instrumentation),
                 () -> com.mitun.sonora.ui.WallpaperChecks.cachedWallpaperCancelsNewerDecode(instrumentation),
                 () -> com.mitun.files.ThumbnailChecks.verify(instrumentation)};
         String[] names = {"cache invalidation never waits for app loading", "disabled launchers remain restorable",
                 "focused app filters keep dark ink", "screen identity survives title changes",
+                "Home ignores Back released after window blur",
                 "cached wallpaper rejects an intervening decode", "thumbnail cache and rows respect lifetime"};
         for (int i = 0; i < checks.length; i++) {
             try { checks[i].run(); result.append("PASS: ").append(names[i]).append('\n'); }
@@ -44,6 +47,37 @@ public final class AppChecks {
         Bundle report = new Bundle();
         report.putString("stream", result.toString());
         instrumentation.finish(failures == 0 ? -1 : 0, report);
+    }
+
+    private static void backAfterWindowBlur(Instrumentation instrumentation) {
+        HomeActivity home = (HomeActivity) instrumentation.startActivitySync(
+                new Intent(instrumentation.getTargetContext(), HomeActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        try {
+            onMain(instrumentation, () -> {
+                home.openSearch();
+                require(home.overlays.searchOverlay != null, "Search did not open");
+                long press = SystemClock.uptimeMillis();
+                home.dispatchKeyEvent(backEvent(press, KeyEvent.ACTION_DOWN));
+                // Deliver the window callbacks explicitly. No permission dialog,
+                // user app or extra window is needed to exercise this boundary.
+                home.onWindowFocusChanged(false);
+                home.onWindowFocusChanged(true);
+                home.dispatchKeyEvent(backEvent(press, KeyEvent.ACTION_UP));
+                require(home.overlays.searchOverlay != null, "Late Back closed Search");
+
+                home.dispatchKeyEvent(backEvent(press + 1, KeyEvent.ACTION_DOWN));
+                // Android may report another key's down time on a chord.
+                home.dispatchKeyEvent(backEvent(press + 2, KeyEvent.ACTION_UP));
+                require(home.overlays.searchOverlay == null, "Fresh Back did not close Search");
+            });
+        } finally {
+            onMain(instrumentation, home::finish);
+        }
+    }
+
+    private static KeyEvent backEvent(long downTime, int action) {
+        return new KeyEvent(downTime, downTime, action, KeyEvent.KEYCODE_BACK, 0);
     }
 
     private static void screenIdentity(Instrumentation instrumentation) {

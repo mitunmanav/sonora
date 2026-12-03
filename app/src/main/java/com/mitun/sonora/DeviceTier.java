@@ -81,6 +81,13 @@ public final class DeviceTier {
         degraded = false;
     }
 
+    static boolean shouldDegradeForeground(int trimLevel) {
+        // UI_HIDDEN and background levels have higher numeric values but do not
+        // describe foreground memory. A late hidden event must not downgrade Home.
+        return trimLevel >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+                && trimLevel < android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN;
+    }
+
     /** Drops to the lightest tier until the app next starts. */
     public static void degrade() {
         degraded = true;

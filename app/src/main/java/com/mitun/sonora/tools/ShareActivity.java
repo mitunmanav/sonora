@@ -142,13 +142,20 @@ public final class ShareActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-            if (backPress.released(event.getAction() == KeyEvent.ACTION_UP,
-                    event.getRepeatCount(), event.isCanceled())) {
+            if (backPress.released(event)) {
                 finish();
             }
             return true;
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            backPress.cancel();
+        }
     }
 
     /** The line under the address, which tracks the same restart it does. */

@@ -173,6 +173,7 @@ final class HomeLayout {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         host.scroll.grid = new LinearLayout(host);
+        host.scroll.rowsRebuilt();
         host.scroll.grid.setOrientation(LinearLayout.VERTICAL);
         host.scroll.grid.setClipChildren(false);
         host.scroll.grid.setClipToPadding(false);

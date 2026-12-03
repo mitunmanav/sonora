@@ -252,6 +252,7 @@ final class HomeGrid {
         gridParams.height = host.layout.barPadPx
                 + rows * (host.layout.rowHeightPx + host.layout.rowGapPx + host.layout.openExtraPx);
         host.scroll.grid.setLayoutParams(gridParams);
+        host.scroll.rowsRebuilt();
         host.scroll.scrollToRow(keepRow, false);
         host.scroll.placeFocusGlass(false);
     }

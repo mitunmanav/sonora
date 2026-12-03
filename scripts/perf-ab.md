@@ -42,7 +42,12 @@ transition pilot. Files and VLC entry timings start from a common intent.
    workload, per device and profile. Navigation workload order rotates with
    slot and trial. Keep aborted evidence and rerun a complete matched block
    if a slot becomes unusable.
-3. Use `python3 scripts/bench.py --compare DIR1 DIR2 DIR3 DIR4` to produce CSV.
+3. Use `python3 scripts/bench.py --compare DIR1 DIR2 DIR3 DIR4 --strict-evidence`
+   to produce CSV for new claims. It rejects incomplete or duplicated trials,
+   changed display or animation evidence, and summaries that do not match the
+   raw navigation frame dumps. The strict check also requires PNG endpoints;
+   compare the images and paths separately. Without the strict flag, legacy
+   archives can still be replayed with missing hardware metadata.
    Each block reports median, range and available sample count for each side.
    The difference is B minus A using slot medians, which gives each slot
    equal weight. Compare per-device results and review screenshots for path

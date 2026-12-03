@@ -2756,3 +2756,65 @@ and both release APKs and the launcher test APK. The companion independently
 passed 12 JVM tests and built its release/test APKs. Reversing the punctuation
 and unavailable-app changes failed their corresponding regressions. No
 device use, pairing, deployment or measured TV speed claim.
+
+## 84. Session: remove repeated row writes at full visual quality
+
+No Lite mode or reduced effects. Home keeps the same animation and applies
+each changed row spacing. Once the grid is fully open, parent scroll still
+moves but the unchanged offsets are not rewritten. Home invalidates the
+spacing state on row rebuild, including replacement at the same row count.
+
+The root full host phase passed: 154 launcher and 62 Files JVM tests,
+22 script tests, both release builds and the launcher Android test APK.
+Companion is unchanged. No device tests, runtime or pixel-parity
+measurement. The benchmark plan defines the paired TV tests required
+before claiming any win against Clean Your TV.
+
+## 85. Session: end-to-end benchmark evidence gate
+
+The comparator now requires all declared trials and rejects duplicates,
+aborted samples, non-finite values and mismatched available device state.
+Strict mode also needs display/animation metadata and matching raw
+navigation counters and PNG endpoints. Old archives remain replayable
+without labelling their missing metadata a match.
+
+The complete archived grid ABBA run replayed successfully. Removing one
+recorded trial made it fail with no CSV. All 27 host script tests passed.
+Reparsed the subsequent matched TV archive: Clean Your TV vertical/mixed
+p99 9/10 ms and zero deadline misses; Sonora 25.5/32 ms with 16/19 deadline
+misses. This session did not run, install or measure anything on a device.
+
+## 86. Session: engineering scorecard and product regression cycle
+
+Confirmed the remote v1.1 base at 8d109ee. Built it separately, then continued
+the full-quality grid/evidence batch. Kept the two product corrections
+separate: Unicode search/typing, then foreground memory trim classification.
+The search cases failed before the fix; the old memory predicate failed on
+hidden/background values. No visual setting, feature or dependency removed.
+
+Candidate full host verification: 159 launcher JVM tests, 62 Files JVM tests,
+27 script tests, both release builds and launcher test APK. Baseline launcher
+3,346,860 bytes; candidate 3,347,104 bytes (+244 compressed DEX); Files unchanged.
+The companion was unchanged. Device timing and compatibility remain open.
+Resume with the peak engineering ledger and recorded evidence targets.
+
+## 87. Session: Back press lifetime across windows
+
+Confirmed GitHub still points at 8d109ee on codex/v1.1 and restored the
+previous local candidate from its verified patch. Back tracking in Home,
+Tools and Share now ends at window focus loss. A release from another device
+does not navigate or clear the current press. Non-down/up events do not arm
+Back. Files still owns its own input.
+
+The old policy failed all three new JVM regression cases; the corrected
+policy passed all seven Back checks. Android's down timestamp can change on
+a key chord, so the implementation does not require matching timestamps.
+The Home Search instrumentation check delivers a focus interruption followed
+by a late release, then confirms a fresh Back closes Search. The physical
+remote path is still unverified.
+
+Full host verification passed: 162 launcher JVM tests, 62 Files JVM tests,
+27 script tests, both release APKs and the launcher instrumentation APK.
+The Android checks were compiled, not run. No feature, asset or dependency
+was added or removed. No frame-time, input-latency, RAM or compatibility
+claim follows from this pass.

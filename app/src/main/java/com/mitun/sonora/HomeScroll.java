@@ -18,6 +18,7 @@ import com.mitun.sonora.ui.Ui;
  */
 final class HomeScroll {
     private final HomeActivity host;
+    private final GridRowSpacing rowSpacing = new GridRowSpacing();
     TextView gridLabel;
     int gridLabelBase;
     int gridLabelRow;
@@ -72,8 +73,10 @@ final class HomeScroll {
         float open = Grid.openProgress(value, host.layout.dockTravelPx);
         grid.setTranslationY(value);
         dockBar.setTranslationY(value);
-        for (int i = 1; i < grid.getChildCount(); i++) {
-            grid.getChildAt(i).setTranslationY(i * host.layout.openExtraPx * open);
+        if (rowSpacing.needsUpdate(open)) {
+            for (int i = 1, count = grid.getChildCount(); i < count; i++) {
+                grid.getChildAt(i).setTranslationY(i * host.layout.openExtraPx * open);
+            }
         }
         gridLabel.setTranslationY(gridLabelBase + value + gridLabelRow * host.layout.openExtraPx * open);
         // The top row is gone by the time the dock has come halfway up to it.
@@ -91,6 +94,11 @@ final class HomeScroll {
         // dock does not repaint on every frame of the scroll.
         dockMaterial.setLens(Math.round((1f - open) * 16f) / 16f);
         placeFocusGlass(false);
+    }
+
+    /** Row views can be replaced even when focus and openness have not changed. */
+    void rowsRebuilt() {
+        rowSpacing.invalidate();
     }
 
     /**
