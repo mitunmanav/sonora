@@ -78,3 +78,4 @@ synonyms.
   as `files/` (`com.mitun.files.app`).
 - **Share screen** — `ShareActivity` + `FileServer`: a visible screen
   that serves files over LAN on a thread and dies with the screen.
+- **Pinned folder** — a user-saved folder shortcut in the Files sidebar.

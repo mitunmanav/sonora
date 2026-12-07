@@ -267,6 +267,12 @@ public class FilesActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        menus.stopReading();
+        super.onStop();
+    }
+
+    @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         // Hidden means released; while the grid still shows, the cache is why
@@ -285,9 +291,7 @@ public class FilesActivity extends Activity {
         if (edits.running != null) {
             edits.running.set(true);
         }
-        if (menus.sizing != null) {
-            menus.sizing.set(true);
-        }
+        menus.stopReading();
         browser.loader.close();
         thumbnails.close();
         lister.shutdownNow();

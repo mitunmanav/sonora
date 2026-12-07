@@ -92,7 +92,7 @@ Sonora does not provide. The method, caveats and raw `dumpsys` output are in
 | **Settings** | Home Screen, Clock, Screen Saver, Apps, Tools, System and Mode pages in a split layout. |
 | **Tools** | Device info, setup guide, app manager, a debloat screen and a first-run setup wizard. |
 | **Screensaver** | Five bundled aerial photographs with an optional clock. Can also be set as the system screensaver. |
-| **Files** | A Finder-style file manager with sidebar, icon and list views, Quick Look and USB drives. Its Share screen serves files to a phone over the local network while it is open. Also ships as a standalone 48 KB app. |
+| **Files** | A Finder-style file manager with sidebar, icon and list views, Quick Look and USB drives. Includes ZIP, folder search, large-file finding, pinned folders and SHA-256 checksums. Its Share screen serves files to a phone over the local network while it is open. Also ships as a standalone app. |
 
 ### Adaptive quality
 

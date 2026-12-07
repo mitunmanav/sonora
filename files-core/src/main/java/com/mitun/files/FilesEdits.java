@@ -194,6 +194,38 @@ final class FilesEdits {
                 });
     }
 
+    void compressZip(final File source) {
+        if (source == null || source.getParentFile() == null) {
+            return;
+        }
+        final File parent = source.getParentFile();
+        final String base = source.getName() + ".zip";
+        final String[] outName = {base};
+        runJob("Compressing", cancel -> {
+            String free = FileLogic.freeName(base, parent, false);
+            outName[0] = free;
+            return ZipOps.compress(Collections.singletonList(source), new File(parent, free),
+                    cancel, (done, total, name) -> reportProgress(done, total, name));
+        }, outName);
+    }
+
+    void extractZip(final File zipFile) {
+        if (zipFile == null || zipFile.getParentFile() == null) {
+            return;
+        }
+        final File parent = zipFile.getParentFile();
+        String rawName = zipFile.getName();
+        int dot = rawName.lastIndexOf('.');
+        final String base = dot > 0 ? rawName.substring(0, dot) : rawName + "_extracted";
+        final String[] outName = {base};
+        runJob("Extracting", cancel -> {
+            String free = FileLogic.freeName(base, parent, true);
+            outName[0] = free;
+            return ZipOps.extract(zipFile, new File(parent, free),
+                    cancel, (done, total, name) -> reportProgress(done, total, name));
+        }, outName);
+    }
+
     private interface Job {
         FileOps.Result run(AtomicBoolean cancel);
     }

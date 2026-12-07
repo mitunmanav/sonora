@@ -10,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,6 +32,16 @@ final class FilesSidebar {
         addSection("Favorites", Places.favourites(host,
                 host.getIntent().getStringExtra(FilesActivity.EXTRA_OWN_LABEL),
                 host.getIntent().getStringExtra(FilesActivity.EXTRA_OWN_FOLDER)));
+        String ownPath = host.getIntent().getStringExtra(FilesActivity.EXTRA_OWN_FOLDER);
+        List<File> pinned = FileBookmarks.parse(host.prefs.getString("bookmarks", ""));
+        List<Places.Place> pinnedPlaces = new ArrayList<>();
+        for (File dir : pinned) {
+            if (dir.isDirectory()) {
+                boolean needsAccess = ownPath == null || !FileLogic.isInside(ownPath, dir.getPath());
+                pinnedPlaces.add(new Places.Place(dir.getName(), Marks.FOLDER, dir, needsAccess));
+            }
+        }
+        addSection("Pinned", pinnedPlaces);
         addSection("Locations", Places.locations(host));
         // The rebuilt row of the place that is open stays the open one.
         if (current != null) {
