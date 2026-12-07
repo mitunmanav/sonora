@@ -68,8 +68,16 @@ public final class DeviceTier {
         }
         int tier = cached;
         if (tier == Integer.MIN_VALUE) {
-            SystemInfo info = SystemInfo.get(context);
-            tier = resolve(info.totalMemory, info.lowRam, new Prefs(context).performance());
+            android.app.ActivityManager am = (android.app.ActivityManager)
+                    context.getApplicationContext().getSystemService(Context.ACTIVITY_SERVICE);
+            boolean lowRam = am != null && am.isLowRamDevice();
+            long totalMemory = 0L;
+            if (am != null) {
+                android.app.ActivityManager.MemoryInfo info = new android.app.ActivityManager.MemoryInfo();
+                am.getMemoryInfo(info);
+                totalMemory = info.totalMem;
+            }
+            tier = resolve(totalMemory, lowRam, new Prefs(context).performance());
             cached = tier;
         }
         return tier;

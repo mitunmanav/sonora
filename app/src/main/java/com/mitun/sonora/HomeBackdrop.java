@@ -29,7 +29,7 @@ final class HomeBackdrop {
     /** The small blurred wallpaper: the open grid, frosted glass, the first frame. */
     Bitmap softened;
     /** Bumped for each bake, so a slow one that was overtaken is dropped. */
-    private int glassGeneration;
+    private volatile int glassGeneration;
     /** What the glass was last baked from, so a resume does not bake it again. */
     private String glassKey = "";
     /** One thread for the bakes, so rapid layout churn cannot flood the CPU. */
@@ -84,6 +84,9 @@ final class HomeBackdrop {
         }
         final float dockRadius = Ui.dpf(host, HomeActivity.DOCK_RADIUS_DP);
         glassBaker.execute(() -> {
+            if (generation != glassGeneration || host.isDestroyed()) {
+                return;
+            }
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             Bitmap dockLens = null;
             Bitmap clockLens = null;
@@ -91,8 +94,17 @@ final class HomeBackdrop {
             try {
                 dockLens = GlassLens.bake(source, width, height, HeroBackgroundView.ZOOM, dock,
                         dockRadius, DOCK_LENS_SCALE);
+                if (generation != glassGeneration || host.isDestroyed()) {
+                    recycleQuietly(dockLens);
+                    return;
+                }
                 clockLens = GlassLens.bake(source, width, height, HeroBackgroundView.ZOOM, clock,
                         clock.height() / 2f, 1);
+                if (generation != glassGeneration || host.isDestroyed()) {
+                    recycleQuietly(dockLens);
+                    recycleQuietly(clockLens);
+                    return;
+                }
                 searchLens = GlassLens.bake(source, width, height, HeroBackgroundView.ZOOM, search,
                         search.height() / 2f, 1);
             } catch (RuntimeException | OutOfMemoryError ignored) {
@@ -106,6 +118,10 @@ final class HomeBackdrop {
                     host.scroll.dockMaterial.setBackdrop(bakedDock, 0x1F000000);
                     host.clockPill.setBackdrop(bakedClock);
                     host.searchPill.setBackdrop(bakedSearch);
+                } else {
+                    recycleQuietly(bakedDock);
+                    recycleQuietly(bakedClock);
+                    recycleQuietly(bakedSearch);
                 }
             });
         });
@@ -165,6 +181,12 @@ final class HomeBackdrop {
             host.scroll.dockMaterial.setBackdrop(null, 0x1F000000);
             host.clockPill.setBackdrop(null);
             host.searchPill.setBackdrop(null);
+        }
+    }
+
+    private static void recycleQuietly(Bitmap bitmap) {
+        if (bitmap != null && !bitmap.isRecycled()) {
+            bitmap.recycle();
         }
     }
 

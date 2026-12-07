@@ -95,7 +95,7 @@ public final class Ui {
     }
 
     public static Typeface medium() {
-        return Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        return Type.face(Type.HEADING);
     }
 
     public static void immersive(Activity activity) {

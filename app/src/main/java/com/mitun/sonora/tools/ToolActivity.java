@@ -61,6 +61,8 @@ public final class ToolActivity extends Activity {
     private String pendingUninstallLabel;
     /** When the ask was made; an answer cannot come back faster than this. */
     private long uninstallAskedAt;
+    /** The first onResume runs right after onCreate, which just built the screen. */
+    private boolean skipFirstResume = true;
 
     public static void open(Context context, String screen) {
         Intent intent = new Intent(context, ToolActivity.class);
@@ -518,6 +520,10 @@ public final class ToolActivity extends Activity {
         Ui.immersive(this);
         reportUninstall();
         Motion.refresh(this);
+        if (skipFirstResume) {
+            skipFirstResume = false;
+            return;
+        }
         // A system screen can change what a row says - the network, the
         // screen saver, the home-screen role - so the settings are rebuilt
         // on the way back. Screens with content of their own (the app list,

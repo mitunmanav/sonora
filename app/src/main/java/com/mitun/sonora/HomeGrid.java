@@ -377,6 +377,7 @@ final class HomeGrid {
             return false;
         }
         gridKey = key;
+        host.layout.invalidateMetrics();
         return true;
     }
 }

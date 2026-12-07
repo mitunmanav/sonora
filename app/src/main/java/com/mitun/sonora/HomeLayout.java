@@ -47,6 +47,7 @@ final class HomeLayout {
     int rowHeightPx;
     int dockTravelPx;
     int openExtraPx;
+    private Grid.Metrics cachedMetrics;
 
     HomeLayout(HomeActivity host) {
         this.host = host;
@@ -227,9 +228,18 @@ final class HomeLayout {
 
     /** Grid metrics for the real screen, so a 720p stick and a 4K panel match. */
     Grid.Metrics gridMetrics() {
-        int widthDp = Math.round(host.getResources().getDisplayMetrics().widthPixels
-                / host.getResources().getDisplayMetrics().density);
-        return Grid.resolve(widthDp, host.prefs.columns());
+        Grid.Metrics metrics = cachedMetrics;
+        if (metrics == null) {
+            int widthDp = Math.round(host.getResources().getDisplayMetrics().widthPixels
+                    / host.getResources().getDisplayMetrics().density);
+            metrics = Grid.resolve(widthDp, host.prefs.columns());
+            cachedMetrics = metrics;
+        }
+        return metrics;
+    }
+
+    void invalidateMetrics() {
+        cachedMetrics = null;
     }
 
     /** The room the app names take under an icon, if the names are shown. */

@@ -40,7 +40,23 @@ public final class Type {
             "sans-serif-medium", "sans-serif-medium", "sans-serif-medium",
             "sans-serif", "sans-serif", "sans-serif-medium"};
 
+    private static Typeface regular;
+    private static Typeface medium;
+
     private Type() {
+    }
+
+    static Typeface face(int style) {
+        if ("sans-serif-medium".equals(FACES[style])) {
+            if (medium == null) {
+                medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+            }
+            return medium;
+        }
+        if (regular == null) {
+            regular = Typeface.create("sans-serif", Typeface.NORMAL);
+        }
+        return regular;
     }
 
     /** Applies a style to a text view. */
@@ -49,7 +65,7 @@ public final class Type {
             style = BODY;
         }
         view.setTextSize(SIZES[style]);
-        view.setTypeface(Typeface.create(FACES[style], Typeface.NORMAL));
+        view.setTypeface(face(style));
         view.setLetterSpacing(TRACKING[style]);
         view.setLineSpacing(0f, LEADING[style]);
     }
@@ -63,7 +79,7 @@ public final class Type {
             style = BODY;
         }
         paint.setTextSize(Ui.spf(context, SIZES[style]));
-        paint.setTypeface(Typeface.create(FACES[style], Typeface.NORMAL));
+        paint.setTypeface(face(style));
         paint.setLetterSpacing(TRACKING[style]);
     }
 }

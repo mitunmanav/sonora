@@ -166,17 +166,21 @@ public final class ScreensaverView extends FrameLayout {
         }
 
         @Override
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            if (h > 0) {
+                scrimPaint.setShader(new LinearGradient(0, h * 0.72f, 0, h,
+                        new int[]{0x00000000, 0x8C000000},
+                        new float[]{0f, 1f}, Shader.TileMode.CLAMP));
+            }
+        }
+
+        @Override
         protected void onDraw(Canvas canvas) {
             int w = getWidth();
             int h = getHeight();
             if (w == 0 || h == 0) {
                 return;
-            }
-            if (scrimPaint.getShader() == null) {
-                // Built once: a new gradient every draw is garbage every draw.
-                scrimPaint.setShader(new LinearGradient(0, h * 0.72f, 0, h,
-                        new int[]{0x00000000, 0x8C000000},
-                        new float[]{0f, 1f}, Shader.TileMode.CLAMP));
             }
             canvas.drawRect(0, h * 0.72f, w, h, scrimPaint);
             if (!show || sceneIndex < 0) {
@@ -256,20 +260,22 @@ public final class ScreensaverView extends FrameLayout {
         setFocusableInTouchMode(true);
         // The saver takes the keys while it is up, so TalkBack should say what it is.
         setContentDescription("Screen Saver");
-        // The full scene list scans storage, which does not belong on the
-        // thread that starts the dream — and must not queue ahead of the
-        // first scene decode, or the panel stays black while it walks.
-        scanThread = new Thread(() -> {
-            final java.util.List<Scenes.Scene> all = Scenes.all(context);
-            final boolean[] flags = Scenes.hiddenFlags(prefs, all);
-            post(() -> {
-                scenes = all;
-                hidden = flags;
-                overlay.setScenes(all);
-            });
-        }, "sonora-screensaver-scan");
-        scanThread.setDaemon(true);
-        scanThread.start();
+        // Only scan storage when device photos are enabled; bundled-only already has Scenes.ALL.
+        if (prefs.screensaverPhotoSource() != 0) {
+            scanThread = new Thread(() -> {
+                final java.util.List<Scenes.Scene> all = Scenes.all(context);
+                final boolean[] flags = Scenes.hiddenFlags(prefs, all);
+                post(() -> {
+                    scenes = all;
+                    hidden = flags;
+                    overlay.setScenes(all);
+                });
+            }, "sonora-screensaver-scan");
+            scanThread.setDaemon(true);
+            scanThread.start();
+        } else {
+            scanThread = null;
+        }
     }
 
     public void setSceneDurationSec(int seconds) {
@@ -512,7 +518,9 @@ public final class ScreensaverView extends FrameLayout {
     @Override
     protected void onDetachedFromWindow() {
         stop();
-        scanThread.interrupt();
+        if (scanThread != null) {
+            scanThread.interrupt();
+        }
         decodeExecutor.shutdownNow();
         super.onDetachedFromWindow();
     }
