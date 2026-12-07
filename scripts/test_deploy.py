@@ -1,4 +1,5 @@
 """Deployment must never install a stale APK after a failed build."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,7 +9,9 @@ import unittest
 
 class DeployTest(unittest.TestCase):
     def run_deploy(self, build_status):
-        with tempfile.TemporaryDirectory() as directory:
+        # Place the temp workspace beside this script so ./gradlew works even when /tmp is noexec.
+        with tempfile.TemporaryDirectory(prefix=".test-deploy-",
+                                         dir=Path(__file__).resolve().parent) as directory:
             root = Path(directory)
             (root / "scripts").mkdir()
             shutil.copyfile(Path(__file__).with_name("deploy.sh"), root / "scripts/deploy.sh")
@@ -18,8 +21,10 @@ class DeployTest(unittest.TestCase):
             gradle.write_text(f"#!/bin/bash\necho build-diagnostic\nexit {build_status}\n",
                               encoding="utf-8")
             gradle.chmod(0o755)
-            result = subprocess.run(["bash", "scripts/deploy.sh"], cwd=root,
-                                    capture_output=True, text=True)
+            # Clear BASH_ENV/ENV so host shell startup scripts cannot change cwd.
+            env = {k: v for k, v in os.environ.items() if k not in ("BASH_ENV", "ENV")}
+            result = subprocess.run(["bash", "--noprofile", "--norc", "scripts/deploy.sh"],
+                                    cwd=root, env=env, capture_output=True, text=True)
             log = root / "tv.log"
             return result, log.read_text() if log.exists() else ""
 
