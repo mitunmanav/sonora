@@ -23,6 +23,7 @@ final class HomeScroll {
     int gridLabelBase;
     int gridLabelRow;
     float gridScroll;
+    private float lastDockLens = -1f;
     final Motion.FloatProperty gridScrollValue = new Motion.FloatProperty() {
         @Override
         public float get() {
@@ -86,13 +87,23 @@ final class HomeScroll {
         if (host.saver.screensaver == null) {
             // Under the saver everything stays GONE; a scroll spring still in
             // flight must not bring the wallpaper back over it.
-            host.gridBackdrop.setVisibility(open > 0f ? View.VISIBLE : View.GONE);
+            int wantBackdrop = open > 0f ? View.VISIBLE : View.GONE;
+            if (host.gridBackdrop.getVisibility() != wantBackdrop) {
+                host.gridBackdrop.setVisibility(wantBackdrop);
+            }
             // Once the blur covers it, drawing the wallpaper is a screen of wasted pixels.
-            host.hero.setVisibility(open >= 1f ? View.INVISIBLE : View.VISIBLE);
+            int wantHero = open >= 1f ? View.INVISIBLE : View.VISIBLE;
+            if (host.hero.getVisibility() != wantHero) {
+                host.hero.setVisibility(wantHero);
+            }
         }
         // The lens fade is quantised: every step still reads as motion, but the
         // dock does not repaint on every frame of the scroll.
-        dockMaterial.setLens(Math.round((1f - open) * 16f) / 16f);
+        float lens = Math.round((1f - open) * 16f) / 16f;
+        if (lens != lastDockLens) {
+            lastDockLens = lens;
+            dockMaterial.setLens(lens);
+        }
         placeFocusGlass(false);
     }
 

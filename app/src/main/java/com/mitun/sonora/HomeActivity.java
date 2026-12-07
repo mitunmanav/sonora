@@ -97,13 +97,22 @@ public class HomeActivity extends Activity {
         }
         // The hero below paints every pixel, so the window has no need to first.
         getWindow().setBackgroundDrawable(null);
-        handler.post(saver.idleWatcher);
         // Seeded here so the first resume does not read the grid as changed
         // and rebuild it a second time.
         grid.gridKey = prefs.gridKey();
         appChanges = new AppChanges(this);
-        appChanges.start();
         grid.loadApps();
+        // Defer non-critical watchers until the main thread finishes its first draw pass.
+        Looper.myQueue().addIdleHandler(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                appChanges.start();
+                if (resumed && saver.screensaver == null) {
+                    handler.removeCallbacks(saver.idleWatcher);
+                    handler.post(saver.idleWatcher);
+                }
+            }
+            return false;
+        });
         if (!prefs.welcomeSeen()) {
             // The setup runs once, on the first launch. It is marked as seen
             // before it opens, so a restart in the middle of it does not bring

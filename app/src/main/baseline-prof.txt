@@ -1,0 +1,31 @@
+# ART Baseline Profile for Sonora cold start and D-pad grid navigation.
+# Compiled directly by AGP compileReleaseArtProfile with zero runtime dependencies.
+HSPLcom/mitun/sonora/HomeActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/mitun/sonora/HomeActivity;->onResume()V
+HSPLcom/mitun/sonora/HomeActivity;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+HSPLcom/mitun/sonora/HomeLayout;->buildLayout()V
+HSPLcom/mitun/sonora/HomeGrid;->loadApps()V
+HSPLcom/mitun/sonora/HomeGrid;->buildGrid()V
+HSPLcom/mitun/sonora/HomeScroll;->scrollToRow(IZ)V
+HSPLcom/mitun/sonora/HomeScroll;->applyGridScroll(F)V
+HSPLcom/mitun/sonora/HomeScroll;->placeFocusGlass(Z)V
+HSPLcom/mitun/sonora/HomeInput;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+HSPLcom/mitun/sonora/HomeFocus;->**(**)**
+HSPLcom/mitun/sonora/HomeBackdrop;->applyWallpaper()V
+HSPLcom/mitun/sonora/AppRepository;->get(Landroid/content/Context;I)Ljava/util/List;
+HSPLcom/mitun/sonora/AppOrdering;->**(**)**
+HSPLcom/mitun/sonora/AppSearch;->**(**)**
+HSPLcom/mitun/sonora/DeviceTier;->**(**)**
+HSPLcom/mitun/sonora/Grid;->**(**)**
+HSPLcom/mitun/sonora/GridRowSpacing;->**(**)**
+HSPLcom/mitun/sonora/Prefs;->**(**)**
+HSPLcom/mitun/sonora/ui/BackdropView;->onDraw(Landroid/graphics/Canvas;)V
+HSPLcom/mitun/sonora/ui/HeroBackgroundView;->onDraw(Landroid/graphics/Canvas;)V
+HSPLcom/mitun/sonora/ui/AppTileView;->**(**)**
+HSPLcom/mitun/sonora/ui/FocusGlassView;->**(**)**
+HSPLcom/mitun/sonora/ui/GlassDrawable;->**(**)**
+HSPLcom/mitun/sonora/ui/GlassPillView;->**(**)**
+HSPLcom/mitun/sonora/ui/Motion;->**(**)**
+HSPLcom/mitun/sonora/ui/Spring;->**(**)**
+HSPLcom/mitun/sonora/ui/Theme;->**(**)**
+HSPLcom/mitun/sonora/ui/Ui;->**(**)**
