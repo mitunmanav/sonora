@@ -19,6 +19,9 @@ import com.mitun.sonora.ui.Motion;
 import com.mitun.sonora.ui.Theme;
 import com.mitun.sonora.ui.Ui;
 
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
+
 /**
  * Sonora: a tvOS-style home screen for Android TV.
  *
@@ -72,6 +75,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DebugTools.installStrictMode(this);
         prefs = new Prefs(this);
         backdrop = new HomeBackdrop(this);
         Theme.load(this);
@@ -86,12 +90,10 @@ public class HomeActivity extends Activity {
         latest = new java.lang.ref.WeakReference<>(this);
         builtLight = Theme.isLight();
         builtTier = DeviceTier.get(this);
+        DebugTools.record("home", "create", "tier=" + builtTier + " light=" + builtLight);
         Ui.immersive(this);
-        android.os.Trace.beginSection("Sonora.home.layout");
-        try {
+        try (DebugTools.TraceScope ignored = DebugTools.trace("Sonora.home.layout")) {
             layout.buildLayout();
-        } finally {
-            android.os.Trace.endSection();
         }
         // The hero below paints every pixel, so the window has no need to first.
         getWindow().setBackgroundDrawable(null);
@@ -206,6 +208,7 @@ public class HomeActivity extends Activity {
         if (Theme.isLight() != builtLight || DeviceTier.get(this) != builtTier) {
             // The search and Control Center build from the theme, and the tier set
             // the window and the cards, so a change in Settings needs a fresh screen.
+            DebugTools.record("home", "recreate", "theme_or_tier_changed");
             recreate();
             return;
         }
@@ -253,6 +256,7 @@ public class HomeActivity extends Activity {
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        DebugTools.record("home", "trim_memory", "level=" + level + " resumed=" + resumed);
         if (resumed) {
             // On screen, the picture is what the user is looking at, so it stays.
             // Only a real emergency changes it, for the lightest one there is.
@@ -318,5 +322,21 @@ public class HomeActivity extends Activity {
         } else {
             input.cancelBackPress();
         }
+    }
+
+    @Override
+    public void dump(String prefix, FileDescriptor fd, PrintWriter writer, String[] args) {
+        super.dump(prefix, fd, writer, args);
+        writer.println(prefix + "Sonora HomeActivity:");
+        writer.println(prefix + "  tier=" + builtTier + " light=" + builtLight
+                + " resumed=" + resumed + " artworkDropped=" + artworkDropped);
+        writer.println(prefix + "  apps=" + grid.appEntries.length
+                + " tiles=" + grid.tiles.size()
+                + " favourites=" + grid.favourites.size()
+                + " loadGen=" + grid.appsLoadGeneration);
+        writer.println(prefix + "  overlayOpen=" + overlayOpen()
+                + " screensaverActive=" + (saver.screensaver != null)
+                + " companionOwner=" + (CompanionAccess.owner() == this));
+        DebugTools.dump(prefix + "  ", writer);
     }
 }
