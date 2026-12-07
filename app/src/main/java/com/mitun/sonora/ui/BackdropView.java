@@ -5,6 +5,8 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.view.View;
 
@@ -29,8 +31,10 @@ public final class BackdropView extends View {
     private static Bitmap softBitmap;
 
     private Bitmap bitmap;
-    private final Paint scrim = new Paint();
+    private final Paint drawPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF destination = new RectF();
+    private final RectF drawRect = new RectF();
+    private final int fallbackColor;
 
     /**
      * Cheap: it only looks in the shared blur. A miss draws the scrim over
@@ -41,7 +45,9 @@ public final class BackdropView extends View {
         super(context);
         Prefs prefs = new Prefs(context);
         bitmap = remembered(key(prefs.wallpaper(), prefs.wallpaperUri()));
-        scrim.setColor(Theme.backdropScrim());
+        int scrimColor = Theme.backdropScrim();
+        drawPaint.setColorFilter(new PorterDuffColorFilter(scrimColor, PorterDuff.Mode.SRC_OVER));
+        fallbackColor = premixOverBlack(scrimColor);
     }
 
     /** What identifies a wallpaper in the shared blur. */
@@ -62,8 +68,18 @@ public final class BackdropView extends View {
     /** A backdrop that is handed its blur, so the home screen makes it only once. */
     public BackdropView(Context context, Bitmap blurred) {
         super(context);
-        scrim.setColor(Theme.backdropScrim());
+        int scrimColor = Theme.backdropScrim();
+        drawPaint.setColorFilter(new PorterDuffColorFilter(scrimColor, PorterDuff.Mode.SRC_OVER));
+        fallbackColor = premixOverBlack(scrimColor);
         bitmap = blurred;
+    }
+
+    private static int premixOverBlack(int color) {
+        int a = Color.alpha(color);
+        int r = (Color.red(color) * a + 127) / 255;
+        int g = (Color.green(color) * a + 127) / 255;
+        int b = (Color.blue(color) * a + 127) / 255;
+        return Color.rgb(r, g, b);
     }
 
     /** The small blurred picture, for glass that frosts what is behind it. */
@@ -72,6 +88,9 @@ public final class BackdropView extends View {
     }
 
     public void setSoftened(Bitmap blurred) {
+        if (bitmap == blurred) {
+            return;
+        }
         bitmap = blurred;
         invalidate();
     }
@@ -111,10 +130,9 @@ public final class BackdropView extends View {
         int height = getHeight();
         if (bitmap != null && !bitmap.isRecycled()) {
             destination.set(0f, 0f, width, height);
-            Ui.drawCenterCrop(canvas, bitmap, destination, 1f, 0f, 0f);
+            Ui.drawCenterCrop(canvas, bitmap, destination, 1f, 0f, 0f, drawPaint, drawRect);
         } else {
-            canvas.drawColor(Color.BLACK);
+            canvas.drawColor(fallbackColor);
         }
-        canvas.drawRect(0f, 0f, width, height, scrim);
     }
 }

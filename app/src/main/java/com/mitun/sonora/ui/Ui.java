@@ -359,6 +359,14 @@ public final class Ui {
      */
     public static void drawCenterCrop(Canvas canvas, Bitmap bitmap, RectF destination, float zoom,
                                       float offsetX, float offsetY, int alpha) {
+        Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        paint.setAlpha(alpha);
+        drawCenterCrop(canvas, bitmap, destination, zoom, offsetX, offsetY, paint, new RectF());
+    }
+
+    /** Zero-allocation draw path for views that own their Paint and scratch RectF. */
+    public static void drawCenterCrop(Canvas canvas, Bitmap bitmap, RectF destination, float zoom,
+                                      float offsetX, float offsetY, Paint paint, RectF scratch) {
         if (bitmap == null || bitmap.isRecycled()) {
             return;
         }
@@ -369,9 +377,8 @@ public final class Ui {
         float sh = bitmap.getHeight() * scale;
         float left = destination.left - (sw - dw) / 2f + offsetX;
         float top = destination.top - (sh - dh) / 2f + offsetY;
-        Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
-        paint.setAlpha(alpha);
-        canvas.drawBitmap(bitmap, null, new RectF(left, top, left + sw, top + sh), paint);
+        scratch.set(left, top, left + sw, top + sh);
+        canvas.drawBitmap(bitmap, null, scratch, paint);
     }
 
     public static int lerpColor(int a, int b, float t) {

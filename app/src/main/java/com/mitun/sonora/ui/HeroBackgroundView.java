@@ -23,9 +23,11 @@ public final class HeroBackgroundView extends View {
 
     private static final float SCRIM_END = 0.30f;
 
+    private final Paint drawPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint scrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fallbackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final RectF drawRect = new RectF();
     private Bitmap wallpaper;
     /** The small blurred picture, shown until the real one has been decoded. */
     private Bitmap placeholder;
@@ -35,11 +37,17 @@ public final class HeroBackgroundView extends View {
     }
 
     public void setWallpaper(Bitmap bitmap) {
+        if (wallpaper == bitmap) {
+            return;
+        }
         wallpaper = bitmap;
         invalidate();
     }
 
     public void setPlaceholder(Bitmap bitmap) {
+        if (placeholder == bitmap) {
+            return;
+        }
         placeholder = bitmap;
         if (wallpaper == null) {
             invalidate();
@@ -68,9 +76,9 @@ public final class HeroBackgroundView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         if (wallpaper != null && !wallpaper.isRecycled()) {
-            Ui.drawCenterCrop(canvas, wallpaper, rect, ZOOM, 0, 0);
+            Ui.drawCenterCrop(canvas, wallpaper, rect, ZOOM, 0, 0, drawPaint, drawRect);
         } else if (placeholder != null && !placeholder.isRecycled()) {
-            Ui.drawCenterCrop(canvas, placeholder, rect, ZOOM, 0, 0);
+            Ui.drawCenterCrop(canvas, placeholder, rect, ZOOM, 0, 0, drawPaint, drawRect);
         } else {
             canvas.drawRect(rect, fallbackPaint);
         }
