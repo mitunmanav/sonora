@@ -221,7 +221,7 @@ final class HomeOverlays {
         final AppSwitcherView closing = appSwitcher;
         appSwitcher = null;
         host.updateSuppressIdle();
-        host.showChevron(true);
+        host.showChevron(host.grid.focusedRow() <= 0);
         closing.close(() -> {
             overlayHost.removeView(closing);
             host.restoreFocus();

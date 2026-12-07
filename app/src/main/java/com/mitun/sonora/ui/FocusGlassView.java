@@ -49,6 +49,8 @@ public final class FocusGlassView extends View {
             // pure compositing. On the lightest tier the slab draws nothing and
             // the card's own scale carries the focus.
             setLayerType(LAYER_TYPE_HARDWARE, null);
+        } else {
+            setVisibility(GONE);
         }
         setAlpha(0f);
     }
@@ -60,6 +62,9 @@ public final class FocusGlassView extends View {
      */
     public void showAt(float centerX, float centerY, float cardWidth,
                        float cardHeight, boolean animate) {
+        if (!shadow) {
+            return;
+        }
         float w = cardWidth + pad * 2f;
         float h = cardHeight + pad * 2f;
         android.view.ViewGroup.LayoutParams lp = getLayoutParams();
@@ -88,6 +93,9 @@ public final class FocusGlassView extends View {
 
     /** Shows or hides the slab. Alpha is a RenderNode property: free. */
     public void setShown(boolean shown) {
+        if (!shadow) {
+            return;
+        }
         Motion.spring(this, Motion.ALPHA, shown ? 1f : 0f,
                 Motion.DAMPING_CRITICAL, Motion.RESPONSE_FOCUS);
     }

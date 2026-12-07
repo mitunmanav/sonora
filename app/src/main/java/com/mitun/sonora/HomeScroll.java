@@ -156,7 +156,9 @@ final class HomeScroll {
         gridLabelBase = Math.round(((FrameLayout.LayoutParams) grid.getLayoutParams()).topMargin
                 + host.layout.barPadPx + row * host.layout.rowStridePx()
                 + host.layout.rowHeightPx + grown + Ui.dp(host, 5));
-        applyGridScroll(gridScroll);
+        float open = Grid.openProgress(gridScroll, host.layout.dockTravelPx);
+        gridLabel.setTranslationY(gridLabelBase + gridScroll
+                + gridLabelRow * host.layout.openExtraPx * open);
         Motion.spring(gridLabel, Motion.ALPHA, 1f, Motion.DAMPING_CRITICAL,
                 Motion.RESPONSE_FOCUS);
     }

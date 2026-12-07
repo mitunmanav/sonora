@@ -128,4 +128,9 @@ public final class Spring {
         return Math.abs(value - target) <= positionTolerance
                 && Math.abs(velocity) <= velocityTolerance;
     }
+
+    /** True when a stationary value is already within rest tolerance of the target. */
+    static boolean isSettled(float current, float target) {
+        return Math.abs(current - target) <= 0.0005f;
+    }
 }

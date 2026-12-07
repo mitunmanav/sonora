@@ -204,14 +204,27 @@ public final class Motion {
             }
             return;
         }
-        Runner runner = runner(view);
-        Track track = runner.tracks[kind];
+        Runner existing = runners.get(view);
+        Track track = existing == null ? null : existing.tracks[kind];
         if (track == null) {
+            float current = read(view, kind);
+            if (Spring.isSettled(current, target)) {
+                if (current != target) {
+                    write(view, kind, target);
+                }
+                if (onSettled != null) {
+                    onSettled.run();
+                }
+                return;
+            }
             // Start from the value that is on screen right now, never from
             // zero: an interrupted animation has to carry on from where it is.
-            track = new Track(viewProperty(view, kind), read(view, kind));
+            Runner runner = existing != null ? existing : runner(view);
+            track = new Track(viewProperty(view, kind), current);
             runner.tracks[kind] = track;
+            existing = runner;
         }
+        Runner runner = existing;
         // A re-target must not throw away a callback that is already
         // waiting: those callbacks take the view out of its parent, and a
         // lost one leaves the view on the screen for good.
@@ -243,13 +256,23 @@ public final class Motion {
             property.set(target);
             return;
         }
-        Runner runner = runner(owner);
+        Runner existing = runners.get(owner);
         int index = KINDS + Math.max(0, Math.min(7, slot));
-        Track track = runner.tracks[index];
+        Track track = existing == null ? null : existing.tracks[index];
         if (track == null) {
-            track = new Track(property, property.get());
+            float current = property.get();
+            if (Spring.isSettled(current, target)) {
+                if (current != target) {
+                    property.set(target);
+                }
+                return;
+            }
+            Runner runner = existing != null ? existing : runner(owner);
+            track = new Track(property, current);
             runner.tracks[index] = track;
+            existing = runner;
         }
+        Runner runner = existing;
         track.onSettled = null;
         track.spring.setTarget(target, dampingRatio, response);
         start(runner);
