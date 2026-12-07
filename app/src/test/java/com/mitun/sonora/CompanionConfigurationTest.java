@@ -33,4 +33,16 @@ public class CompanionConfigurationTest {
         patch.put("hidden", new HashSet<>(Arrays.asList("com.example.app;reboot")));
         assertThrows(IllegalArgumentException.class, () -> CompanionConfiguration.validate(patch));
     }
+    @Test public void validatesColumnAndWallpaperBounds() {
+        Map<String,Object> valid = new HashMap<>();
+        valid.put("columns", 0); valid.put("wallpaper", -1);
+        assertEquals(valid, CompanionConfiguration.validate(valid));
+        valid.put("columns", Grid.MIN_COLUMNS); valid.put("wallpaper", Scenes.ALL.size() - 1);
+        assertEquals(valid, CompanionConfiguration.validate(valid));
+
+        Map<String,Object> lowCols = Collections.singletonMap("columns", Grid.MIN_COLUMNS - 1);
+        assertThrows(IllegalArgumentException.class, () -> CompanionConfiguration.validate(lowCols));
+        Map<String,Object> highWallpaper = Collections.singletonMap("wallpaper", Scenes.ALL.size());
+        assertThrows(IllegalArgumentException.class, () -> CompanionConfiguration.validate(highWallpaper));
+    }
 }

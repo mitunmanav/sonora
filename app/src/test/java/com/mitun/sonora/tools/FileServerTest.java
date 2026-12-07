@@ -121,6 +121,27 @@ public class FileServerTest {
         }
     }
 
+    @Test
+    public void aFolderWithDoubleLeadingSlashNeverRedirectsProtocolRelative() throws IOException {
+        File root = temp.newFolder();
+        assertTrue(new File(root, "sub").mkdirs());
+        FileServer server = new FileServer();
+        try (Socket socket = askSocket(server.start(root), "GET //sub HTTP/1.1\r\n\r\n")) {
+            assertEquals("HTTP/1.1 301 Moved Permanently",
+                    FileServer.readLine(socket.getInputStream()));
+            assertEquals("Location: /sub/",
+                    FileServer.readLine(socket.getInputStream()));
+        } finally {
+            server.stop();
+        }
+    }
+
+    @Test
+    public void htmlEscapeEncodesQuotesAndMarkup() {
+        assertEquals("&lt;a href=&quot;x&amp;y&quot;&gt;",
+                FileServer.escape("<a href=\"x&y\">"));
+    }
+
     /** The root is a folder asked for with its slash: it is listed. */
     @Test
     public void theRootIsListed() throws IOException {

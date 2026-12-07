@@ -167,4 +167,12 @@ public class SpringTest {
                 || Float.isNaN(spring.value()));
         assertTrue("never arrived: " + spring.value(), spring.atRest());
     }
+
+    @Test
+    public void stationaryToleranceMatchesRestThreshold() {
+        assertTrue(Spring.isSettled(1f, 1f));
+        assertTrue(Spring.isSettled(1f, 1.0004f));
+        assertFalse(Spring.isSettled(1f, 1.01f));
+        assertFalse(Spring.isSettled(Float.NaN, 1f));
+    }
 }

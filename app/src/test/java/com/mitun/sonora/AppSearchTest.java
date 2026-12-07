@@ -157,4 +157,17 @@ public class AppSearchTest {
         assertEquals(Collections.singletonList(entry),
                 AppSearch.filter(Collections.singletonList(entry), decomposed));
     }
+
+    @Test
+    public void asciiFastPathMatchesMixedAsciiAndAccentedLabels() {
+        AppEntry dulmen = app("com.dulmen", "Dülmen TV");
+        AppEntry hbo = app("com.hbo", "HBO-Max");
+        AppEntry prime = app("com.prime", "Prime Video");
+        AppSearch.Index index = AppSearch.index(Arrays.asList(dulmen, hbo, prime));
+
+        assertEquals(Collections.singletonList(dulmen), index.filter("dulmen"));
+        assertEquals(Collections.singletonList(dulmen), index.filter("DÜLMEN"));
+        assertEquals(Collections.singletonList(hbo), index.filter("max"));
+        assertEquals(Collections.singletonList(prime), index.filter("pv"));
+    }
 }
