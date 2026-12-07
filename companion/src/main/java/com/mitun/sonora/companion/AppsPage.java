@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.text.*;
 import android.widget.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 final class AppsPage {
     static void show(MainActivity host) {
@@ -16,23 +17,29 @@ final class AppsPage {
                 },r -> { host.history.record("install","selected APK",true); host.message("Android confirmed installation"); })))));
         EditText filter=PhoneUi.field(page,"Find a package","",InputType.TYPE_CLASS_TEXT);
         LinearLayout list=PhoneUi.column(host); page.addView(list);
-        PhoneUi.button(page,"Refresh apps",() -> load(host,list,filter));
-        if (host.connected()) load(host,list,filter);
+        AtomicReference<List<TvApps.App>> current=new AtomicReference<>(Collections.emptyList());
+        filter.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            public void onTextChanged(CharSequence s,int start,int before,int count) {
+                List<TvApps.App> apps=current.get();
+                if (!apps.isEmpty()) render(host,list,apps,s.toString());
+            }
+            public void afterTextChanged(Editable e) {}
+        });
+        PhoneUi.button(page,"Refresh apps",() -> load(host,list,filter,current));
+        if (host.connected()) load(host,list,filter,current);
     }
-    private static void load(MainActivity host,LinearLayout list,EditText filter) {
+    private static void load(MainActivity host,LinearLayout list,EditText filter,AtomicReference<List<TvApps.App>> current) {
         host.work("Reading TV apps…",() -> new TvApps(host.requireAdb()).list(),apps -> {
+            current.set(apps);
             render(host,list,apps,PhoneUi.value(filter));
-            filter.addTextChangedListener(new TextWatcher() {
-                public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
-                public void onTextChanged(CharSequence s,int start,int before,int count) { render(host,list,apps,s.toString()); }
-                public void afterTextChanged(Editable e) {}
-            });
             host.message(apps.size()+" packages · tap one for actions");
         });
     }
     private static void render(MainActivity host,LinearLayout list,List<TvApps.App> apps,String filter) {
         list.removeAllViews(); int count=0;
-        for (TvApps.App app:apps) if (app.pkg.toLowerCase(Locale.ROOT).contains(filter.toLowerCase(Locale.ROOT))) {
+        String needle=filter.toLowerCase(Locale.ROOT);
+        for (TvApps.App app:apps) if (app.pkg.toLowerCase(Locale.ROOT).contains(needle)) {
             if (++count>150) { PhoneUi.text(list,"Narrow the filter to see more packages",14,PhoneUi.MUTED); break; }
             PhoneUi.row(list,app.pkg,app.enabled?"Enabled":"Disabled",() -> actions(host,app));
         }

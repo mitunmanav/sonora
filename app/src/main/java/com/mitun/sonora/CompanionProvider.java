@@ -52,14 +52,19 @@ public final class CompanionProvider extends ContentProvider {
 
     private JSONObject apps(Activity owner) throws Exception {
         android.content.pm.PackageManager pm=owner.getPackageManager(); JSONArray apps=new JSONArray();
-        java.util.List<android.content.pm.ResolveInfo> entries=pm.queryIntentActivities(
-                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER),0);
+        String self=owner.getPackageName();
+        java.util.List<android.content.pm.ResolveInfo> entries=new ArrayList<>(pm.queryIntentActivities(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER),0));
         entries.addAll(pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0));
         Set<String> seen=new HashSet<>(); int bytes=0;
         for(android.content.pm.ResolveInfo info:entries) {
+            if(info==null || info.activityInfo==null) continue;
             String pkg=info.activityInfo.packageName;
-            if(!seen.add(pkg)) continue;
-            String label=info.loadLabel(pm).toString(); if(label.length()>128) label=label.substring(0,128);
+            if(pkg==null || pkg.equals(self) || !seen.add(pkg)) continue;
+            String label=pkg;
+            try { CharSequence cs=info.loadLabel(pm); if(cs!=null && cs.length()>0) label=cs.toString(); }
+            catch(Exception ignored) {}
+            if(label.length()>128) label=label.substring(0,128);
             bytes+=pkg.length()+label.length();
             if(apps.length()>=1000 || bytes>48000) throw new IllegalStateException("Too many apps to edit in one request");
             apps.put(new JSONObject().put("package",pkg).put("label",label));
@@ -67,10 +72,15 @@ public final class CompanionProvider extends ContentProvider {
         return new JSONObject().put("apps",apps);
     }
 
+    private static Map<String,Object> currentSnapshot(Activity activity, SharedPreferences prefs) {
+        Map<String,Object> current = CompanionConfiguration.snapshot(prefs.getAll());
+        if (!prefs.contains("clock24")) current.put("clock24", new Prefs(activity).clock24());
+        return current;
+    }
+
     private JSONObject execute(Activity activity, String method, JSONObject request) throws Exception {
         SharedPreferences prefs = activity.getSharedPreferences("sonora", Context.MODE_PRIVATE);
-        Map<String,Object> current = CompanionConfiguration.snapshot(prefs.getAll());
-        if(!prefs.contains("clock24")) current.put("clock24",new Prefs(activity).clock24());
+        Map<String,Object> current = currentSnapshot(activity, prefs);
         String revision = CompanionConfiguration.revision(current);
         if (method.equals("snapshot")) return snapshot(current, revision);
         if (method.equals("apply")) {
@@ -93,13 +103,17 @@ public final class CompanionProvider extends ContentProvider {
                 Object value = item.getValue(); String key = item.getKey();
                 if (value instanceof Boolean) editor.putBoolean(key, (Boolean)value);
                 else if (value instanceof Integer) editor.putInt(key, (Integer)value);
-                else if (value instanceof Set) editor.putStringSet(key, (Set<String>)value);
+                else if (value instanceof Set) {
+                    Set<String> strings = new HashSet<>();
+                    for (Object s : (Set<?>) value) strings.add(String.valueOf(s));
+                    editor.putStringSet(key, strings);
+                }
                 else if (value.equals("") && (key.equals("wallpaper_uri") || key.equals("ss_photo_folder"))) editor.remove(key);
                 else editor.putString(key, (String)value);
             }
             editor.apply();
             DeviceTier.refresh();
-            current = CompanionConfiguration.snapshot(prefs.getAll());
+            current = currentSnapshot(activity, prefs);
             JSONObject response = snapshot(current, CompanionConfiguration.revision(current));
             activity.recreate();
             return response;

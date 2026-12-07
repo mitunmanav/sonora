@@ -34,10 +34,12 @@ final class ConnectionTunnel implements Closeable {
                 if (closed) { close(); return; }
                 local.setTcpNoDelay(true);
                 Thread outgoing = new Thread(() -> pump(local, remote), "companion-send");
+                outgoing.setDaemon(true);
                 outgoing.start();
                 pump(remote, local);
             } catch (IOException ignored) { close(); }
         }, "companion-link");
+        accept.setDaemon(true);
         accept.start();
     }
 

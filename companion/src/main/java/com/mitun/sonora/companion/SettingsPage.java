@@ -61,7 +61,7 @@ final class SettingsPage {
                 Spinner choice=new Spinner(host); String[] options=choices(key);
                 choice.setAdapter(new ArrayAdapter<>(host,android.R.layout.simple_spinner_dropdown_item,options));
                 int index=((Number)value).intValue()+(key.equals("wallpaper")||key.equals("performance")?1:0);
-                if(key.equals("columns")) index=((Number)value).intValue()==0?0:((Number)value).intValue()-1;
+                if(key.equals("columns")) index=((Number)value).intValue()==0?0:((Number)value).intValue()-3;
                 choice.setSelection(Math.max(0,Math.min(options.length-1,index))); page.addView(choice); controls.put(key,choice);
             } else controls.put(key,PhoneUi.field(page,item[1],value.toString(),value instanceof Number
                     ?InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_SIGNED:InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE));
@@ -75,7 +75,7 @@ final class SettingsPage {
                     else if(control instanceof Spinner) {
                         int selected=((Spinner)control).getSelectedItemPosition();
                         if(key.equals("wallpaper")||key.equals("performance")) selected--;
-                        if(key.equals("columns")) selected=selected==0?0:selected+1;
+                        if(key.equals("columns")) selected=selected==0?0:selected+3;
                         patch.put(key,selected);
                     } else patch.put(key,values.get(key) instanceof Number?Integer.valueOf(PhoneUi.value((EditText)control)):PhoneUi.value((EditText)control));
                 }
@@ -86,7 +86,7 @@ final class SettingsPage {
     }
     private static String[] choices(String key) {
         switch(key) {
-            case "columns": return new String[]{"Automatic","2","3","4","5","6","7","8"};
+            case "columns": return new String[]{"Automatic","4","5","6","7","8"};
             case "labels": return new String[]{"Off","Focused app","All apps"};
             case "performance": return new String[]{"Automatic","LOW · simple effects","MID","HIGH"};
             case "mode": return new String[]{"Default","Technical"};

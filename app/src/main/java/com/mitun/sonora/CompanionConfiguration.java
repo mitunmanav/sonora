@@ -43,7 +43,7 @@ public final class CompanionConfiguration {
                 int n = (Integer) value;
                 int min = key.equals("performance") || key.equals("wallpaper") ? -1 : key.equals("ss_scene") ? 15 : 0;
                 int max = key.equals("columns") ? Grid.MAX_COLUMNS : key.equals("performance") ? 2
-                        : key.equals("wallpaper") ? 4 : key.equals("ss_delay") || key.equals("ss_scene") ? 86400
+                        : key.equals("wallpaper") ? Scenes.ALL.size() - 1 : key.equals("ss_delay") || key.equals("ss_scene") ? 86400
                         : key.equals("mode") ? 1 : 2;
                 if (n < min || n > max || key.equals("columns") && n != 0 && n < Grid.MIN_COLUMNS)
                     throw new IllegalArgumentException("Setting is outside its supported range: " + key);
