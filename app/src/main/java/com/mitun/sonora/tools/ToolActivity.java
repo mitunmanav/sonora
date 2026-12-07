@@ -67,7 +67,6 @@ public final class ToolActivity extends Activity {
     private long uninstallAskedAt;
     /** The first onResume runs right after onCreate, which just built the screen. */
     private boolean skipFirstResume = true;
-    private String currentTitle = "";
 
     public static void open(Context context, String screen) {
         Intent intent = new Intent(context, ToolActivity.class);
@@ -123,7 +122,6 @@ public final class ToolActivity extends Activity {
 
             @Override
             public void onTopChanged(String title) {
-                currentTitle = title == null ? "" : title;
                 if (inputsPanel != null && !inputsPanel.isTop()) inputsPanel.stop();
                 showMark(ToolRoutes.glyphForTitle(title));
             }
@@ -540,7 +538,6 @@ public final class ToolActivity extends Activity {
         super.dump(prefix, fd, writer, args);
         writer.println(prefix + "Sonora ToolActivity:");
         writer.println(prefix + "  stackDepth=" + (stack == null ? 0 : stack.depth())
-                + " topTitle=" + currentTitle
                 + " choiceOpen=" + (choiceOverlay != null)
                 + " wizardActive=" + (wizard != null)
                 + " companionOwner=" + (com.mitun.sonora.CompanionAccess.owner() == this));

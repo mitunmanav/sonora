@@ -4,9 +4,11 @@ import static com.mitun.sonora.DeviceChecks.onMain;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import com.mitun.sonora.tools.ToolActivity;
+import com.mitun.sonora.tools.ToolRoutes;
 import com.mitun.sonora.ui.ScreenStack;
 import com.mitun.sonora.ui.SettingRow;
 import com.mitun.sonora.ui.Theme;
@@ -31,13 +34,17 @@ public final class AppChecks {
     public static void run(Instrumentation instrumentation) {
         StringBuilder result = new StringBuilder("\n");
         int failures = 0;
-        Check[] checks = {() -> invalidation(instrumentation), () -> hiddenLauncher(instrumentation),
+        Check[] checks = {() -> packageObservationBeforeRead(instrumentation),
+                () -> invalidation(instrumentation), () -> hiddenLauncher(instrumentation),
                 () -> filterInk(instrumentation), () -> screenIdentity(instrumentation),
+                () -> companionScreenRoute(instrumentation),
                 () -> backAfterWindowBlur(instrumentation),
                 () -> com.mitun.sonora.ui.WallpaperChecks.cachedWallpaperCancelsNewerDecode(instrumentation),
                 () -> com.mitun.files.ThumbnailChecks.verify(instrumentation)};
-        String[] names = {"cache invalidation never waits for app loading", "disabled launchers remain restorable",
+        String[] names = {"package observation starts before reading apps",
+                "cache invalidation never waits for app loading", "disabled launchers remain restorable",
                 "focused app filters keep dark ink", "screen identity survives title changes",
+                "companion tool route opens the screen on the existing stack",
                 "Home ignores Back released after window blur",
                 "cached wallpaper rejects an intervening decode", "thumbnail cache and rows respect lifetime"};
         for (int i = 0; i < checks.length; i++) {
@@ -103,6 +110,51 @@ public final class AppChecks {
             if (!stack.isTop(inputs)) throw new AssertionError("Refresh below lost screen identity");
             stack.showContent("Inputs", null, new View(instrumentation.getTargetContext()));
             if (stack.isTop(inputs)) throw new AssertionError("Replacement kept old screen identity");
+        });
+    }
+
+    private static void companionScreenRoute(Instrumentation instrumentation) {
+        ToolActivity tools = (ToolActivity) instrumentation.startActivitySync(
+                new Intent(instrumentation.getTargetContext(), ToolActivity.class)
+                        .putExtra(ToolActivity.EXTRA_SCREEN, ToolRoutes.SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        try {
+            onMain(instrumentation, () -> {
+                ScreenStack stack = tools.stack();
+                View settings = stack.topContent();
+                int depth = stack.depth();
+
+                tools.openCompanionScreen(ToolRoutes.SAVER);
+                require(stack.depth() == depth + 1, "Screen Saver did not open over Settings");
+                require(text(stack.getChildAt(stack.getChildCount() - 1), "Screen Saver") != null,
+                        "Companion route did not open Screen Saver");
+                stack.pop();
+                require(stack.topContent() == settings, "Back did not restore the Settings screen");
+            });
+        } finally {
+            onMain(instrumentation, tools::finish);
+        }
+    }
+
+    private static void packageObservationBeforeRead(Instrumentation instrumentation) {
+        onMain(instrumentation, () -> {
+            int[] legacyServiceLookups = {0};
+            Context context = new ContextWrapper(instrumentation.getTargetContext()) {
+                @Override public Context getApplicationContext() { return this; }
+
+                @Override public Object getSystemService(String name) {
+                    if (Context.LAUNCHER_APPS_SERVICE.equals(name)) {
+                        legacyServiceLookups[0]++;
+                        return null;
+                    }
+                    return super.getSystemService(name);
+                }
+            };
+            AppChanges changes = new AppChanges(context);
+            changes.markRead();
+            int expected = Build.VERSION.SDK_INT < 26 ? 1 : 0;
+            require(legacyServiceLookups[0] == expected,
+                    "App-list read started without selecting the expected package observation");
         });
     }
 

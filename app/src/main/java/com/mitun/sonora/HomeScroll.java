@@ -97,9 +97,8 @@ final class HomeScroll {
                 host.hero.setVisibility(wantHero);
             }
         }
-        // Quantised lens fade: 6 steps read smoothly over the ~250 ms transition while
-        // cutting mid-scroll dock display-list re-recordings by >60%.
-        float lens = Math.round((1f - open) * 6f) / 6f;
+        // Keep the 16-step fade while skipping repeated writes of the same value.
+        float lens = Math.round((1f - open) * 16f) / 16f;
         if (lens != lastDockLens) {
             lastDockLens = lens;
             dockMaterial.setLens(lens);

@@ -2818,3 +2818,23 @@ Full host verification passed: 162 launcher JVM tests, 62 Files JVM tests,
 The Android checks were compiled, not run. No feature, asset or dependency
 was added or removed. No frame-time, input-latency, RAM or compatibility
 claim follows from this pass.
+
+## 88. Session: Review and integrate Neon's v1.1 patch
+
+Applied the 17-commit performance and maintenance series to `d9b54da`.
+Package observation now starts before the initial app read on API 23–25.
+Home lifecycle callbacks own the idle watcher. Kept the 16-step dock fade
+and the backdrop layout fix. Glass work expires when a wallpaper or tier is
+replaced and during teardown. Banner rendering respects drawable opacity.
+Removed the unused screen-stack model and kept ownership checks on the real
+stack. Added instrumentation checks for startup observation and tool routing.
+
+Full host verification passed on Linux with JDK 21, Java 17 source compatibility
+and Android SDK 35. All 179 launcher JVM tests, 62 Files Core JVM tests, and 27
+script tests passed. Both release APKs and the launcher instrumentation APK
+built. The launcher release APK contains the compiled ART baseline profile.
+
+Phone companion checks and on-device launcher tests remain open. Performance,
+animation parity, and memory use on a physical 1 GB TV are unmeasured. The
+patch adds no persisted preference keys or runtime dependencies. Source
+rollback does not undo any actions carried out by the phone companion.

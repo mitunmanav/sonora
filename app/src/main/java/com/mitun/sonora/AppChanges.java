@@ -46,6 +46,9 @@ public final class AppChanges {
                 // Nothing changed since boot: the count is still at its start.
                 sequence = 0;
             }
+        } else {
+            // Register before the package query so a change during that query is visible.
+            start();
         }
     }
 
@@ -71,8 +74,8 @@ public final class AppChanges {
     }
 
     /** Below Android 8: listen while the home screen exists. */
-    public void start() {
-        if (Build.VERSION.SDK_INT >= 26 || callback != null) {
+    private void start() {
+        if (callback != null) {
             return;
         }
         LauncherApps apps = (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);

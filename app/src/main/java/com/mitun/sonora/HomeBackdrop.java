@@ -26,6 +26,8 @@ final class HomeBackdrop {
      * GPU where the platform allows it, and cannot be read back.
      */
     private Bitmap lensSource;
+    private String lensWallpaperKey;
+    private int lensTier = -1;
     /** The small blurred wallpaper: the open grid, frosted glass, the first frame. */
     Bitmap softened;
     /** Bumped for each bake, so a slow one that was overtaken is dropped. */
@@ -143,10 +145,20 @@ final class HomeBackdrop {
     void applyWallpaper() {
         int index = host.prefs.wallpaper();
         String uri = host.prefs.wallpaperUri();
-        Bitmap blur = BackdropView.remembered(BackdropView.key(index, uri));
+        String key = BackdropView.key(index, uri);
+        int tier = DeviceTier.get(host);
+        if (!key.equals(lensWallpaperKey) || lensTier != tier) {
+            // The old bake can finish before the replacement decode posts its first result.
+            lensWallpaperKey = key;
+            lensTier = tier;
+            lensSource = null;
+            glassKey = "";
+            glassGeneration++;
+        }
+        Bitmap blur = BackdropView.remembered(key);
         if (blur != null) useSoftened(blur);
         wallpapers.load(index, uri, host.getResources().getDisplayMetrics().widthPixels,
-                host.getResources().getDisplayMetrics().heightPixels, DeviceTier.get(host),
+                host.getResources().getDisplayMetrics().heightPixels, tier,
                 new WallpaperLoader.Listener() {
                     @Override public void onBlur(Bitmap preview) {
                         if (host.isFinishing() || host.isDestroyed()) return;
@@ -191,6 +203,7 @@ final class HomeBackdrop {
     }
 
     void close() {
+        glassGeneration++;
         wallpapers.close();
         glassBaker.shutdownNow();
     }

@@ -2,7 +2,7 @@
 
 A practical guide for debugging Sonora quickly, adding/improving/deleting features cleanly, and writing structured JUnit4 tests grounded in official Android Developers and Java SE 17 practices.
 
-## 1. Fast Runtime Debugging (Zero Release Overhead)
+## 1. Runtime Debugging
 
 ### Live Activity State Snapshot (`dumpsys`)
 Both `HomeActivity` and `ToolActivity` override `Activity.dump(prefix, fd, writer, args)` and print live UI/lifecycle state plus the bounded `DebugTools` event ring buffer:
@@ -13,7 +13,7 @@ adb shell dumpsys activity com.mitun.sonora/.tools.ToolActivity
 ```
 
 Output includes:
-- Current `DeviceTier`, theme (`light`), `resumed` state, `artworkDropped`, app/tile/favourite counts, `loadGen`, active overlay/screensaver flags, `ScreenStack` depth/top title, and `CompanionAccess` ownership.
+- Current `DeviceTier`, theme (`light`), `resumed` state, `artworkDropped`, app/tile/favourite counts, `loadGen`, active overlay/screensaver flags, `ScreenStack` depth, and `CompanionAccess` ownership.
 - The last 64 sanitized runtime events (`[+uptimeMs] category/event: detail`). Never log paths, filenames, URIs, cookies, or PINs.
 
 ### Debug-Only StrictMode
@@ -21,7 +21,7 @@ Output includes:
 - **ThreadPolicy**: `detectNetwork()`, `detectCustomSlowCalls()`, `penaltyLog()`.
 - **VmPolicy**: `detectLeakedClosableObjects()`, `detectActivityLeaks()`, `penaltyLog()`.
 
-Release and `perf` builds skip `StrictMode` completely with zero runtime cost.
+Release and `perf` builds leave `StrictMode` disabled. Bounded diagnostic events and trace sections remain available.
 
 ### System Tracing (`Perfetto` / `android.os.Trace`)
 Wrap expensive setup or layout sections using `AutoCloseable` try-with-resources:

@@ -208,12 +208,8 @@ public final class AppRepository {
             // TV banners are opaque photographs, so 16 bits a pixel is enough
             // and halves the biggest cache in the app. A banner with real
             // transparency keeps its alpha.
-            boolean opaque = drawable.getOpacity() == android.graphics.PixelFormat.OPAQUE;
-            if (!opaque && drawable instanceof android.graphics.drawable.BitmapDrawable) {
-                Bitmap src = ((android.graphics.drawable.BitmapDrawable) drawable).getBitmap();
-                opaque = src != null && !src.hasAlpha();
-            }
-            Bitmap.Config config = opaque ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
+            Bitmap.Config config = drawable.getOpacity() == android.graphics.PixelFormat.OPAQUE
+                    ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             Bitmap bitmap = Bitmap.createBitmap(tw, th, config);
             Canvas canvas = new Canvas(bitmap);
             drawable.setBounds(0, 0, tw, th);
