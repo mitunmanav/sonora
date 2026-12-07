@@ -7,21 +7,10 @@ import java.util.*;
 /** Versioned, bounded preference data. Pairing credentials and setup flags are not configuration. */
 public final class CompanionConfiguration {
     public static final int VERSION = 1;
-    private static final Map<String, Object> DEFAULTS = new LinkedHashMap<>();
-    static {
-        DEFAULTS.put("columns", 0); DEFAULTS.put("labels", 0); DEFAULTS.put("clock24", false);
-        DEFAULTS.put("show_date", false); DEFAULTS.put("show_seconds", false); DEFAULTS.put("reduce_motion", false);
-        DEFAULTS.put("light", false); DEFAULTS.put("performance", -1); DEFAULTS.put("search_key", true);
-        DEFAULTS.put("files", false); DEFAULTS.put("ss_delay", 300); DEFAULTS.put("ss_scene", 60);
-        DEFAULTS.put("ss_clock", 0); DEFAULTS.put("ss_photo_source", 0); DEFAULTS.put("mode", 0);
-        DEFAULTS.put("wallpaper", 0); DEFAULTS.put("wallpaper_uri", ""); DEFAULTS.put("ss_photo_folder", "");
-        DEFAULTS.put("ss_hidden", ""); DEFAULTS.put("favourites", ""); DEFAULTS.put("order", "");
-        DEFAULTS.put("hidden", Collections.emptySet());
-    }
 
     public static Map<String, Object> snapshot(Map<String, ?> stored) {
         Map<String, Object> out = new LinkedHashMap<>();
-        for (Map.Entry<String, Object> item : DEFAULTS.entrySet()) {
+        for (Map.Entry<String, Object> item : PrefsSchema.defaults().entrySet()) {
             Object value = stored.containsKey(item.getKey()) ? stored.get(item.getKey()) : item.getValue();
             out.put(item.getKey(), value instanceof Set ? new TreeSet<>((Set<?>) value) : value);
         }
@@ -29,30 +18,25 @@ public final class CompanionConfiguration {
     }
 
     public static Map<String, Object> validate(Map<String, ?> patch) {
-        if (patch == null || patch.size() > DEFAULTS.size()) throw new IllegalArgumentException("Invalid configuration");
+        Map<String, Object> defaults = PrefsSchema.defaults();
+        if (patch == null || patch.size() > defaults.size()) throw new IllegalArgumentException("Invalid configuration");
         Map<String, Object> out = new LinkedHashMap<>();
         int size = 0;
         for (Map.Entry<String, ?> item : patch.entrySet()) {
-            String key = item.getKey(); Object value = item.getValue(); Object expected = DEFAULTS.get(key);
+            String key = item.getKey(); Object value = item.getValue(); Object expected = defaults.get(key);
             if (expected == null) throw new IllegalArgumentException("Unsupported setting: " + key);
             if (expected instanceof Boolean && !(value instanceof Boolean)
                     || expected instanceof Integer && !(value instanceof Integer)
                     || expected instanceof String && !(value instanceof String)
                     || expected instanceof Set && !(value instanceof Set)) throw new IllegalArgumentException("Wrong setting type: " + key);
-            if (value instanceof Integer) {
-                int n = (Integer) value;
-                int min = key.equals("performance") || key.equals("wallpaper") ? -1 : key.equals("ss_scene") ? 15 : 0;
-                int max = key.equals("columns") ? Grid.MAX_COLUMNS : key.equals("performance") ? 2
-                        : key.equals("wallpaper") ? Scenes.ALL.size() - 1 : key.equals("ss_delay") || key.equals("ss_scene") ? 86400
-                        : key.equals("mode") ? 1 : 2;
-                if (n < min || n > max || key.equals("columns") && n != 0 && n < Grid.MIN_COLUMNS)
-                    throw new IllegalArgumentException("Setting is outside its supported range: " + key);
+            if (value instanceof Integer && !PrefsSchema.isValidInt(key, (Integer) value)) {
+                throw new IllegalArgumentException("Setting is outside its supported range: " + key);
             }
             if (value instanceof String) {
                 String text = (String) value;
                 if (text.length() > 16384 || text.indexOf('\0') >= 0) throw new IllegalArgumentException("Setting is too long");
-                if (key.equals("order") || key.equals("favourites")) validatePackages(Arrays.asList(text.split("\\n")));
-                if(key.equals("wallpaper_uri") && !text.isEmpty() && !(text.startsWith("content://") || text.startsWith("file://")))
+                if (PrefsSchema.ORDER.equals(key) || PrefsSchema.FAVOURITES.equals(key)) validatePackages(Arrays.asList(text.split("\\n")));
+                if (PrefsSchema.WALLPAPER_URI.equals(key) && !text.isEmpty() && !(text.startsWith("content://") || text.startsWith("file://")))
                     throw new IllegalArgumentException("Wallpaper must be a readable local TV URI");
                 size += text.length();
             }
