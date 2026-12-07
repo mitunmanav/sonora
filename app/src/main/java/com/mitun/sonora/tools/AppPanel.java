@@ -344,22 +344,23 @@ public final class AppPanel {
                 tab.setBackground(tabBg);
                 tab.setFocusable(true);
                 final float[] tabFocus = {0f};
+                final Motion.FloatProperty tabFocusValue = new Motion.FloatProperty() {
+                    @Override
+                    public float get() {
+                        return tabFocus[0];
+                    }
+
+                    @Override
+                    public void set(float value) {
+                        tabFocus[0] = value;
+                        tabBg.setFocus(value);
+                        tab.setTextColor(Ui.lerpColor(Theme.inkSoft(),
+                                Theme.INK_ON_FOCUS, value));
+                    }
+                };
                 tab.setOnFocusChangeListener((v, focused) -> {
                     Motion.springCustom(v, 0, focused ? 1f : 0f, Motion.DAMPING_CRITICAL,
-                            Motion.RESPONSE_FOCUS, new Motion.FloatProperty() {
-                                @Override
-                                public float get() {
-                                    return tabFocus[0];
-                                }
-
-                                @Override
-                                public void set(float value) {
-                                    tabFocus[0] = value;
-                                    tabBg.setFocus(value);
-                                    tab.setTextColor(Ui.lerpColor(Theme.inkSoft(),
-                                            Theme.INK_ON_FOCUS, value));
-                                }
-                            });
+                            Motion.RESPONSE_FOCUS, tabFocusValue);
                     v.setElevation(focused ? Ui.dpf(host, 8f) : 0f);
                 });
                 tab.setOnClickListener(v -> {

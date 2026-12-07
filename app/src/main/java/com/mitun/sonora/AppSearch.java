@@ -124,9 +124,21 @@ public final class AppSearch {
      * Preserve script-specific spelling marks. Apply the same rule to name and query.
      */
     static String fold(String text) {
+        if (isAscii(text)) {
+            return text.toLowerCase(Locale.ROOT);
+        }
         String decomposed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD);
         String plain = ACCENTS.matcher(decomposed).replaceAll("");
         return plain.toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isAscii(String text) {
+        for (int i = 0, len = text.length(); i < len; i++) {
+            if (text.charAt(i) >= 0x80) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** True when the needle starts a word inside the label. */

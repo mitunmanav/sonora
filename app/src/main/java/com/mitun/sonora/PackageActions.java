@@ -227,8 +227,7 @@ public final class PackageActions {
             File[] files = dir == null ? null : dir.listFiles();
             if (files != null) {
                 for (File file : files) {
-                    freed += file.length();
-                    delete(file);
+                    freed += delete(file);
                 }
             }
             return new Result(true, "Cleared " + SystemInfo.bytes(freed));
@@ -237,16 +236,20 @@ public final class PackageActions {
         }
     }
 
-    private static boolean delete(File file) {
+    private static long delete(File file) {
+        long freed = 0;
         if (file.isDirectory()) {
             File[] children = file.listFiles();
             if (children != null) {
                 for (File child : children) {
-                    delete(child);
+                    freed += delete(child);
                 }
             }
+            file.delete();
+            return freed;
         }
-        return file.delete();
+        long length = file.length();
+        return file.delete() ? length : 0;
     }
 
     /**

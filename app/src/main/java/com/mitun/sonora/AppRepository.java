@@ -102,13 +102,22 @@ public final class AppRepository {
             android.util.Log.w("Sonora", "App discovery query failed (" + e.getClass().getSimpleName() + ")");
             return;
         }
+        // Callers that only want names (the settings lists) ask with a
+        // zero tile width. Decoding artwork for them would be pure waste.
+        boolean wantArtwork = tileWidthPx > 0;
+        boolean low = wantArtwork && DeviceTier.get(context) == DeviceTier.LOW;
+        int bannerW = wantArtwork ? Math.max(120, Math.min(BANNER_MAX_W, tileWidthPx)) : 0;
+        int bannerH = wantArtwork ? Math.max(1, Math.round(bannerW * 0.6f)) : 0;
+        int iconMax = low ? ICON_MAX / 2 : ICON_MAX;
+        String selfPkg = context.getPackageName();
+
         for (ResolveInfo ri : resolved) {
             ActivityInfo ai = ri.activityInfo;
             if (ai == null || ai.applicationInfo == null) {
                 continue;
             }
             String pkg = ai.packageName;
-            if (context.getPackageName().equals(pkg) || out.containsKey(pkg)) {
+            if (selfPkg.equals(pkg) || out.containsKey(pkg)) {
                 continue;
             }
             ApplicationInfo app = ai.applicationInfo;
@@ -124,9 +133,6 @@ public final class AppRepository {
                 loadedLabel = pkg;
             }
 
-            // Callers that only want names (the settings lists) ask with a
-            // zero tile width. Decoding artwork for them would be pure waste.
-            boolean wantArtwork = tileWidthPx > 0;
             Bitmap icon = null;
             Bitmap banner = null;
             if (wantArtwork) {
@@ -141,11 +147,6 @@ public final class AppRepository {
 
                 // Artwork is stored at the size the tile actually draws at, so
                 // a 1080p stick does not carry 4K pictures around in memory.
-                boolean low = DeviceTier.get(context) == DeviceTier.LOW;
-                int bannerW = Math.max(120, Math.min(BANNER_MAX_W, tileWidthPx));
-                int bannerH = Math.max(1, Math.round(bannerW * 0.6f));
-                int iconMax = low ? ICON_MAX / 2 : ICON_MAX;
-
                 if (validBannerRatio(bannerDrawable)) {
                     banner = drawWide(bannerDrawable, bannerW, bannerH, low);
                 }
@@ -158,15 +159,14 @@ public final class AppRepository {
                         }
                     } catch (RuntimeException ignored) {
                     }
-                    icon = Ui.drawableToBitmap(iconDrawable, iconMax, iconMax, true);
                     int iconW = iconDrawable == null ? 0 : iconDrawable.getIntrinsicWidth();
                     int iconH = iconDrawable == null ? 0 : iconDrawable.getIntrinsicHeight();
                     float iconRatio = iconH > 0 ? iconW / (float) iconH : 1f;
-                    if (icon != null && iconRatio > 1.25f && iconRatio < 2.4f) {
-                        // A wide icon is the tile's artwork; keeping the square
-                        // copy as well would double the memory for nothing.
+                    if (iconDrawable != null && iconRatio > 1.25f && iconRatio < 2.4f) {
+                        // Wide icon: decode once directly as banner without a wasted square copy.
                         banner = Ui.drawableToBitmap(iconDrawable, bannerW, bannerH, true);
-                        icon = null;
+                    } else {
+                        icon = Ui.drawableToBitmap(iconDrawable, iconMax, iconMax, true);
                     }
                 }
             }
@@ -208,8 +208,12 @@ public final class AppRepository {
             // TV banners are opaque photographs, so 16 bits a pixel is enough
             // and halves the biggest cache in the app. A banner with real
             // transparency keeps its alpha.
-            Bitmap.Config config = drawable.getOpacity() == android.graphics.PixelFormat.OPAQUE
-                    ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
+            boolean opaque = drawable.getOpacity() == android.graphics.PixelFormat.OPAQUE;
+            if (!opaque && drawable instanceof android.graphics.drawable.BitmapDrawable) {
+                Bitmap src = ((android.graphics.drawable.BitmapDrawable) drawable).getBitmap();
+                opaque = src != null && !src.hasAlpha();
+            }
+            Bitmap.Config config = opaque ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             Bitmap bitmap = Bitmap.createBitmap(tw, th, config);
             Canvas canvas = new Canvas(bitmap);
             drawable.setBounds(0, 0, tw, th);
@@ -232,11 +236,13 @@ public final class AppRepository {
     private static boolean fullyOpaque(Bitmap bitmap) {
         int w = bitmap.getWidth();
         int h = bitmap.getHeight();
-        int[] pixels = new int[w * h];
-        bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
-        for (int pixel : pixels) {
-            if (pixel >>> 24 != 0xFF) {
-                return false;
+        int[] row = new int[w];
+        for (int y = 0; y < h; y++) {
+            bitmap.getPixels(row, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; x++) {
+                if (row[x] >>> 24 != 0xFF) {
+                    return false;
+                }
             }
         }
         return true;

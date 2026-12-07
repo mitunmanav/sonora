@@ -17,6 +17,7 @@ import com.mitun.sonora.ui.Ui;
  */
 public class SonoraDreamService extends DreamService {
     private ScreensaverView view;
+    private int clockMode;
 
     @Override
     public void onAttachedToWindow() {
@@ -40,7 +41,8 @@ public class SonoraDreamService extends DreamService {
         view.setSceneDurationSec(prefs.screensaverSceneSec());
         // "Always" shows the place from the first frame. "On input" waits for
         // the user to press OK, and "never" never shows it.
-        view.setShowOverlay(prefs.screensaverClock() == 1);
+        clockMode = prefs.screensaverClock();
+        view.setShowOverlay(clockMode == 1);
         setContentView(view);
         view.setFocusable(true);
         view.requestFocus();
@@ -63,7 +65,7 @@ public class SonoraDreamService extends DreamService {
             // change the scene, OK shows the clock once in "On tap" mode,
             // any other key wakes the TV.
             switch (SaverKeys.action(event.getKeyCode(),
-                    new Prefs(this).screensaverClock(), view.infoOverlayShown())) {
+                    clockMode, view.infoOverlayShown())) {
                 case SaverKeys.PREVIOUS:
                     view.previousScene();
                     return true;

@@ -194,24 +194,24 @@ final class SettingsHomeView extends FrameLayout {
         row.setContentDescription(description.toString());
 
         final float[] focus = {0f};
+        final Motion.FloatProperty focusValue = new Motion.FloatProperty() {
+            @Override
+            public float get() {
+                return focus[0];
+            }
+
+            @Override
+            public void set(float value) {
+                focus[0] = value;
+                material.setFocus(value);
+                label.setTextColor(Ui.lerpColor(Theme.inkSoft(), Theme.INK_ON_FOCUS, value));
+                chevron.setTextColor(Ui.lerpColor(Theme.inkTertiary(), 0x99101C26, value));
+            }
+        };
         row.setOnFocusChangeListener((view, focused) -> {
             selectedIndex = index;
-            RowDrawable bg = (RowDrawable) view.getBackground();
             Motion.springCustom(view, 0, focused ? 1f : 0f, Motion.DAMPING_CRITICAL,
-                    Motion.RESPONSE_FOCUS, new Motion.FloatProperty() {
-                        @Override
-                        public float get() {
-                            return focus[0];
-                        }
-
-                        @Override
-                        public void set(float value) {
-                            focus[0] = value;
-                            bg.setFocus(value);
-                            label.setTextColor(Ui.lerpColor(Theme.inkSoft(), Theme.INK_ON_FOCUS, value));
-                            chevron.setTextColor(Ui.lerpColor(Theme.inkTertiary(), 0x99101C26, value));
-                        }
-                    });
+                    Motion.RESPONSE_FOCUS, focusValue);
             view.setElevation(focused ? Ui.dpf(context, 8f) : 0f);
         });
         row.setOnClickListener(view -> category.action.run());

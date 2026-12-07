@@ -386,23 +386,24 @@ final class AerialsView extends FrameLayout {
             setFocusable(true);
             setClickable(true);
             setOnClickListener(v -> setAll(!SceneChoice.allHidden(hidden)));
+            final Motion.FloatProperty focusValue = new Motion.FloatProperty() {
+                @Override
+                public float get() {
+                    return focus;
+                }
+
+                @Override
+                public void set(float value) {
+                    focus = value;
+                    material.setFocus(value);
+                    setTextColor(Ui.mix(Theme.ink(), Ui.INK_ON_LIT, value));
+                }
+            };
             setOnFocusChangeListener((v, hasFocus) -> {
                 Motion.scale(this, hasFocus ? SIDE_FOCUS_SCALE : 1f, Motion.DAMPING_CRITICAL,
                         Motion.RESPONSE_FOCUS);
                 Motion.springCustom(this, 0, hasFocus ? 1f : 0f, Motion.DAMPING_CRITICAL,
-                        Motion.RESPONSE_FOCUS, new Motion.FloatProperty() {
-                            @Override
-                            public float get() {
-                                return focus;
-                            }
-
-                            @Override
-                            public void set(float value) {
-                                focus = value;
-                                material.setFocus(value);
-                                setTextColor(Ui.mix(Theme.ink(), Ui.INK_ON_LIT, value));
-                            }
-                        });
+                        Motion.RESPONSE_FOCUS, focusValue);
             });
         }
     }
@@ -438,24 +439,25 @@ final class AerialsView extends FrameLayout {
                     showCategory(region);
                 }
             });
+            final Motion.FloatProperty focusValue = new Motion.FloatProperty() {
+                @Override
+                public float get() {
+                    return focus;
+                }
+
+                @Override
+                public void set(float value) {
+                    focus = value;
+                    applyInk();
+                    invalidate();
+                }
+            };
             setOnFocusChangeListener((v, hasFocus) -> {
                 Motion.scale(this, hasFocus ? SIDE_FOCUS_SCALE : 1f, Motion.DAMPING_CRITICAL,
                         Motion.RESPONSE_FOCUS);
                 setElevation(Ui.dpf(context, hasFocus ? 8f : 0f));
                 Motion.springCustom(this, 0, hasFocus ? 1f : 0f, Motion.DAMPING_CRITICAL,
-                        Motion.RESPONSE_FOCUS, new Motion.FloatProperty() {
-                            @Override
-                            public float get() {
-                                return focus;
-                            }
-
-                            @Override
-                            public void set(float value) {
-                                focus = value;
-                                applyInk();
-                                invalidate();
-                            }
-                        });
+                        Motion.RESPONSE_FOCUS, focusValue);
             });
             setOutlineProvider(new ViewOutlineProvider() {
                 @Override

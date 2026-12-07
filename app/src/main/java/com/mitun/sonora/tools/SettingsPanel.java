@@ -494,12 +494,13 @@ public final class SettingsPanel {
 
     private static List<SettingRow> favouriteRows(ToolActivity host) {
         List<SettingRow> rows = new ArrayList<>();
+        java.util.Set<String> favs = new java.util.HashSet<>(host.prefs().favourites());
         for (AppEntry entry : AppRepository.get(host, 0)) {
             final String pkg = entry.packageName;
             if (pkg == null) {
                 continue;
             }
-            boolean pinned = host.prefs().isFavourite(pkg);
+            boolean pinned = favs.contains(pkg);
             rows.add(SettingRow.check(entry.label, pinned, () -> {
                 host.prefs().setFavourites(AppOrdering.toggleFavourite(host.prefs().favourites(), pkg));
                 // A cold app list would put the package scan on the key
