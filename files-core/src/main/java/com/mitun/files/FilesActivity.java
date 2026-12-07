@@ -8,6 +8,8 @@ import android.view.View;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import java.text.DateFormat;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -290,5 +292,19 @@ public class FilesActivity extends Activity {
         thumbnails.close();
         lister.shutdownNow();
         super.onDestroy();
+    }
+
+    @Override
+    public void dump(String prefix, FileDescriptor fd, PrintWriter writer, String[] args) {
+        super.dump(prefix, fd, writer, args);
+        writer.println(prefix + "Sonora FilesActivity:");
+        writer.println(prefix + "  low=" + low + " bundled=" + bundled
+                + " gridMode=" + gridMode + " sortMode=" + sortMode
+                + " showHidden=" + showHidden);
+        writer.println(prefix + "  places=" + sidebar.places.size()
+                + " items=" + adapter.getCount()
+                + " hasClipboard=" + (edits.clipboard != null)
+                + " sheetOpen=" + (sheet != null && !sheet.closed())
+                + " quickLookOpen=" + (menus.quickLook != null));
     }
 }

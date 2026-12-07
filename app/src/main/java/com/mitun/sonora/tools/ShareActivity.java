@@ -14,10 +14,13 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.mitun.sonora.DebugTools;
 import com.mitun.sonora.ui.Ui;
 import com.mitun.sonora.ui.Theme;
 
 import java.io.File;
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 
 /**
  * The share screen.
@@ -47,6 +50,7 @@ public final class ShareActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DebugTools.installStrictMode(this);
         Theme.load(this);
         Ui.immersive(this);
         String path = getIntent().getStringExtra(EXTRA_PATH);
@@ -70,8 +74,11 @@ public final class ShareActivity extends Activity {
         // running flag when the user leaves and returns very quickly.
         server = new FileServer();
         try {
-            return server.start(root);
+            int port = server.start(root);
+            DebugTools.record("share", "start", "ok");
+            return port;
         } catch (Exception e) {
+            DebugTools.record("share", "start", e.getClass().getSimpleName());
             Ui.toast(this, "This TV could not open a port for sharing");
             return -1;
         }
@@ -221,5 +228,14 @@ public final class ShareActivity extends Activity {
     protected void onDestroy() {
         stopServer();
         super.onDestroy();
+    }
+
+    @Override
+    public void dump(String prefix, FileDescriptor fd, PrintWriter writer, String[] args) {
+        super.dump(prefix, fd, writer, args);
+        writer.println(prefix + "Sonora ShareActivity:");
+        writer.println(prefix + "  running=" + (server != null && server.isRunning())
+                + " isDirectory=" + (shared != null && shared.isDirectory()));
+        DebugTools.dump(prefix + "  ", writer);
     }
 }
