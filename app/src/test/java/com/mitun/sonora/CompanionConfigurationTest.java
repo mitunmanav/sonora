@@ -45,4 +45,13 @@ public class CompanionConfigurationTest {
         Map<String,Object> highWallpaper = Collections.singletonMap("wallpaper", Scenes.ALL.size());
         assertThrows(IllegalArgumentException.class, () -> CompanionConfiguration.validate(highWallpaper));
     }
+    @Test public void fullDefaultsRoundTripThroughSnapshotValidateAndRevision() {
+        Map<String,Object> snap = CompanionConfiguration.snapshot(Collections.emptyMap());
+        Map<String,Object> validated = CompanionConfiguration.validate(snap);
+        assertEquals(CompanionConfiguration.revision(snap), CompanionConfiguration.revision(validated));
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionConfiguration.validate(Collections.singletonMap("wallpaper_uri", "http://evil.example/a.jpg")));
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionConfiguration.validate(Collections.singletonMap("ss_hidden", "ok\0bad")));
+    }
 }
