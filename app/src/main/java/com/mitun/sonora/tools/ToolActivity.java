@@ -15,6 +15,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import com.mitun.sonora.AppManager;
+import com.mitun.sonora.DebugTools;
 import com.mitun.sonora.PackageActions;
 import com.mitun.sonora.Prefs;
 import com.mitun.sonora.Scenes;
@@ -26,6 +27,9 @@ import com.mitun.sonora.ui.ScreenStack;
 import com.mitun.sonora.ui.Theme;
 import com.mitun.sonora.ui.Ui;
 
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
+
 /**
  * The host for every panel: settings, the app manager, the debug panel, the
  * setup guide and the file manager.
@@ -35,7 +39,7 @@ import com.mitun.sonora.ui.Ui;
  * the activity and its views are the whole footprint.
  */
 public final class ToolActivity extends Activity {
-    /** "settings" (the default), "tools", "quick", "sound", "inputs", "apps" or "wizard". */
+    /** Route id from {@link ToolRoutes} (defaults to {@link ToolRoutes#SETTINGS}). */
     public static final String EXTRA_SCREEN = "screen";
     private static final int REQUEST_PICK_WALLPAPER = 41;
 
@@ -63,6 +67,7 @@ public final class ToolActivity extends Activity {
     private long uninstallAskedAt;
     /** The first onResume runs right after onCreate, which just built the screen. */
     private boolean skipFirstResume = true;
+    private String currentTitle = "";
 
     public static void open(Context context, String screen) {
         Intent intent = new Intent(context, ToolActivity.class);
@@ -73,6 +78,7 @@ public final class ToolActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DebugTools.installStrictMode(this);
         prefs = new Prefs(this);
         Theme.load(this);
         Ui.immersive(this);
@@ -117,8 +123,9 @@ public final class ToolActivity extends Activity {
 
             @Override
             public void onTopChanged(String title) {
+                currentTitle = title == null ? "" : title;
                 if (inputsPanel != null && !inputsPanel.isTop()) inputsPanel.stop();
-                showMark(markFor(title));
+                showMark(ToolRoutes.glyphForTitle(title));
             }
         });
         root.addView(stack, new FrameLayout.LayoutParams(
@@ -128,28 +135,9 @@ public final class ToolActivity extends Activity {
         getWindow().setBackgroundDrawable(null);
 
         String screen = getIntent().getStringExtra(EXTRA_SCREEN);
-        if ("wizard".equals(screen)) {
-            wizard = new SetupWizard(this);
-            wizard.start();
-        } else if ("quick".equals(screen)) {
-            QuickPanel.show(this);
-        } else if ("sound".equals(screen)) {
-            SoundPanel.show(this);
-        } else if ("inputs".equals(screen)) {
-            openInputs();
-        } else if ("apps".equals(screen)) {
-            AppPanel.show(this);
-        } else if ("files".equals(screen)) {
-            ToolsPanel.openFiles(this);
-        } else if ("saver".equals(screen)) {
-            SettingsPanel.openScreenSaver(this);
-        } else {
-            SettingsPanel.show(this);
-            String page = getIntent().getStringExtra(EXTRA_PAGE);
-            if (page != null) {
-                SettingsPanel.openPage(this, page);
-            }
-        }
+        String page = getIntent().getStringExtra(EXTRA_PAGE);
+        DebugTools.record("tools", "open", "route=" + ToolRoutes.resolve(screen).id);
+        ToolRoutes.open(this, screen, page);
     }
 
     /**
@@ -216,40 +204,6 @@ public final class ToolActivity extends Activity {
         return Ui.alpha(Theme.ink(), 0.82f);
     }
 
-    /** The mark beside a page, as tvOS gives each settings page its own picture. */
-    private static int markFor(String title) {
-        switch (title == null ? "" : title) {
-            case "Quick settings":
-                return Glyph.SLIDERS;
-            case "Home Screen":
-                return Glyph.HOME;
-            case "Clock":
-                return Glyph.CLOCK;
-            case "Screen Saver":
-                return Glyph.SAVER;
-            case "Apps":
-                return Glyph.APPS;
-            case "Tools":
-                return Glyph.TOOLS;
-            case "System":
-            case "Device":
-                return Glyph.INFO;
-            case "Sound":
-                return Glyph.SOUND;
-            case "Inputs":
-                return Glyph.DISPLAY;
-            case "Debloat":
-                return Glyph.APPS;
-            case "Setup guide":
-            case "Set up Sonora":
-                return Glyph.TOOLS;
-            case "Favourites":
-                return Glyph.STAR;
-            default:
-                return Glyph.GEAR;
-        }
-    }
-
     private void showMark(int kind) {
         if (kind == markKind) {
             return;
@@ -277,17 +231,14 @@ public final class ToolActivity extends Activity {
         inputsPanel.show();
     }
 
+    void openWizard() {
+        wizard = new SetupWizard(this);
+        wizard.start();
+    }
+
     public void openCompanionScreen(String screen) {
-        switch (screen) {
-            case "inputs": openInputs(); break;
-            case "sound": SoundPanel.show(this); break;
-            case "quick": QuickPanel.show(this); break;
-            case "apps": AppPanel.show(this); break;
-            case "saver": SettingsPanel.openScreenSaver(this); break;
-            case "files": ToolsPanel.openFiles(this); break;
-            case "wizard": new SetupWizard(this).start(); break;
-            default: SettingsPanel.show(this); break;
-        }
+        DebugTools.record("tools", "companion_open", "route=" + ToolRoutes.resolve(screen).id);
+        ToolRoutes.open(this, screen, null);
     }
 
     /** Opens a tvOS-style picker over the current screen. */
@@ -582,5 +533,17 @@ public final class ToolActivity extends Activity {
         } else {
             backPress.cancel();
         }
+    }
+
+    @Override
+    public void dump(String prefix, FileDescriptor fd, PrintWriter writer, String[] args) {
+        super.dump(prefix, fd, writer, args);
+        writer.println(prefix + "Sonora ToolActivity:");
+        writer.println(prefix + "  stackDepth=" + (stack == null ? 0 : stack.depth())
+                + " topTitle=" + currentTitle
+                + " choiceOpen=" + (choiceOverlay != null)
+                + " wizardActive=" + (wizard != null)
+                + " companionOwner=" + (com.mitun.sonora.CompanionAccess.owner() == this));
+        DebugTools.dump(prefix + "  ", writer);
     }
 }

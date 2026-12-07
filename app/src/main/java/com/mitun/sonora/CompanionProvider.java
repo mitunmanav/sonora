@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.*;
 import android.util.Base64;
 import com.mitun.sonora.tools.ToolActivity;
+import com.mitun.sonora.tools.ToolRoutes;
 import org.json.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -126,7 +127,7 @@ public final class CompanionProvider extends ContentProvider {
         }
         if (method.equals("open")) {
             String screen = request.getString("screen");
-            if (!Arrays.asList("settings", "quick", "sound", "inputs", "apps", "files", "saver", "wizard").contains(screen))
+            if (!ToolRoutes.isCompanionAllowed(screen))
                 throw new IllegalArgumentException("Unknown screen");
             if(activity instanceof ToolActivity) ((ToolActivity)activity).openCompanionScreen(screen);
             else ToolActivity.open(activity, screen);
