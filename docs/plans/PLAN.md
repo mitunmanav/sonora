@@ -2838,3 +2838,24 @@ Phone companion checks and on-device launcher tests remain open. Performance,
 animation parity, and memory use on a physical 1 GB TV are unmeasured. The
 patch adds no persisted preference keys or runtime dependencies. Source
 rollback does not undo any actions carried out by the phone companion.
+
+## 89. Session: Integrate reviewed launcher and Files upgrades
+
+Kept the focused startup profile, earlier wallpaper request, lazy tile
+artwork and app-cache refresh after cleanup. Kept the existing frame clock,
+glass pipeline and 16-step fade pending device checks. The replacement JPEGs
+decoded to the same pixels but increased source assets by 213,544 bytes.
+The phone profile targeted classes absent from the current companion.
+
+Files gains ZIP, recursive search, largest-file finding, pinned folders
+and on-demand SHA-256. ZIP jobs reserve their own outputs, reject unsafe or
+conflicting paths and discard partial results on failure or cancellation.
+Search skips links and ranks the largest results across the selected tree.
+Files cancels scans and digests when it stops. Existing preferences remain
+readable. Removing this feature does not delete archives or extracted files.
+
+Full host verification passed on Linux with JDK 21 and Android SDK 35.
+179 launcher JVM tests, 80 Files Core JVM tests and 27 script tests passed.
+Both release APKs and the launcher instrumentation APK built. The launcher
+release APK contains the compiled baseline profile. Native Files flows,
+companion behavior and any runtime performance gains remain unverified.
