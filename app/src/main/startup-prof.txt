@@ -1,0 +1,10 @@
+# R8 DEX layout hints for the paths reached while Home starts.
+SLcom/mitun/sonora/HomeActivity;->onCreate(Landroid/os/Bundle;)V
+SLcom/mitun/sonora/HomeActivity;->onResume()V
+SLcom/mitun/sonora/HomeLayout;->buildLayout()V
+SLcom/mitun/sonora/HomeGrid;->loadApps()V
+SLcom/mitun/sonora/HomeGrid;->buildGrid()V
+SLcom/mitun/sonora/HomeBackdrop;->applyWallpaper()V
+SLcom/mitun/sonora/AppChanges;->markRead()V
+SLcom/mitun/sonora/AppRepository;->get(Landroid/content/Context;I)Ljava/util/List;
+SLcom/mitun/sonora/ui/HeroBackgroundView;->onDraw(Landroid/graphics/Canvas;)V

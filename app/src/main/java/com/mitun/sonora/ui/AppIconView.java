@@ -22,58 +22,54 @@ import com.mitun.sonora.AppEntry;
  * The app "icon": a tvOS-shaped 5:3 card, showing the app's Android TV banner when
  * one exists and otherwise a generated card.
  *
- * Focus is a scale on the view, which the GPU does without a redraw. The rim
- * glow and the shadow belong to {@link FocusGlassView}, which floats over the
- * focused card so this view never has to repaint when focus moves.
- *
- * Every draw is a round rectangle with a shader. A clip path here would ask the GPU
- * for a mask per card on every frame the row moves.
+ * Shaders and generated-card paints are prepared lazily on first draw so offscreen
+ * tiles cost zero shader/gradient allocations during cold startup.
  */
 public final class AppIconView extends View {
-    /** The corner radius as a fraction of the card height, measured from tvOS. */
     private static final float RADIUS = 0.19f;
     private static final float EDGE_REST = 0.16f;
     private static final float EDGE_LIT = 0.58f;
 
+    private static final Paint STAR_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint STAR_SHADOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
+    static {
+        STAR_PAINT.setColor(Color.WHITE);
+        STAR_SHADOW_PAINT.setColor(0x66000000);
+    }
+
     private final Paint artPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint starPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint starShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path starPath = new Path();
     private final RectF rect = new RectF();
     private final RectF edgeRect = new RectF();
-    private final RectF iconRect = new RectF();
     private final float starDrop;
+
+    private Paint fillPaint;
+    private Paint glowPaint;
+    private Paint iconPaint;
+    private TextPaint labelPaint;
+    private RectF iconRect;
+    private Path starPath;
 
     private AppEntry entry;
     private Glyph gear;
     private CharSequence cardLabel;
     private boolean favourite;
+    private boolean prepared;
 
     public AppIconView(Context context) {
         super(context);
         edgePaint.setStyle(Paint.Style.STROKE);
         edgePaint.setStrokeWidth(Math.max(1f, Ui.dpf(context, 0.8f)));
         edgePaint.setColor(Ui.alpha(Color.WHITE, EDGE_REST));
-        starPaint.setColor(Color.WHITE);
-        starShadowPaint.setColor(0x66000000);
         starDrop = Ui.dpf(context, 1.5f);
-        labelPaint.setTypeface(Ui.medium());
-        labelPaint.setColor(0xFFF5F6F8);
-        labelPaint.setTextAlign(Paint.Align.CENTER);
     }
 
     public void setEntry(AppEntry entry) {
         this.entry = entry;
-        prepare();
+        prepared = false;
         invalidate();
     }
 
-    /** Marks the card as one the user pinned to the top of the home screen. */
     public void setFavourite(boolean favourite) {
         if (this.favourite != favourite) {
             this.favourite = favourite;
@@ -81,11 +77,6 @@ public final class AppIconView extends View {
         }
     }
 
-    /**
-     * A one-shot rim for hosts that do not use {@link FocusGlassView}, like the
-     * search results. The home grid leaves this alone: its rim and shadow come
-     * from the floating glass, which costs no redraw.
-     */
     public void setFocused(boolean focused) {
         edgePaint.setColor(Ui.alpha(Color.WHITE,
                 focused ? EDGE_LIT : EDGE_REST));
@@ -98,18 +89,18 @@ public final class AppIconView extends View {
         rect.set(0, 0, w, h);
         float inset = edgePaint.getStrokeWidth() / 2f;
         edgeRect.set(inset, inset, w - inset, h - inset);
-        float radius = h * 0.085f;
-        buildStar(w - radius - h * 0.10f, radius + h * 0.10f, radius);
-        prepare();
+        starPath = null;
+        prepared = false;
     }
 
-    /** Sets up everything the card draws, so onDraw allocates nothing. */
+    /** Sets up everything the card draws lazily on first draw. */
     private void prepare() {
         int w = getWidth();
         int h = getHeight();
         if (entry == null || w == 0 || h == 0) {
             return;
         }
+        prepared = true;
         Bitmap banner = entry.banner;
         if (banner != null && !banner.isRecycled()) {
             BitmapShader shader = new BitmapShader(banner, Shader.TileMode.CLAMP,
@@ -124,8 +115,10 @@ public final class AppIconView extends View {
             return;
         }
         artPaint.setShader(null);
+        if (fillPaint == null) {
+            fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        }
         if (entry.settings) {
-            // tvOS's own card for Settings: one gear on brushed grey, no name in it.
             fillPaint.setShader(new LinearGradient(0, 0, 0, h,
                     new int[]{0xFFC9CCD2, 0xFF9EA2AA, 0xFF7E828A},
                     new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
@@ -136,12 +129,20 @@ public final class AppIconView extends View {
                     Math.round((w + size) / 2f), Math.round((h + size) / 2f));
             return;
         }
+        if (glowPaint == null) {
+            glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            labelPaint.setTypeface(Ui.medium());
+            labelPaint.setColor(0xFFF5F6F8);
+            labelPaint.setTextAlign(Paint.Align.CENTER);
+            iconRect = new RectF();
+        }
         int base = Ui.tileColor(entry.accent);
         fillPaint.setShader(new LinearGradient(0, 0, w, h,
                 new int[]{Ui.lerpColor(base, Color.WHITE, 0.16f), base,
                         Ui.lerpColor(base, Color.BLACK, 0.32f)},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
-        // A quiet pool of the icon's own colour, so a generated card is not flat.
         glowPaint.setShader(new RadialGradient(w * 0.76f, h * 0.08f, h * 0.46f,
                 new int[]{Ui.alpha(entry.accent, 0.26f), 0x00FFFFFF},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
@@ -151,8 +152,6 @@ public final class AppIconView extends View {
         labelPaint.setTextSize(h * 0.145f);
         cardLabel = TextUtils.ellipsize(entry.label == null ? entry.packageName : entry.label,
                 labelPaint, w * 0.84f, TextUtils.TruncateAt.END);
-        // The cut is made in chars and can land inside a surrogate pair; a
-        // lone half would draw as a box, so it is dropped.
         int n = cardLabel.length();
         if (n >= 2 && cardLabel.charAt(n - 1) == '…'
                 && Character.isHighSurrogate(cardLabel.charAt(n - 2))) {
@@ -163,8 +162,14 @@ public final class AppIconView extends View {
     }
 
     /** A five-pointed star, drawn from the outside in. */
-    private void buildStar(float cx, float cy, float radius) {
-        starPath.reset();
+    private void ensureStar(int w, int h) {
+        if (starPath != null) {
+            return;
+        }
+        starPath = new Path();
+        float radius = h * 0.085f;
+        float cx = w - radius - h * 0.10f;
+        float cy = radius + h * 0.10f;
         for (int i = 0; i < 10; i++) {
             double angle = Math.PI / 5 * i - Math.PI / 2;
             float r = (i % 2 == 0) ? radius : radius * 0.44f;
@@ -186,6 +191,9 @@ public final class AppIconView extends View {
         if (entry == null || w == 0 || h == 0) {
             return;
         }
+        if (!prepared) {
+            prepare();
+        }
         float radius = h * RADIUS;
         if (artPaint.getShader() != null) {
             canvas.drawRoundRect(rect, radius, radius, artPaint);
@@ -195,29 +203,33 @@ public final class AppIconView extends View {
         float edgeRadius = Math.max(1f, radius - edgePaint.getStrokeWidth() / 2f);
         canvas.drawRoundRect(edgeRect, edgeRadius, edgeRadius, edgePaint);
         if (favourite) {
-            // A soft shadow under the star, so it reads on light artwork too.
+            ensureStar(w, h);
             canvas.save();
             canvas.translate(0, starDrop);
-            canvas.drawPath(starPath, starShadowPaint);
+            canvas.drawPath(starPath, STAR_SHADOW_PAINT);
             canvas.restore();
-            canvas.drawPath(starPath, starPaint);
+            canvas.drawPath(starPath, STAR_PAINT);
         }
     }
 
     private void drawGeneratedCard(Canvas canvas, int w, int h, float radius) {
-        canvas.drawRoundRect(rect, radius, radius, fillPaint);
+        if (fillPaint != null) {
+            canvas.drawRoundRect(rect, radius, radius, fillPaint);
+        }
         if (entry.settings) {
             if (gear != null) {
                 gear.draw(canvas);
             }
             return;
         }
-        canvas.drawRoundRect(rect, radius, radius, glowPaint);
+        if (glowPaint != null) {
+            canvas.drawRoundRect(rect, radius, radius, glowPaint);
+        }
         Bitmap art = entry.icon;
-        if (art != null && !art.isRecycled()) {
+        if (art != null && !art.isRecycled() && iconRect != null && iconPaint != null) {
             canvas.drawBitmap(art, null, iconRect, iconPaint);
         }
-        if (cardLabel != null) {
+        if (cardLabel != null && labelPaint != null) {
             canvas.drawText(cardLabel, 0, cardLabel.length(), w / 2f, h * 0.80f, labelPaint);
         }
     }

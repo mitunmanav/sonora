@@ -17,21 +17,19 @@ public final class AppTileView extends LinearLayout {
     }
 
     public static final float FOCUS_SCALE = 1.22f;
-    /** The focused card yields under OK, then springs back. */
     private static final float PRESS_SCALE = 0.95f;
 
     private final AppIconView icon;
     private final TextView label;
-    private final int iconHeight;
     private final boolean labelSpace;
     private AppEntry entry;
     private FocusListener focusListener;
     private boolean focused;
-    private int labelMode;
+    private final int labelMode;
+    private int gridIndex = -1;
 
     public AppTileView(Context context, int iconHeight, int labelSpace, Prefs prefs) {
         super(context);
-        this.iconHeight = iconHeight;
         this.labelSpace = labelSpace > 0;
         this.labelMode = prefs.labels();
         setOrientation(VERTICAL);
@@ -48,7 +46,6 @@ public final class AppTileView extends LinearLayout {
         addView(icon, iconParams);
 
         if (labelSpace <= 0) {
-            // Names are off by default, and a view per app costs on a big list.
             label = null;
             setOnFocusChangeListener((v, hasFocus) -> {
                 focused = hasFocus;
@@ -68,9 +65,6 @@ public final class AppTileView extends LinearLayout {
                 LayoutParams.WRAP_CONTENT);
         labelParams.topMargin = Ui.dp(context, 5);
         addView(label, labelParams);
-        // A label only shows for the focused tile in that mode, so the ones
-        // that are not focused have to start hidden rather than fade out
-        // after the tile has been focused once.
         if (labelMode == Prefs.LABELS_FOCUSED) {
             label.setVisibility(INVISIBLE);
             label.setAlpha(0f);
@@ -84,11 +78,18 @@ public final class AppTileView extends LinearLayout {
         });
     }
 
+    public int gridIndex() {
+        return gridIndex;
+    }
+
+    public void setGridIndex(int gridIndex) {
+        this.gridIndex = gridIndex;
+    }
+
     public AppEntry entry() {
         return entry;
     }
 
-    /** True when the tile shows a name under the card. */
     public boolean labelSpace() {
         return labelSpace;
     }
@@ -102,7 +103,6 @@ public final class AppTileView extends LinearLayout {
         setContentDescription(entry.label);
     }
 
-    /** Marks the card as one the user pinned to the top of the home screen. */
     public void setFavourite(boolean favourite) {
         icon.setFavourite(favourite);
     }
@@ -113,9 +113,6 @@ public final class AppTileView extends LinearLayout {
 
     private void updateFocus() {
         if (focused) {
-            // Raise the tile with its z, not with bringToFront: bringing a view
-            // to the front moves it to the end of its row, which breaks the
-            // order the D-pad links were built from.
             setZ(Ui.dpf(getContext(), 8f));
             Motion.scale(icon, FOCUS_SCALE, Motion.DAMPING_CRITICAL, Motion.RESPONSE_FOCUS);
             if (label != null) {
@@ -131,9 +128,6 @@ public final class AppTileView extends LinearLayout {
             setZ(0f);
             if (label != null) {
                 if (labelMode == Prefs.LABELS_FOCUSED) {
-                    // A focus that comes back mid-fade re-targets this spring
-                    // at 1 but keeps this callback, so it must not hide the
-                    // label of a tile that is focused again.
                     Motion.spring(label, Motion.ALPHA, 0f, Motion.DAMPING_CRITICAL,
                             Motion.RESPONSE_FOCUS,
                             () -> { if (!isFocused()) label.setVisibility(INVISIBLE); });
@@ -145,11 +139,6 @@ public final class AppTileView extends LinearLayout {
         }
     }
 
-    /**
-     * The card yields while OK is held, then springs back when it is let go.
-     * The framework clears the press when the focus leaves, so the card can
-     * never be left shrunk.
-     */
     @Override
     public void setPressed(boolean pressed) {
         super.setPressed(pressed);

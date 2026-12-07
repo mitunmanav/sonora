@@ -92,15 +92,16 @@ public class HomeActivity extends Activity {
         builtTier = DeviceTier.get(this);
         DebugTools.record("home", "create", "tier=" + builtTier + " light=" + builtLight);
         Ui.immersive(this);
+        // The hero paints every pixel.
+        getWindow().setBackgroundDrawable(null);
         try (DebugTools.TraceScope ignored = DebugTools.trace("Sonora.home.layout")) {
             layout.buildLayout();
         }
-        // The hero below paints every pixel, so the window has no need to first.
-        getWindow().setBackgroundDrawable(null);
         // Seeded here so the first resume does not read the grid as changed
         // and rebuild it a second time.
         grid.gridKey = prefs.gridKey();
         appChanges = new AppChanges(this);
+        backdrop.applyWallpaper();
         grid.loadApps();
         if (!prefs.welcomeSeen()) {
             // The setup runs once, on the first launch. It is marked as seen

@@ -161,9 +161,10 @@ final class HomeGrid {
         all[appEntries.length] = new AppEntry("Settings", host.getPackageName(), null,
                 null, null, 0xFF4A505C, true);
 
-        for (AppEntry entry : all) {
+        for (int i = 0; i < all.length; i++) {
+            AppEntry entry = all[i];
             AppTileView tile = new AppTileView(host, tileHeight, labelHeight, host.prefs);
-            tile.setId(View.generateViewId());
+            tile.setGridIndex(i);
             tile.setEntry(entry);
             tile.setFavourite(host.actions.isFavourite(entry));
             tile.setFocusListener(this::onTileFocused);
@@ -205,7 +206,9 @@ final class HomeGrid {
         int keepRow = focusedRow();
         // removeAllViews drops the rows but a tile stays parented to its old
         // row, so each one has to leave it before the new rows can adopt it.
-        for (AppTileView tile : tiles) {
+        for (int i = 0, n = tiles.size(); i < n; i++) {
+            AppTileView tile = tiles.get(i);
+            tile.setGridIndex(i);
             if (tile.getParent() != null) {
                 ((ViewGroup) tile.getParent()).removeView(tile);
             }
@@ -355,7 +358,7 @@ final class HomeGrid {
         updateShelf(entry);
         focusedPackage = entry.packageName;
         host.scroll.placeFocusGlass(true);
-        int index = tiles.indexOf(tile);
+        int index = tile.gridIndex();
         if (index >= 0) {
             int row = index / Math.max(1, host.gridMetrics().columns);
             host.scroll.scrollToRow(row, true);

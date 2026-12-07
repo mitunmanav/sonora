@@ -209,6 +209,27 @@ public final class Ui {
     /** As above. RGB_565 halves a photograph at the cost of some banding in a clear sky. */
     public static Bitmap decodeScene(Resources resources, int resId, int reqWidth, int reqHeight,
                                      Bitmap.Config config) {
+        // LOW keeps BitmapFactory's explicit RGB_565 output.
+        if (Build.VERSION.SDK_INT >= 28 && config == Bitmap.Config.ARGB_8888) {
+            try {
+                int reqW = Math.max(1, reqWidth);
+                int reqH = Math.max(1, reqHeight);
+                android.graphics.ImageDecoder.Source source =
+                        android.graphics.ImageDecoder.createSource(resources, resId);
+                return android.graphics.ImageDecoder.decodeBitmap(source, (decoder, info, src) -> {
+                    int w = info.getSize().getWidth();
+                    int h = info.getSize().getHeight();
+                    int sample = 1;
+                    while ((w / (sample * 2)) >= reqW && (h / (sample * 2)) >= reqH) {
+                        sample *= 2;
+                    }
+                    decoder.setTargetSampleSize(sample);
+                    decoder.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
+            } catch (Exception | OutOfMemoryError ignored) {
+                // Older decoder path can still handle the resource.
+            }
+        }
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeResource(resources, resId, bounds);
@@ -290,7 +311,12 @@ public final class Ui {
             return null;
         }
         try {
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            boolean opaque = drawable.getOpacity() == android.graphics.PixelFormat.OPAQUE
+                    || (drawable instanceof android.graphics.drawable.BitmapDrawable
+                    && ((android.graphics.drawable.BitmapDrawable) drawable).getBitmap() != null
+                    && !((android.graphics.drawable.BitmapDrawable) drawable).getBitmap().hasAlpha());
+            Bitmap bitmap = Bitmap.createBitmap(width, height,
+                    opaque ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
             int iw = drawable.getIntrinsicWidth();
             int ih = drawable.getIntrinsicHeight();

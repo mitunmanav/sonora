@@ -222,6 +222,11 @@ public final class QuickPanel {
         new Thread(() -> {
             try {
                 final Cleanup.Result result = Cleanup.run(host);
+                if (result.turnedOff > 0) {
+                    com.mitun.sonora.AppRepository.invalidate();
+                    com.mitun.sonora.AppManager.invalidate();
+                    host.prefs().bumpAppsEpoch();
+                }
                 host.runOnUiThread(() -> {
                     String message = result.message();
                     if (!Ui.isDefaultLauncher(host)) {

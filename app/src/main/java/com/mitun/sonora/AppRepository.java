@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 
 import java.util.ArrayList;
@@ -171,8 +172,8 @@ public final class AppRepository {
                 }
             }
 
-            int accent = banner != null ? Ui.averageColor(banner)
-                    : icon != null ? Ui.averageColor(icon) : 0;
+            // AppIconView only uses accent for generated cards without a banner.
+            int accent = banner == null && icon != null ? Ui.averageColor(icon) : 0;
             if (accent == 0) {
                 accent = 0xFF3A3F4A;
             }
@@ -208,8 +209,8 @@ public final class AppRepository {
             // TV banners are opaque photographs, so 16 bits a pixel is enough
             // and halves the biggest cache in the app. A banner with real
             // transparency keeps its alpha.
-            Bitmap.Config config = drawable.getOpacity() == android.graphics.PixelFormat.OPAQUE
-                    ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
+            boolean opaque = drawable.getOpacity() == PixelFormat.OPAQUE;
+            Bitmap.Config config = opaque ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             Bitmap bitmap = Bitmap.createBitmap(tw, th, config);
             Canvas canvas = new Canvas(bitmap);
             drawable.setBounds(0, 0, tw, th);
