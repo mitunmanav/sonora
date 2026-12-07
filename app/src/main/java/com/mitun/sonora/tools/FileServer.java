@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * directory and nothing else, and it does not talk to the internet.
  */
 public final class FileServer {
-    private static final int BUFFER = 16384;
+    private static final int BUFFER = 65536;
     /** A request line longer than this is not a request, it is an attack. */
     private static final int MAX_REQUEST_LINE = 8192;
     /** More header lines than any browser sends: the rest is not read. */
@@ -497,6 +497,9 @@ public final class FileServer {
 
     /** Sends the client to the address with the slash it left out. */
     private void writeRedirect(OutputStream out, String location) throws IOException {
+        while (location.startsWith("//")) {
+            location = location.substring(1);
+        }
         String head = "HTTP/1.1 301 Moved Permanently\r\n"
                 + "Location: " + location + "\r\n"
                 + "Content-Length: 0\r\n"
@@ -534,8 +537,9 @@ public final class FileServer {
         }
     }
 
-    private static String escape(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    static String escape(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;");
     }
 
     private static String encode(String text) {

@@ -29,9 +29,17 @@ final class ItemCell extends View {
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint thumbPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF box = new RectF();
+    private static Typeface regularFace;
+
     private final int iconSize;
+    private final int cellHeight;
     private final float pad;
+    private final float dp5;
+    private final float dp6;
+    private final float dp7;
+    private final float dp8;
     private final DateFormat dates;
+    private final Date dateScratch = new Date();
 
     /** Bound on the screen's thread, read on the thumbnailer's. */
     private volatile FileLogic.Entry entry;
@@ -41,6 +49,9 @@ final class ItemCell extends View {
     private String shownDate = "";
     private String shownSize = "";
     private String shownKind = "";
+    private CharSequence clippedDate = "";
+    private CharSequence clippedSize = "";
+    private CharSequence clippedKind = "";
 
     ItemCell(Context context, FilesTheme theme, boolean grid, DateFormat dates) {
         super(context);
@@ -48,16 +59,23 @@ final class ItemCell extends View {
         this.grid = grid;
         this.dates = dates;
         iconSize = FilesTheme.dp(context, grid ? 62 : 20);
+        cellHeight = FilesTheme.dp(context, grid ? 116 : 34);
         pad = FilesTheme.dp(context, 8);
+        dp5 = FilesTheme.dp(context, 5);
+        dp6 = FilesTheme.dp(context, 6);
+        dp7 = FilesTheme.dp(context, 7);
+        dp8 = FilesTheme.dp(context, 8);
+        if (regularFace == null) {
+            regularFace = Typeface.create("sans-serif", Typeface.NORMAL);
+        }
         namePaint.setTextSize(FilesTheme.sp(context, grid ? 13 : 13.5f));
-        namePaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        namePaint.setTypeface(regularFace);
         smallPaint.setTextSize(FilesTheme.sp(context, grid ? 11 : 12.5f));
     }
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        setMeasuredDimension(MeasureSpec.getSize(widthSpec),
-                FilesTheme.dp(getContext(), grid ? 116 : 34));
+        setMeasuredDimension(MeasureSpec.getSize(widthSpec), cellHeight);
     }
 
     void bind(FileLogic.Entry entry, boolean striped) {
@@ -74,7 +92,12 @@ final class ItemCell extends View {
             return;
         }
         // A file that will not say when it changed gets a dash, not the epoch.
-        shownDate = entry.modified <= 0 ? "--" : dates.format(new Date(entry.modified));
+        if (entry.modified <= 0) {
+            shownDate = "--";
+        } else {
+            dateScratch.setTime(entry.modified);
+            shownDate = dates.format(dateScratch);
+        }
         shownSize = entry.folder ? "--" : FileLogic.formatSize(entry.size);
         shownKind = FileLogic.kindName(entry.kind);
         updateName();
@@ -113,8 +136,17 @@ final class ItemCell extends View {
             return;
         }
         // Finder keeps the end of a long name, where the extension and the episode are.
-        float room = grid ? getWidth() - pad : nameColumnEnd() - nameStart() - pad;
+        int w = getWidth();
+        float room = grid ? w - pad : nameColumnEnd() - nameStart() - pad;
         shownName = TextUtils.ellipsize(entry.name, namePaint, room, TextUtils.TruncateAt.MIDDLE);
+        if (!grid) {
+            clippedDate = TextUtils.ellipsize(shownDate, smallPaint, Math.max(0f, w * 0.20f - pad),
+                    TextUtils.TruncateAt.END);
+            clippedSize = TextUtils.ellipsize(shownSize, smallPaint, Math.max(0f, w * 0.12f - pad),
+                    TextUtils.TruncateAt.END);
+            clippedKind = TextUtils.ellipsize(shownKind, smallPaint, Math.max(0f, w * 0.16f - pad),
+                    TextUtils.TruncateAt.END);
+        }
     }
 
     private float nameStart() {
@@ -144,22 +176,21 @@ final class ItemCell extends View {
     private void drawGrid(Canvas canvas) {
         int w = getWidth();
         float iconLeft = (w - iconSize) / 2f;
-        float iconTop = FilesTheme.dp(getContext(), 8);
-        float nameTop = iconTop + iconSize + FilesTheme.dp(getContext(), 7);
+        float iconTop = dp8;
+        float nameTop = iconTop + iconSize + dp7;
         boolean lit = lit();
         if (lit) {
             // A soft square behind the icon, a white focus capsule on the name.
-            float around = FilesTheme.dp(getContext(), 5);
-            box.set(iconLeft - around, iconTop - around, iconLeft + iconSize + around,
-                    iconTop + iconSize + around);
+            box.set(iconLeft - dp5, iconTop - dp5, iconLeft + iconSize + dp5,
+                    iconTop + iconSize + dp5);
             fillPaint.setColor(theme.hover);
-            canvas.drawRoundRect(box, around * 1.4f, around * 1.4f, fillPaint);
+            canvas.drawRoundRect(box, dp5 * 1.4f, dp5 * 1.4f, fillPaint);
         }
         drawIcon(canvas, iconLeft, iconTop);
         float textWidth = namePaint.measureText(shownName, 0, shownName.length());
         float baseline = nameTop - namePaint.ascent();
         if (lit) {
-            float inset = FilesTheme.dp(getContext(), 6);
+            float inset = dp6;
             box.set((w - textWidth) / 2f - inset, nameTop - 1, (w + textWidth) / 2f + inset,
                     nameTop + namePaint.descent() - namePaint.ascent() + 2);
             fillPaint.setColor(FilesTheme.FOCUS);
@@ -182,28 +213,20 @@ final class ItemCell extends View {
         if (lit) {
             box.set(0, 0, w, h);
             fillPaint.setColor(FilesTheme.FOCUS);
-            float radius = FilesTheme.dp(getContext(), 7);
-            canvas.drawRoundRect(box, radius, radius, fillPaint);
+            canvas.drawRoundRect(box, dp7, dp7, fillPaint);
         } else if (striped) {
             box.set(0, 0, w, h);
             fillPaint.setColor(theme.stripe);
-            float radius = FilesTheme.dp(getContext(), 7);
-            canvas.drawRoundRect(box, radius, radius, fillPaint);
+            canvas.drawRoundRect(box, dp7, dp7, fillPaint);
         }
         drawIcon(canvas, pad, (h - iconSize) / 2f);
         float baseline = h / 2f - (namePaint.descent() + namePaint.ascent()) / 2f;
         namePaint.setColor(lit ? FilesTheme.INK_ON_FOCUS : theme.ink);
         canvas.drawText(shownName, 0, shownName.length(), nameStart(), baseline, namePaint);
         smallPaint.setColor(lit ? FilesTheme.INK_ON_FOCUS : theme.inkSecondary);
-        drawColumn(canvas, shownDate, w * 0.52f, w * 0.20f, baseline);
-        drawColumn(canvas, shownSize, w * 0.72f, w * 0.12f, baseline);
-        drawColumn(canvas, shownKind, w * 0.84f, w * 0.16f, baseline);
-    }
-
-    private void drawColumn(Canvas canvas, String text, float left, float width, float baseline) {
-        CharSequence clipped = TextUtils.ellipsize(text, smallPaint, width - pad,
-                TextUtils.TruncateAt.END);
-        canvas.drawText(clipped, 0, clipped.length(), left, baseline, smallPaint);
+        canvas.drawText(clippedDate, 0, clippedDate.length(), w * 0.52f, baseline, smallPaint);
+        canvas.drawText(clippedSize, 0, clippedSize.length(), w * 0.72f, baseline, smallPaint);
+        canvas.drawText(clippedKind, 0, clippedKind.length(), w * 0.84f, baseline, smallPaint);
     }
 
     private void drawIcon(Canvas canvas, float left, float top) {
@@ -211,8 +234,7 @@ final class ItemCell extends View {
             int saved = canvas.save();
             canvas.translate(left, top);
             box.set(0, 0, iconSize, iconSize);
-            float radius = FilesTheme.dp(getContext(), 6);
-            canvas.drawRoundRect(box, radius, radius, thumbPaint);
+            canvas.drawRoundRect(box, dp6, dp6, thumbPaint);
             canvas.restoreToCount(saved);
             return;
         }
