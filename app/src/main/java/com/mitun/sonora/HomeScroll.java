@@ -85,9 +85,9 @@ final class HomeScroll {
         chevron.setTranslationY(value);
         host.gridBackdrop.setAlpha(open);
         if (host.saver.screensaver == null) {
-            // Under the saver everything stays GONE; a scroll spring still in
-            // flight must not bring the wallpaper back over it.
-            int wantBackdrop = open > 0f ? View.VISIBLE : View.GONE;
+            // Keep gridBackdrop INVISIBLE (not GONE) at rest so Down/Up never triggers
+            // a mid-animation requestLayout or pivot jump on the scaled wallpaper layer.
+            int wantBackdrop = open > 0f ? View.VISIBLE : View.INVISIBLE;
             if (host.gridBackdrop.getVisibility() != wantBackdrop) {
                 host.gridBackdrop.setVisibility(wantBackdrop);
             }
@@ -97,9 +97,9 @@ final class HomeScroll {
                 host.hero.setVisibility(wantHero);
             }
         }
-        // The lens fade is quantised: every step still reads as motion, but the
-        // dock does not repaint on every frame of the scroll.
-        float lens = Math.round((1f - open) * 16f) / 16f;
+        // Quantised lens fade: 6 steps read smoothly over the ~250 ms transition while
+        // cutting mid-scroll dock display-list re-recordings by >60%.
+        float lens = Math.round((1f - open) * 6f) / 6f;
         if (lens != lastDockLens) {
             lastDockLens = lens;
             dockMaterial.setLens(lens);

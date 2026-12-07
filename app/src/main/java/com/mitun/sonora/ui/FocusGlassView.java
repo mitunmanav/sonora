@@ -67,14 +67,16 @@ public final class FocusGlassView extends View {
         }
         float w = cardWidth + pad * 2f;
         float h = cardHeight + pad * 2f;
+        int iw = (int) w;
+        int ih = (int) h;
         android.view.ViewGroup.LayoutParams lp = getLayoutParams();
-        if (lp != null && (lp.width != (int) w || lp.height != (int) h)) {
-            lp.width = (int) w;
-            lp.height = (int) h;
+        if (lp != null && (lp.width != iw || lp.height != ih)) {
+            lp.width = iw;
+            lp.height = ih;
             setLayoutParams(lp);
+            setPivotX(w / 2f);
+            setPivotY(h / 2f);
         }
-        setPivotX(w / 2f);
-        setPivotY(h / 2f);
         final float tx = centerX - w / 2f;
         final float ty = centerY - h / 2f;
         if (animate) {

@@ -135,7 +135,8 @@ final class HomeLayout {
         // The fade must not move cloud landmarks between the sharp and blurred layers.
         host.gridBackdrop.setScaleX(HeroBackgroundView.ZOOM);
         host.gridBackdrop.setScaleY(HeroBackgroundView.ZOOM);
-        host.gridBackdrop.setVisibility(View.GONE);
+        host.gridBackdrop.setAlpha(0f);
+        host.gridBackdrop.setVisibility(View.INVISIBLE);
         host.root.addView(host.gridBackdrop, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
